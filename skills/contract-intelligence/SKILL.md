@@ -15,3 +15,7 @@ For a substantial review return: executive summary and coverage; key terms with 
 ## Contract-type routing
 
 For NDAs, MSAs, DPAs, share purchase agreements, shareholders' agreements or loans, load the corresponding file in `../../knowledge/playbooks/` (NDA, MSA, DPA, SPA, SHAREHOLDERS or LOAN). For cross-contract positions consult `../../knowledge/clauses/LIBRARY.md`; for deal stages load `../../knowledge/transactions/DEAL_WORKFLOWS.md`. Where AI, IP, regulated or cross-border issues arise, use `../../knowledge/practice/SPECIALIST_MODULES.md`. If a required file is missing, disclose the gap.
+
+## Evidence-linked workflow and formal models
+
+For an explicitly requested agent workflow, use `../../knowledge/agents/HANDOFF_PROTOCOL.md`; distinguish sequential roles from independently performed review. For a formal or mathematical question, read `../../formal/README.md` and `../../formal/CONSTRAINTS_AND_STATES.md`. A check or proof applies only to its model and assumptions; never claim it verifies a contract or its legal effect.

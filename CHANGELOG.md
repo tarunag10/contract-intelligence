@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Added a daily implementation sequence, evidence-linked handoff protocol, narrow cap and transaction-state prototypes, synthetic examples and a Lean 4.36.0-checked proof pilot. No live agent dispatch or legal verification is claimed.
+
 ## 0.3.0
 
 Expanded conservative Word tracked revisions to matching multi-paragraph and table structures, added illustrative contract drafting patterns and transaction working matrices, and recorded Claude manifest validation. General Word comparison and interoperability testing remain outstanding.

@@ -1,0 +1,12 @@
+{
+  "document_id": "FICTIONAL-D1",
+  "document_version": "example-1",
+  "clause_locator": "12.1",
+  "source_excerpt": "Illustrative assumption: ordinary liability is limited to the cap.",
+  "currency": "GBP",
+  "claim_minor_units": 140000000,
+  "cap_minor_units": 100000000,
+  "cap_applicable": true,
+  "interpretation": "The example assumes the cap applies to this one claim without exceptions or aggregation.",
+  "reviewer": "Fictional reviewer; no legal review performed"
+}

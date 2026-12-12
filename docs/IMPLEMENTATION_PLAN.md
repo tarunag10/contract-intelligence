@@ -25,3 +25,24 @@ This plan tracks the work needed to extend the contract toolkit. Update statuses
 - Check current `main`, this plan, repository instructions and tests before continuing. Install test dependencies with `python3 -m pip install -r requirements-dev.txt`, then run `python3 -m unittest discover -s tests -v`.
 - Prioritise general DOCX redlining and full-transaction evaluations. Do not describe XML reconstruction checks as complete Word interoperability or an automated legal review.
 - For every phase, record blockers, tested commands and next actions. Do not mark untested integrations complete.
+
+## Day-by-day implementation sequence
+
+Days are work packages, not calendar dates or an automated schedule. Advance only when the evidence and acceptance checks are recorded. Continue the existing contract, Word and platform phases alongside these packages.
+
+| Day | Work package | Acceptance and current status |
+|---|---|---|
+| 1 | Map agent roles, evidence handoffs and formal-method boundaries. | Agent protocol and model assumptions documented; implement first examples. |
+| 2 | Add a structured evidence-linked handoff record and validator. | Missing evidence, invalid status and unsupported independence are rejected; fixture checks pass. |
+| 3 | Build deterministic cap calculation with source, interpretation and human-review fields. | Integer minor-unit cases and invalid inputs tested; no claim of legal correctness. |
+| 4 | Add a simple transaction-state model. | Illegal transitions rejected; authority evidence and actual human decisions remain separate from simulation. |
+| 5 | Add a narrow Lean proof for the arithmetic model. | Lean 4.36.0 pinned; `lean formal/Cap.lean` passed using the workspace-local official release. |
+| 6 | Add constraint and temporal research design and contradictory examples. | Source mappings, assumptions and model limitations reviewed; avoid adding a solver until a justified case exists. |
+| 7 | Create independent QA and adversarial scenario fixtures. | Verify missing schedules, conflicts, role errors and unsupported completion; distinguish simulation from independent review. |
+| 8 | Test agent loading and handoffs in Codex and Claude. | Record actual version, discovery, prompt, results and failures; no inference from manifest validation alone. |
+| 9 | Integrate evaluation with NDA, MSA and DPA examples. | Qualified reviewer grades findings, source citations and false positives; unresolved law marked unverified. |
+| 10 | Review gaps, update docs and publish reproducible evidence. | Tests pass, plan statuses are current, and remaining Word/platform/legal-review limitations are explicit. |
+
+### Current delivery record
+
+Days 1–4: initial role handoff documentation, structural checks, fictional cap calculator and a simulated state checker implemented and exercised by automated tests. These checks do not verify the underlying evidence or carry out real agent dispatch. Day 5: the narrow cap theorem passed Lean 4.36.0 in the workspace-local toolchain. This checks the model only; the contract interpretation has not been verified. Day 6: constraint design is documented; no solver is implemented. Days 7–10: independent agent dispatch, adversarial model evaluation, live host discovery and qualified legal review remain pending. The earlier general Word redlining and platform limitations remain open. No background job or calendar schedule is implied by this plan.
