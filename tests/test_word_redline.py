@@ -4,7 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import ZipFile, ZIP_DEFLATED
 from lxml import etree
 from docx import Document
 from contract_intelligence.word_redline import redline_word, w
@@ -65,6 +65,37 @@ class WordRedlineTests(unittest.TestCase):
             self.assertEqual(accepted,'The customer pays 200 monthly.')
             self.assertEqual(rejected,'The customer pays 100 monthly.')
             self.assertTrue(root.findall('.//' + w('ins') + '/' + w('r') + '/' + w('rPr') + '/' + w('b')))
+    def test_unchanged_headers_and_footers_are_preserved(self):
+        with tempfile.TemporaryDirectory() as td:
+            a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]
+            for file, text, header in ((a, 'Old', 'Header'), (b, 'New', 'Header')):
+                d=Document(); d.add_paragraph(text)
+                d.sections[0].header.paragraphs[0].text=header
+                d.sections[0].footer.paragraphs[0].text='Footer'; d.save(file)
+            self.assertGreater(redline_word(a,b,o), 0)
+            with ZipFile(a) as source, ZipFile(o) as result:
+                for name in ('word/header1.xml', 'word/footer1.xml'):
+                    self.assertEqual(source.read(name), result.read(name))
+            o.unlink()
+            d=Document(); d.add_paragraph('New'); d.sections[0].header.paragraphs[0].text='Different'
+            d.sections[0].footer.paragraphs[0].text='Footer'; d.save(b)
+            with self.assertRaisesRegex(ValueError, 'unsupported package'): redline_word(a,b,o)
+            self.assertFalse(o.exists())
+
+    def test_rejects_prior_revision_in_unchanged_header(self):
+        with tempfile.TemporaryDirectory() as td:
+            a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]
+            for path,text in ((a,'Old'),(b,'New')):
+                d=Document(); d.add_paragraph(text); d.sections[0].header.paragraphs[0].text='Header'; d.save(path)
+                with ZipFile(path) as archive: parts={name:archive.read(name) for name in archive.namelist()}
+                root=etree.fromstring(parts['word/header1.xml']); para=root.find('.//' + w('p'))
+                revision=etree.SubElement(para,w('ins')); revision.set(w('id'),'1')
+                parts['word/header1.xml']=etree.tostring(root,xml_declaration=True,encoding='UTF-8',standalone=True)
+                with ZipFile(path,'w',ZIP_DEFLATED) as archive:
+                    for name,data in parts.items(): archive.writestr(name,data)
+            with self.assertRaisesRegex(ValueError, 'headers and footers'): redline_word(a,b,o)
+            self.assertFalse(o.exists())
+
     def test_rejects_large_paragraph(self):
         with tempfile.TemporaryDirectory() as td:
             a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]

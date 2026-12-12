@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added bounded PDF pack inventory and preservation of unchanged DOCX headers and footers; both remain subject to the documented limitations.
+
 Added explicit bounded local OCR for selected PDF pages and a structural source-to-decision reference checker. OCR output and user-entered decisions remain unverified.
 
 Added 15 fictional evaluation scenarios, blind-case extraction, a human-review rubric and scoring-record validation. No model performance or independent legal review is claimed.

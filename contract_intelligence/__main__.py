@@ -88,6 +88,8 @@ def main():
     ocr = sub.add_parser('ocr-pdf', help='explicit local OCR to private JSON')
     ocr.add_argument('source', type=Path); ocr.add_argument('output', type=Path); ocr.add_argument('--document-id', required=True)
     ocr.add_argument('--scratch-dir', type=Path, required=True); ocr.add_argument('--page-start', type=int, required=True); ocr.add_argument('--page-end', type=int, required=True); ocr.add_argument('--language', default='eng')
+    pack = sub.add_parser('inspect-pack', help='inventory a private PDF pack from a manifest')
+    pack.add_argument('manifest', type=Path); pack.add_argument('--source-root', type=Path, required=True); pack.add_argument('--output', type=Path, required=True)
     trace = sub.add_parser('check-trace', help='validate a user-supplied source-to-decision record')
     trace.add_argument('record', type=Path)
     for name in ('cap', 'check-handoff', 'check-transition', 'check-intervals', 'check-qa', 'plan-agents'):
@@ -95,6 +97,19 @@ def main():
         item.add_argument('record', type=Path)
     args = parser.parse_args()
     try:
+        if args.command == 'inspect-pack':
+            from .pack_inventory import inspect_pack
+            from .pdf_ingest import write_report
+            manifest=json.loads(args.manifest.read_text(encoding='utf-8'))
+            if args.output.resolve() == args.manifest.resolve(): raise ValueError('output must differ from manifest')
+            if args.output.exists(): raise FileExistsError('output already exists')
+            report=inspect_pack(manifest,args.source_root)
+            for item in manifest['documents']:
+                if args.output.resolve() == (args.source_root / item['path']).resolve(): raise ValueError('output must differ from source files')
+            write_report(report,args.manifest,args.output)
+            outstanding=sum(x['status'] != 'inventoried_unreviewed' or bool(x['flags']) for x in report['documents'])
+            print(f"Inventoried {len(report['documents'])} documents; {outstanding} have open flags. All coverage remains unreviewed.")
+            return 0
         if args.command == 'check-trace':
             from .traceability import check_trace
             print(json.dumps(check_trace(json.loads(args.record.read_text(encoding='utf-8'))), indent=2))

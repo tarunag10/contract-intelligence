@@ -5,9 +5,10 @@ Statuses describe what exists, not a legal or production assurance. Consult the 
 | Capability | Status | Evidence and limitation |
 |---|---|---|
 | Contract review and drafting skills | Instruction-based prototype | Playbooks and illustrative drafts exist; real model performance and legal approval are unverified. |
+| PDF pack inventory | Bounded prototype | Checks caller-listed PDF files, hashes and page counts; cannot establish completeness or review. |
 | PDF text extraction | Implemented, bounded | Local pypdf text-layer extraction, page references and source hash; inspect all pages. |
 | Local OCR | Prototype | Explicit selected-page Tesseract/Poppler route; one synthetic image-page test, no general accuracy claim. |
-| DOCX tracked changes | Bounded prototype | Matching paragraph/table structure only; no general Word compatibility or accept/reject application test. |
+| DOCX tracked changes | Bounded prototype | Matching paragraph/table structure and unchanged headers/footers only; no general Word compatibility or accept/reject application test. |
 | ODT comparison | Manual route | LibreOffice guidance provided; no integrated backend or verified local comparison. |
 | Source-to-decision check | Structural prototype | Checks supplied IDs and evidence-reference fields; does not authenticate files, review or decisions. |
 | Agent workflow | Role definitions and planner | Host discovery and real delegation unverified; no independent review is implied. |

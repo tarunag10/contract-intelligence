@@ -19,12 +19,18 @@ def read_doc(path):
         if sum(i.file_size for i in info) > 20_000_000: raise ValueError('document exceeds uncompressed size limit')
         files = {i.filename: z.read(i) for i in info if not i.is_dir()}
     if D not in files: raise ValueError('not a supported DOCX package')
-    banned = ('word/header', 'word/footer', 'word/comments', 'word/footnotes', 'word/endnotes', 'word/embeddings/', 'word/media/', '_xmlsignatures/')
-    if any(name.startswith(banned) for name in files): raise ValueError('headers, footers, comments, notes, media, embedded objects and signed files are unsupported')
+    banned = ('word/comments', 'word/footnotes', 'word/endnotes', 'word/embeddings/', 'word/media/', '_xmlsignatures/')
+    if any(name.startswith(banned) for name in files): raise ValueError('comments, notes, media, embedded objects and signed files are unsupported')
     root = etree.fromstring(files[D], etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False))
     body = root.find(w('body'))
     if body is None: raise ValueError('missing document body')
-    forbidden = ('ins','del','moveFrom','moveTo','rPrChange','pPrChange','sectPrChange','tblPrChange','trPrChange','tcPrChange','delText','instrText','fldChar','hyperlink','sdt','drawing','object','altChunk','headerReference','footerReference')
+    forbidden = ('ins','del','moveFrom','moveTo','rPrChange','pPrChange','sectPrChange','tblPrChange','trPrChange','tcPrChange','delText','instrText','fldChar','hyperlink','sdt','drawing','object','altChunk')
+    # Header and footer parts are preserved byte-for-byte and are not compared for edits.
+    for name, content in files.items():
+        if name.startswith(('word/header', 'word/footer')) and name.endswith('.xml'):
+            part = etree.fromstring(content, etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False))
+            if any(part.find('.//' + w(tag)) is not None for tag in forbidden):
+                raise ValueError('existing revisions or unsupported content in headers and footers')
     if any(root.find('.//' + w(tag)) is not None for tag in forbidden):
         raise ValueError('existing revisions, links, fields, content controls and embedded objects are unsupported')
     paragraphs = body.findall('.//' + w('p'))
