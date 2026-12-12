@@ -53,4 +53,17 @@ class EvaluationTests(unittest.TestCase):
         record['independent_qa']['reviewer']='fictional-reviewer-2'
         self.assertEqual(qa_check(record)['result'], 'no structural blockers found')
 
+class AgentPlanTests(unittest.TestCase):
+    def test_waves_and_missing_evidence(self):
+        from contract_intelligence.assurance import agent_plan
+        record = json.loads((P / 'agent_plan.json').read_text())
+        result = agent_plan(record)
+        self.assertEqual(result['waves'][-1], ['contract-quality'])
+        self.assertEqual(result['scope'], record['scope']); self.assertEqual(result['sources'][0]['version'], 'draft-1')
+        self.assertTrue(any('incomplete' in x for x in result['warnings']))
+        record['independent_qa'] = False
+        self.assertNotIn(['contract-quality'], agent_plan(record)['waves'])
+        record['sources'][0]['status'] = 'GUESS'
+        with self.assertRaises(ValueError): agent_plan(record)
+
 if __name__ == '__main__': unittest.main()

@@ -1,8 +1,7 @@
-"""Fail-closed DOCX tracked revisions for matching document structures."""
+"""Fail-closed DOCX tracked revisions for matching paragraph and table structures."""
 from copy import deepcopy
 from datetime import datetime, timezone
 import difflib
-import re
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED, BadZipFile
 from lxml import etree
@@ -22,67 +21,83 @@ def read_doc(path):
     if D not in files: raise ValueError('not a supported DOCX package')
     banned = ('word/header', 'word/footer', 'word/comments', 'word/footnotes', 'word/endnotes', 'word/embeddings/', 'word/media/', '_xmlsignatures/')
     if any(name.startswith(banned) for name in files): raise ValueError('headers, footers, comments, notes, media, embedded objects and signed files are unsupported')
-    parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
-    root = etree.fromstring(files[D], parser)
+    root = etree.fromstring(files[D], etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False))
     body = root.find(w('body'))
     if body is None: raise ValueError('missing document body')
-    forbidden = ('ins','del','moveFrom','moveTo','rPrChange','pPrChange','sectPrChange','tblPrChange','trPrChange','tcPrChange','delText','instrText','fldChar','hyperlink','sdt','drawing','object','altChunk')
+    forbidden = ('ins','del','moveFrom','moveTo','rPrChange','pPrChange','sectPrChange','tblPrChange','trPrChange','tcPrChange','delText','instrText','fldChar','hyperlink','sdt','drawing','object','altChunk','headerReference','footerReference')
     if any(root.find('.//' + w(tag)) is not None for tag in forbidden):
         raise ValueError('existing revisions, links, fields, content controls and embedded objects are unsupported')
-    if root.find('.//' + w('headerReference')) is not None or root.find('.//' + w('footerReference')) is not None:
-        raise ValueError('headers and footers are unsupported')
-    texts = root.findall('.//' + w('t'))
-    for node in texts:
-        run = node.getparent()
-        if run.tag != w('r') or run.getparent().tag != w('p'):
-            raise ValueError('text outside ordinary paragraph runs is unsupported')
-        children = list(run)
-        if sum(c.tag == w('t') for c in children) != 1 or any(c.tag not in (w('rPr'), w('t')) for c in children):
-            raise ValueError('mixed text and non-text runs are unsupported')
-    if not texts: raise ValueError('document has no supported text')
-    return files, root, texts
+    paragraphs = body.findall('.//' + w('p'))
+    if not paragraphs: raise ValueError('document has no supported paragraphs')
+    parsed = []
+    for para in paragraphs:
+        if any(child.tag not in (w('pPr'),w('r')) for child in para):
+            raise ValueError('paragraph contains unsupported non-text content')
+        pieces = []
+        for run in para.findall(w('r')):
+            children = list(run)
+            if sum(c.tag == w('t') for c in children) != 1 or any(c.tag not in (w('rPr'),w('t')) for c in children):
+                raise ValueError('mixed or empty text runs are unsupported')
+            node = run.find(w('t')); text = node.text or ''
+            if not text: raise ValueError('empty text runs are unsupported')
+            props = run.find(w('rPr'))
+            signature = (tuple(sorted(run.attrib.items())), etree.tostring(props,method='c14n') if props is not None else b'')
+            pieces.append((text, signature, dict(run.attrib), deepcopy(props) if props is not None else None))
+        parsed.append(pieces)
+    return files, root, paragraphs, parsed
 
 
 def redline_word(baseline, revised, output, author='Contract Intelligence'):
     baseline, revised, output = map(Path, (baseline, revised, output))
     if output.resolve() in (baseline.resolve(), revised.resolve()): raise ValueError('output must differ from both inputs')
     try:
-        a, root, texts = read_doc(baseline)
-        b, root2, texts2 = read_doc(revised)
+        a, root, paras, old_runs = read_doc(baseline)
+        b, root2, paras2, new_runs = read_doc(revised)
     except (BadZipFile, etree.XMLSyntaxError) as exc:
         raise ValueError('invalid or malformed DOCX file') from exc
     ignored = {D, 'docProps/core.xml'}
     if {k:v for k,v in a.items() if k not in ignored} != {k:v for k,v in b.items() if k not in ignored}:
         raise ValueError('documents differ in unsupported package content or formatting')
-    if len(texts) != len(texts2): raise ValueError('different run or paragraph structure is unsupported')
-    old = [x.text or '' for x in texts]; new = [x.text or '' for x in texts2]
-    # Require identical markup, paragraph boundaries, table layout, and run properties.
-    for node in texts + texts2: node.text = ''
+    if len(paras) != len(paras2): raise ValueError('different paragraph structure is unsupported')
+    for p in paras + paras2:
+        for run in p.findall(w('r')): p.remove(run)
     if etree.tostring(root, method='c14n') != etree.tostring(root2, method='c14n'):
-        raise ValueError('documents differ in unsupported layout, formatting or run structure')
-    if old == new: raise ValueError('documents contain identical text')
+        raise ValueError('documents differ in unsupported layout or paragraph structure')
+    if old_runs == new_runs: raise ValueError('documents contain identical text and formatting')
     revision_id = 0
     timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    for node, previous, replacement in zip(texts, old, new):
-        if previous == replacement:
-            node.text = previous; continue
-        original_run = node.getparent(); parent = original_run.getparent(); index = parent.index(original_run)
-        run_properties = original_run.find(w('rPr'))
-        def make_run(text, deleted=False):
-            run = etree.Element(w('r'), attrib=dict(original_run.attrib))
-            if run_properties is not None: run.append(deepcopy(run_properties))
-            child = etree.SubElement(run, w('delText') if deleted else w('t'))
-            child.set('{%s}space' % XML, 'preserve'); child.text = text
-            return run
-        left, right = re.findall(r'\s+|\S+', previous), re.findall(r'\s+|\S+', replacement)
+    def flatten(runs):
+        chars, styles = [], []
+        for text, signature, attrs, props in runs:
+            chars.extend(text); styles.extend([(signature, attrs, props)] * len(text))
+        return ''.join(chars), styles
+    for para, left_runs, right_runs in zip(paras, old_runs, new_runs):
+        left, left_styles = flatten(left_runs); right, right_styles = flatten(right_runs)
+        # ponytail: bounded quadratic comparison; replace with a verified scalable diff for longer clauses.
+        if max(len(left), len(right)) > 4000: raise ValueError('paragraph exceeds 4000 character comparison limit')
+        def emit(text, styles, tag=None):
+            nonlocal revision_id
+            start = 0
+            while start < len(text):
+                end = start + 1
+                while end < len(text) and styles[end][0] == styles[start][0]: end += 1
+                parent = para
+                if tag:
+                    parent = etree.SubElement(para, w(tag), {w('id'):str(revision_id), w('author'):author, w('date'):timestamp})
+                    revision_id += 1
+                run = etree.SubElement(parent, w('r'), attrib=styles[start][1])
+                if styles[start][2] is not None: run.append(deepcopy(styles[start][2]))
+                node = etree.SubElement(run, w('delText') if tag == 'del' else w('t'))
+                node.set('{%s}space' % XML, 'preserve'); node.text = text[start:end]
+                start = end
         for op, i, j, k, l in difflib.SequenceMatcher(None, left, right, autojunk=False).get_opcodes():
-            additions = []
-            if op == 'equal': additions.append(make_run(''.join(left[i:j])))
-            for tag, value in ([('del',''.join(left[i:j]))] if op in ('delete','replace') else []) + ([('ins',''.join(right[k:l]))] if op in ('insert','replace') else []):
-                revision = etree.Element(w(tag), {w('id'):str(revision_id), w('author'):author, w('date'):timestamp})
-                revision_id += 1; revision.append(make_run(value, tag == 'del')); additions.append(revision)
-            for item in additions: parent.insert(index, item); index += 1
-        parent.remove(original_run)
+            if op == 'equal':
+                if [x[0] for x in left_styles[i:j]] != [x[0] for x in right_styles[k:l]]:
+                    raise ValueError('formatting changes in unchanged text are unsupported')
+                emit(left[i:j], left_styles[i:j])
+            if op in ('delete','replace'): emit(left[i:j], left_styles[i:j], 'del')
+            if op in ('insert','replace'): emit(right[k:l], right_styles[k:l], 'ins')
+    if not revision_id: raise ValueError('documents contain no text changes')
     a[D] = etree.tostring(root, xml_declaration=True, encoding='UTF-8', standalone=True)
     with output.open('xb') as raw:
         with ZipFile(raw, 'w', ZIP_DEFLATED) as z:

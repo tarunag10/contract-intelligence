@@ -112,3 +112,29 @@ def qa_check(record):
         if qa['reviewer'].strip().casefold() == record['lead_reviewer'].strip().casefold(): raise ValueError('QA reviewer must differ from lead reviewer')
     return {'result': 'blocked' if blockers else 'no structural blockers found', 'blockers': blockers,
             'limitation': 'Reported fields are unverified; no legal approval, independent review or completeness is established.'}
+
+
+def agent_plan(record):
+    """Construct a host-neutral delegation plan; does not execute an agent."""
+    _required(record, ('matter_id', 'scope', 'contract_type', 'user_role', 'jurisdiction'))
+    supported = {'NDA', 'MSA', 'DPA', 'SPA', 'SHAREHOLDERS', 'LOAN', 'OTHER'}
+    if record['contract_type'] not in supported: raise ValueError('unsupported contract_type')
+    sources = record.get('sources')
+    if not isinstance(sources, list) or not sources: raise ValueError('at least one source record is required')
+    ids = set()
+    for source in sources:
+        _required(source, ('id', 'version', 'locator', 'status'))
+        if source['id'] in ids: raise ValueError('duplicate source id')
+        ids.add(source['id'])
+        if source['status'] not in ('NOT PROVIDED', 'UNREADABLE', 'ASSERTED', 'DOCUMENTED', 'CONFLICTING', 'CORROBORATED'):
+            raise ValueError('invalid source status')
+    if type(record.get('independent_qa')) is not bool: raise ValueError('independent_qa must be true or false')
+    warnings = ['Not executed: a host and authorised access are required.']
+    if any(x['status'] in ('NOT PROVIDED', 'UNREADABLE', 'CONFLICTING') for x in sources):
+        warnings.append('Coverage is incomplete or disputed; record limitations and resolve gaps before conclusions.')
+    if not record['independent_qa']: warnings.append('Independent QA is not requested; do not label sequential review independent.')
+    waves = [['contract-intake'], ['contract-risk'], ['contract-drafter', 'contract-execution']]
+    if record['independent_qa']: waves.append(['contract-quality'])
+    return {'matter_id':record['matter_id'], 'scope':record['scope'], 'contract_type':record['contract_type'], 'user_role':record['user_role'],
+            'jurisdiction':record['jurisdiction'], 'sources':sources, 'waves':waves, 'warnings':warnings,
+            'limitation':'Plan only; no agent, legal review, source verification or external action was performed.'}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added host-specific agent definitions and a deterministic planner. Expanded bounded Word text comparison to different run boundaries while preserving run styles; general Word comparison and live agent testing remain open.
+
 Added illustrative MSA and DPA working drafts, a dated research source index, fictional evaluation cases, modelled-interval checks and a structural QA blocker check. No legal or independent-review certification is implied.
 
 Added a daily implementation sequence, evidence-linked handoff protocol, narrow cap and transaction-state prototypes, synthetic examples and a Lean 4.36.0-checked proof pilot. No live agent dispatch or legal verification is claimed.

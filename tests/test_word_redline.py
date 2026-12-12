@@ -49,6 +49,25 @@ class WordRedlineTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'structure'): redline_word(a,b,o)
             self.assertFalse(o.exists())
 
+    def test_changed_run_boundaries_preserve_style(self):
+        with tempfile.TemporaryDirectory() as td:
+            a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]
+            d=Document(); p=d.add_paragraph(); p.add_run('The customer pays '); p.add_run('100').bold=True; p.add_run(' monthly.'); d.save(a)
+            d=Document(); p=d.add_paragraph(); p.add_run('The customer '); p.add_run('pays '); p.add_run('200').bold=True; p.add_run(' monthly.'); d.save(b)
+            self.assertGreater(redline_word(a,b,o), 0)
+            with ZipFile(o) as z: root=etree.fromstring(z.read('word/document.xml'))
+            accepted=''.join((t.text or '') for t in root.iter(w('t')))
+            rejected=''.join((t.text or '') for t in root.iter() if t.tag in (w('t'),w('delText')) and t.getparent().getparent().tag != w('ins'))
+            self.assertEqual(accepted,'The customer pays 200 monthly.')
+            self.assertEqual(rejected,'The customer pays 100 monthly.')
+            self.assertTrue(root.findall('.//' + w('ins') + '/' + w('r') + '/' + w('rPr') + '/' + w('b')))
+    def test_rejects_large_paragraph(self):
+        with tempfile.TemporaryDirectory() as td:
+            a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]
+            self.create(a,'a'*4001); self.create(b,'b'*4001)
+            with self.assertRaisesRegex(ValueError, '4000'): redline_word(a,b,o)
+            self.assertFalse(o.exists())
+
     def test_rejects_prior_revisions_and_format_change(self):
         with tempfile.TemporaryDirectory() as td:
             a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]
