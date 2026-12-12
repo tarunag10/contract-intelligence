@@ -1,6 +1,6 @@
 # Contract Intelligence
 
-An evidence-led commercial contract toolkit for supervised drafting, review, negotiation, comparison, execution preparation and lifecycle tracking. It combines portable AI skills with practical checklists, reusable working records and small offline utilities. Designed as a foundation for a broader legal-engineering portfolio.
+An evidence-led commercial contract toolkit for supervised drafting, review, negotiation, comparison, execution preparation and lifecycle tracking. It combines portable AI skills with practical checklists, reusable working records and small offline utilities.
 
 ## Start here
 
