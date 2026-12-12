@@ -50,3 +50,25 @@ Days 1–4: initial role handoff documentation, structural checks, fictional cap
 ## Document intake
 
 A local optional PDF text-layer extractor records source hash, page locators and empty/failure statuses. It does not perform OCR or prove completeness. Next: test scanned and mixed-layout documents against original pages; assess an explicitly approved OCR adapter, document-pack ingestion and real-world privacy controls. The DOCX/ODT redlining, agent-dispatch and platform tests remain separate open items.
+
+## Prioritised delivery programme
+
+This programme extends the earlier phases. A completed file is not evidence that an end-to-end workflow or professional review succeeded.
+
+| Order | Workstream | Deliverables and acceptance evidence | Status |
+|---|---|---|---|
+| 1 | Document comparison | Investigate a supported Word/LibreOffice backend; preserve original files, cover paragraph, table, formatting, comments, notes and prior revisions; test accept/reject against originals in the target application. Reject or disclose untested features. | Open |
+| 2 | Legal evaluation | Blind full-document synthetic benchmarks and role variants; independently graded issue recall, false positives, citations, drafting and missing evidence; version model/host and reviewer. | Open |
+| 3 | Agent execution | Host-specific discovery, scoped delegation, source-linked handoffs, independent QA where actually performed, failure and sequential fallback. Run synthetic live tests in each host. | Open |
+| 4 | Legal materials | Reviewed, jurisdiction-specific NDA/MSA/DPA and transaction precedents, schedules, negotiation matrices and matter-specific crosswalks. | Open |
+| 5 | Document intake | Pack inventory with IDs, versions, hashes, coverage and reviewer; separately approved OCR with per-page status; original-to-issue-to-draft traceability and privacy controls. | Open |
+| 6 | Formal models | Source-linked cap, date and conditions models with verified inputs and exceptions; proofs limited to stated assumptions; evaluate against legal interpretation. | Open |
+| 7 | Packaging and portfolio | Capability matrix, architecture diagram, fictional end-to-end example, reproducible installation instructions and tested platform versions; preserve licence and honest status. | Open |
+| 8 | Security and release | Independent privacy/security review, dependency hygiene, resource limits, confidential-storage and retention checks; no production claim until the above gates are met. | Open |
+
+### Verification gates
+
+- A structural unit test does not certify legal correctness, an actual agent run or Word interoperability.
+- Preserve all source documents; compare output with the original and revised versions and record unsupported features.
+- Do not infer legal approval, execution, OCR accuracy or reviewer independence from a status field.
+- Record each delivered change, the test command, observed result, unresolved limitations and next action in this plan.
