@@ -1,32 +1,30 @@
 # Contract Intelligence
 
-A structured, evidence-led contract review and drafting skill for legal professionals. It brings together intake, key-term extraction, risk assessment, negotiation, drafting, version comparison and plain-language explanation in a portable set of instructions.
+An evidence-led commercial contract toolkit for supervised drafting, review, negotiation, comparison, execution preparation and lifecycle tracking. It combines portable AI skills with practical checklists, reusable working records and small offline utilities. Designed as a foundation for a broader legal-engineering portfolio.
 
-## What it does
+## Start here
 
-- Records the user's role, objectives, contract stage and applicable jurisdiction.
-- Reviews the supplied text against a consistent term and risk checklist, with clause or page references and explicit gaps.
-- Separates contract wording, analysis and proposed changes; prioritises material issues for negotiation.
-- Compares versions and explains changes to commercial and legal risk.
-- Supports supervised drafting and business-friendly summaries.
+1. Read [the router skill](skills/contract-intelligence/SKILL.md), [operating rules](core/OPERATING_STANDARD.md) and the relevant practice module.
+2. Provide the complete authorised documents, role, objectives, jurisdiction, version and requested output in an approved private environment. Use [intake](templates/INTAKE.md) and [document inventory](templates/DOCUMENT_INVENTORY.md) to record gaps.
+3. Use the specialist skills for review, drafting, negotiation, comparison, execution and lifecycle management. Record findings using the [issue register](templates/ISSUE_REGISTER.md) and the [execution checklist](templates/EXECUTION_CHECKLIST.md).
+4. Run the optional offline checks in [validation guidance](docs/VALIDATION.md); a qualified human reviews the source, law, drafting and decisions.
 
-This is an instruction-based assistant, not a standalone contract processing application. Outputs require review by an appropriately qualified professional. It does not guarantee a complete review or current legal accuracy.
+## Capabilities and boundaries
 
-## Getting started
+The skills guide a review of legal and commercial terms, source-linked risk assessment, negotiation alternatives, drafting and changes, version comparison, signing-readiness checks and post-signature obligations. The included Python tool validates a structured review record and produces an HTML visual comparison of UTF-8 text files. It does **not** perform legal review, generate native Word tracked changes, preserve DOCX formatting, sign, send, file or verify execution. Do not claim comprehensive review when evidence or coverage is incomplete. Check current law and local professional rules for each matter. Human approval is required.
 
-1. Read [the skill](skills/contract-intelligence/SKILL.md) and [workflow](docs/WORKFLOW.md).
-2. Give your AI assistant the skill and workflow, together with an authorised contract and your role, objectives and jurisdiction. For confidential matters use only an approved environment and storage.
-3. Review the source references, omissions, legal research and proposed wording before relying on or circulating the output.
+## Layout
 
-For host-specific options and limitations see [platform guidance](docs/PLATFORMS.md). The [fictional example](examples/fictional-review.md) shows the output format. No client or matter documents are included.
+- `skills/` — router and specialist task skills.
+- `core/` — LEAN rules, evidence and risk standards.
+- `knowledge/practice/` — contract practice modules and source register.
+- `knowledge/agents/` — supervised role handoffs; no independent agent is implied.
+- `templates/` — blank records, not legal precedents or prescribed forms.
+- `contract_intelligence/`, `tests/`, `examples/` — offline utilities, checks and fictional fixtures.
+- `docs/` — platform setup, architecture and limits.
 
-## Repository map
-
-- `skills/contract-intelligence/` — portable agent skill and review instructions.
-- `docs/WORKFLOW.md` — review, risk, drafting and comparison procedures.
-- `examples/` — illustrative synthetic material only.
-- `AGENTS.md`, `CLAUDE.md` — entry instructions for compatible coding assistants.
+See [platform setup](docs/PLATFORMS.md) and [validation](docs/VALIDATION.md). Keep confidential contracts and outputs in approved private storage, never in this public repository. AI assistance does not replace legal advice or professional judgment.
 
 ## Permissions
 
-All rights reserved. Publication is for portfolio and reference purposes; no general licence to use, modify, redistribute or train models on the contents is granted. See [LICENSE](LICENSE), subject to applicable law and the rights provided by the hosting platform's terms. Contact the rights holder for permission. This is not an open-source licence.
+All rights reserved; no general use, modification, distribution or model-training licence is granted. See [LICENSE](LICENSE), subject to applicable law and hosting-platform terms. Contact the rights holder for permission. This is not an open-source licence.

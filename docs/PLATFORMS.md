@@ -1,9 +1,10 @@
-# Using with AI platforms
+# Platform setup
 
-The canonical instruction is `skills/contract-intelligence/SKILL.md`; it references `docs/WORKFLOW.md`. Keep both available together.
+Use the full repository, including `core/`, `knowledge/` and `templates/`, with `skills/`; copying a single skill folder will leave referenced guidance unavailable. If links cannot be opened, request the full package and describe the missing material. Do not claim successful installation without a host-specific test.
 
-- **ChatGPT and other assistants:** where supported, attach or paste both files and ask the assistant to follow them. Product capabilities, upload limits and data-handling settings vary by account and change over time. Verify the applicable configuration before use.
-- **Claude and coding assistants:** open the repository in an environment that reads `CLAUDE.md` or `AGENTS.md`, or explicitly instruct the assistant to read the skill and workflow. Automatic discovery depends on the host and configuration.
-- **Plugin-capable hosts:** this package contains a minimal Codex-style manifest and a Claude plugin manifest with a skill directory. Installation and discovery have not been verified in every host. Follow the host's current documentation and test the workflow before use.
+- **ChatGPT:** attach the full package or supply the router skill and relevant referenced files in an approved workspace. Product features and data controls vary; an uploaded ZIP is not proof of plugin installation.
+- **Codex:** the root `plugin.json` follows the portable Agent Plugins layout; `.codex-plugin/plugin.json` is the compatibility manifest. Follow [OpenAI packaging guidance](https://developers.openai.com/plugins/build/plugins) for the target host and test discovery. For a repository workspace, `AGENTS.md` is the entrypoint.
+- **Claude Code:** `.claude-plugin/plugin.json` and `skills/` provide a plugin-shaped layout; `CLAUDE.md` is the workspace entrypoint. Test using your specific Claude Code version and its current documentation.
+- **Other assistants:** provide the skill and referenced files manually, or adapt to the host's documented discovery format. No universal plugin compatibility is claimed.
 
-Public repository content is visible to others. Keep client documents, contracts, outputs, credentials and private instructions in approved private storage; `.gitignore` alone cannot prevent accidental disclosure.
+Do not upload live matters unless authorised and the host's confidentiality, privilege, retention and access controls are approved. Keep real contracts and output outside the public repository.

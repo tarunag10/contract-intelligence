@@ -1,0 +1,94 @@
+import argparse
+import difflib
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def validate(record):
+    errors = []
+    if not isinstance(record, dict):
+        return ['record must be an object']
+    def required(obj, key, context):
+        if not isinstance(obj.get(key), str) or not obj[key].strip():
+            errors.append(f'{context}{key} must be a non-empty string')
+    for key in ('matter_id', 'scope', 'jurisdiction', 'reviewer'):
+        required(record, key, '')
+    documents = record.get('documents')
+    ids = set()
+    if not isinstance(documents, list) or not documents:
+        errors.append('documents must be a non-empty list')
+    else:
+        for i, doc in enumerate(documents):
+            if not isinstance(doc, dict):
+                errors.append(f'documents[{i}] must be an object'); continue
+            for key in ('id', 'version', 'coverage'):
+                required(doc, key, f'documents[{i}].')
+            doc_id = doc.get('id')
+            if isinstance(doc_id, str) and doc_id.strip():
+                if doc_id in ids: errors.append(f'duplicate document id: {doc_id}')
+                ids.add(doc_id)
+            if doc.get('coverage') not in ('complete', 'partial', 'unreadable', 'not_provided'):
+                errors.append(f'documents[{i}].coverage has invalid status')
+    issues = record.get('issues')
+    if not isinstance(issues, list):
+        errors.append('issues must be a list')
+    else:
+        seen = set()
+        for i, issue in enumerate(issues):
+            if not isinstance(issue, dict):
+                errors.append(f'issues[{i}] must be an object'); continue
+            for key in ('id', 'document_id', 'locator', 'summary', 'risk', 'rationale', 'exposed_party', 'status'):
+                required(issue, key, f'issues[{i}].')
+            issue_id = issue.get('id')
+            if isinstance(issue_id, str) and issue_id.strip():
+                if issue_id in seen: errors.append(f'duplicate issue id: {issue_id}')
+                seen.add(issue_id)
+            if not isinstance(issue.get('document_id'), str) or issue['document_id'] not in ids:
+                errors.append(f'issues[{i}].document_id is not in documents')
+            if issue.get('risk') not in ('Low', 'Moderate', 'High'):
+                errors.append(f'issues[{i}].risk has invalid value')
+            if issue.get('status') not in ('open', 'proposed', 'agreed_in_principle', 'incorporated', 'verified', 'closed'):
+                errors.append(f'issues[{i}].status has invalid value')
+    return errors
+
+
+def make_redline(old, new):
+    left, right = re.findall(r'\s+|\S+', old), re.findall(r'\s+|\S+', new)
+    parts = []
+    for op, i, j, k, l in difflib.SequenceMatcher(None, left, right, autojunk=False).get_opcodes():
+        if op == 'equal': parts.append(html.escape(''.join(left[i:j])))
+        if op in ('delete', 'replace'): parts.append('<del>' + html.escape(''.join(left[i:j])) + '</del>')
+        if op in ('insert', 'replace'): parts.append('<ins>' + html.escape(''.join(right[k:l])) + '</ins>')
+    return ('<!doctype html><html lang="en"><meta charset="utf-8"><title>Plain-text comparison</title>'
+            '<style>body{font:16px system-ui;max-width:70em;margin:2em auto;padding:0 1em}'
+            'pre{white-space:pre-wrap;overflow-wrap:anywhere}del{background:#ffd9d9}ins{background:#d6f5d8}</style>'
+            '<h1>Plain-text comparison</h1><p>Mechanical comparison; deletions struck through and additions underlined. '
+            'Not a Word tracked-changes document or legal review. Check against both original documents.</p><pre>'
+            + ''.join(parts) + '</pre></html>\n')
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Offline contract record checks and text comparison')
+    sub = parser.add_subparsers(dest='command', required=True)
+    v = sub.add_parser('validate'); v.add_argument('record', type=Path)
+    d = sub.add_parser('redline'); d.add_argument('baseline', type=Path); d.add_argument('revised', type=Path); d.add_argument('output', type=Path)
+    args = parser.parse_args()
+    try:
+        if args.command == 'validate':
+            errors = validate(json.loads(args.record.read_text(encoding='utf-8')))
+            for error in errors: print('ERROR:', error)
+            print('Structural checks ' + ('FAILED' if errors else 'passed') + '; legal review and source verification not performed.')
+            return int(bool(errors))
+        old, new = args.baseline.read_text(encoding='utf-8'), args.revised.read_text(encoding='utf-8')
+        if args.output.resolve() in (args.baseline.resolve(), args.revised.resolve()):
+            raise ValueError('output must differ from both source files')
+        with args.output.open('x', encoding='utf-8') as out: out.write(make_redline(old, new))
+        print('Wrote HTML comparison; inspect against originals. Not Word tracked changes.')
+        return 0
+    except (OSError, ValueError, UnicodeError) as exc:
+        print(f'Error: {exc}', file=sys.stderr); return 2
+
+if __name__ == '__main__': sys.exit(main())

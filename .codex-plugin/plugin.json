@@ -1,6 +1,6 @@
 {
   "name": "contract-intelligence",
-  "version": "0.1.0",
-  "description": "Evidence-led supervised contract review and drafting",
+  "version": "0.2.0",
+  "description": "Supervised contract review, drafting, negotiation and execution workflows",
   "skills": "./skills"
 }

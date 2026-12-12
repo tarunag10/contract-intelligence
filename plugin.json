@@ -1,0 +1,7 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "contract-intelligence",
+  "version": "0.2.0",
+  "description": "Supervised contract review, drafting, negotiation and execution workflows",
+  "skills": "./skills"
+}
