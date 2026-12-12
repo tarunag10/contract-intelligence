@@ -23,3 +23,16 @@ Run `python3 -m contract_intelligence preflight-word /private/baseline.docx /pri
 For documents outside the generator's scope, use an approved version of Microsoft Word's native comparison on authorised copies. For Word 2019 for Mac, Microsoft's documented route is **Review → Compare → Compare Documents**; select the correct original and revised versions and save the resulting comparison separately. See [Microsoft's Mac instructions](https://support.microsoft.com/en-us/word/compare-and-merge-two-versions-of-a-document). Word for Windows offers a [legal blackline comparison](https://support.microsoft.com/en-gb/word/compare-document-differences-using-the-legal-blackline-option). Its comparison options can affect which changes are shown, and an input containing prior tracked changes may trigger prompts. Decide how to handle existing revisions before proceeding; do not silently accept them. Interface details vary by version.
 
 After comparison, inspect both original documents and the resulting new document, including headers, footers, footnotes, tables, comments, embedded material, tracked changes and schedules. Record any material Word does not compare. Reconcile the report with instructions and obtain qualified human review. A Word comparison is not a legal analysis, and this repository does not automate the Word interface.
+
+## LibreOffice Writer alternative
+
+LibreOffice Writer can compare documents and show tracked insertions and deletions. It can open DOCX as well as its native OpenDocument text format (`.odt`). For an authorised manual comparison:
+
+1. Make working copies of both versions and identify the newer and older versions, including schedules and any prior tracked changes.
+2. Open the **newer** document in Writer. Choose **Edit → Track Changes → Compare Document**, then select the older original. Menu wording can vary by version. LibreOffice describes this direction and resulting insertion/deletion marks in its [comparison guidance](https://help.libreoffice.org/latest/en-US/text/shared/guide/redlining_doccompare.html).
+3. Review the comparison against both originals, including tables, numbering, formatting, headers, footnotes, comments, existing revisions and embedded objects. Record anything not compared or altered by conversion.
+4. Save the comparison under a **new name** in approved private storage. Use `.odt` for a Writer-native working copy; if a recipient needs DOCX, save a separate DOCX copy and inspect it in their target application before relying on it.
+
+LibreOffice notes that complex Microsoft Office layouts and attributes may be treated differently or unsupported on conversion; see its [compatibility guidance](https://help.libreoffice.org/latest/en-US/text/shared/guide/ms_import_export_limitations.html). Neither the format nor the comparison validates legal meaning or guarantees that every change is captured. Existing revisions require an explicit review and handling decision.
+
+**Verification status:** LibreOffice 26.2.2.2 was found locally. A synthetic GUI test encountered a user-profile lock, and an isolated headless attempt did not start. No LibreOffice comparison or ODT/DOCX round trip has been verified by this project. This is a documented manual alternative, not an integrated or tested automated backend.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Documented LibreOffice Writer comparison as a manual alternative, with its conversion limitations and unverified local test status.
+
 Added non-writing Word preflight, Microsoft Word comparison guidance and live platform test outcomes. General automated Word redlining and live agent dispatch remain unverified.
 
 Added host-specific agent definitions and a deterministic planner. Expanded bounded Word text comparison to different run boundaries while preserving run styles; general Word comparison and live agent testing remain open.
