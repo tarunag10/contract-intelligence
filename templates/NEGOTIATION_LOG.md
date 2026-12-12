@@ -1,5 +1,9 @@
-# Negotiation Log
+# Negotiation log
 
-Blank working record; complete from evidence and keep in approved private storage. Unknowns remain outstanding.
+Keep in approved private matter storage. Record positions and fallbacks only when instructed; a proposal is not an agreement.
 
-Issue ID | current position | objective | target | authorised fallback | dependencies/trade-off | counterparty response | decision maker | approval evidence | version incorporated | status
+| ID | Source/version and clause | Issue and affected party | Proposed position and rationale | Authorised fallback / trade-off | Counterparty response | Decision and authority | Implemented version / status |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
+
+Check interactions among concessions, affected documents and previously approved terms. Escalate unresolved questions and keep approvals with the authorised decision-maker.

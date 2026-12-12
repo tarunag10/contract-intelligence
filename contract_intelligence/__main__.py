@@ -75,6 +75,8 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     v = sub.add_parser('validate'); v.add_argument('record', type=Path)
     d = sub.add_parser('redline'); d.add_argument('baseline', type=Path); d.add_argument('revised', type=Path); d.add_argument('output', type=Path)
+    word = sub.add_parser('word-redline', help='tracked changes for supported simple DOCX files')
+    word.add_argument('baseline', type=Path); word.add_argument('revised', type=Path); word.add_argument('output', type=Path)
     args = parser.parse_args()
     try:
         if args.command == 'validate':
@@ -82,13 +84,18 @@ def main():
             for error in errors: print('ERROR:', error)
             print('Structural checks ' + ('FAILED' if errors else 'passed') + '; legal review and source verification not performed.')
             return int(bool(errors))
+        if args.command == 'word-redline':
+            from .word_redline import redline_word
+            count = redline_word(args.baseline, args.revised, args.output)
+            print(f'Wrote {count} Word tracked revisions; inspect in Word before use.')
+            return 0
         old, new = args.baseline.read_text(encoding='utf-8'), args.revised.read_text(encoding='utf-8')
         if args.output.resolve() in (args.baseline.resolve(), args.revised.resolve()):
             raise ValueError('output must differ from both source files')
         with args.output.open('x', encoding='utf-8') as out: out.write(make_redline(old, new))
         print('Wrote HTML comparison; inspect against originals. Not Word tracked changes.')
         return 0
-    except (OSError, ValueError, UnicodeError) as exc:
+    except (OSError, ValueError, UnicodeError, ImportError) as exc:
         print(f'Error: {exc}', file=sys.stderr); return 2
 
 if __name__ == '__main__': sys.exit(main())

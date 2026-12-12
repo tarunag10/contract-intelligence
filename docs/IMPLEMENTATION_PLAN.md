@@ -1,6 +1,6 @@
 # Contract Intelligence implementation plan
 
-This plan tracks the work needed to extend the contract toolkit. Update the status and evidence after each phase; a capability is not complete merely because a file exists.
+This plan tracks the work needed to extend the contract toolkit. Update statuses and evidence as work proceeds; a capability is not complete merely because a file exists.
 
 ## Scope and controls
 
@@ -9,18 +9,19 @@ This plan tracks the work needed to extend the contract toolkit. Update the stat
 - Use fictional examples and approved precedents only. Keep confidential matter data outside the public repository.
 - Preserve the restrictive licence and existing user changes. Do not claim automatic legal approval or execution.
 
-## Phases
+## Phases and current status
 
-1. **Foundation and routing** — contract-type intake, source and issue records, skill routing, clear output formats and evaluation design. Acceptance: links resolve; missing evidence and jurisdiction remain explicit. Status: pending.
-2. **NDA, MSA and DPA** — role-aware playbooks, checklists, positions, fallbacks and fictional evaluations. Acceptance: each identifies inputs, dependencies, evidence, escalation and deliverables. Status: pending.
-3. **Clause library** — liability, indemnities, confidentiality, IP, termination and core boilerplate with balanced alternatives and explicit assumptions. Acceptance: examples are labelled illustrative and tied to drafting instructions and related clauses. Status: pending.
-4. **Word redlining** — native tracked-change output and comparison support, preserving supported document features and rejecting unsupported content rather than silently losing it. Acceptance: end-to-end fixtures prove accepted/rejected content, revisions, unchanged originals and error handling; identify remaining Word compatibility limits. Status: pending.
-5. **Transaction playbooks** — share purchase, shareholders and lending, with ancillary documents, approvals, signing/completion and post-closing controls. Acceptance: role-specific deal documents, decision points and handoffs. Status: pending.
-6. **Legal and regulatory modules** — technology/AI, IP licensing, privacy and cross-border issues; maintain a source register without claiming legal currency. Acceptance: source verification and escalation requirements are explicit. Status: pending.
-7. **Evaluation and release** — meaningful tests, synthetic cases, documentation, packaging checks, and a verified repository update. Acceptance: report commands, observed results and host/Word testing that has not been done. Status: pending.
+1. **Foundation and routing — in progress.** Contract-type routing and evidence requirements added. Next: test installed skill discovery in each host and run qualified-user evaluations against complete examples.
+2. **NDA, MSA and DPA — initial playbooks added.** Each addresses intake, role-specific issues, evidence, negotiation and handoff. Next: add detailed clause-level precedents, more examples, evaluation benchmarks and legal review across chosen jurisdictions.
+3. **Clause library — initial library added.** Includes risk-allocation prompts, alternatives and one illustrative cure pattern. Next: develop and professionally review fuller drafting examples and playbook-specific fallback matrices.
+4. **Word redlining — limited prototype; not complete.** A DOCX tracked-revision generator supports only one unformatted paragraph and rejects unsupported features. Tests reconstruct accepted and rejected text and check overwrite/unsupported-content guards. Next: support complete multiparagraph formatted agreements, tables, footnotes, headers, comments, pre-existing changes and content alignment; prove preservation and test opening, accepting and rejecting in actual Microsoft Word. Never silently degrade unsupported documents.
+5. **Transaction playbooks — initial guidance added.** SPA, shareholders and loan playbooks plus deal workflows exist. Next: build full document matrices, CP/closing workflows, specialist decisions and reviewed transaction-specific templates with synthetic cases.
+6. **Legal and regulatory modules — initial issue routes added.** Privacy, IP, technology/AI, cross-border and regulated matters require current jurisdiction-specific source checks. Next: add maintained, dated source records and specialist evaluation before relying on legal propositions.
+7. **Evaluation and release — in progress.** Fictional scenarios and automated structural tests exist; the scenarios have not been run against a model or assessed by counsel. Next: independently grade substantial synthetic contract sets; run platform installation and Word interoperability checks; add regression tests for all supported document features.
 
 ## Resumption record
 
-- Starting point: repository main `df2e2268b7175c15174639b5b93cf18613c19ee5`.
-- Resume by checking the current main branch, this plan, relevant files and test results before changing anything.
-- For every incomplete phase, record exact blockers, tests run and next action. Do not label untested integration complete.
+- The original plan was published before implementation. Initial playbooks, a clause library, workflows and bounded Word prototype follow in the next implementation commit.
+- Check current `main`, this plan, repository instructions and tests before continuing. Install test dependencies with `python3 -m pip install -r requirements-dev.txt`, then run `python3 -m unittest discover -s tests -v`.
+- Prioritise general DOCX redlining and full-transaction evaluations. Do not describe single-paragraph XML checks as complete Word interoperability or an automated legal review.
+- For every phase, record blockers, tested commands and next actions. Do not mark untested integrations complete.

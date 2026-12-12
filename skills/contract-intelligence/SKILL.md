@@ -10,3 +10,8 @@ Read `../../core/OPERATING_STANDARD.md` and `../../core/RISK_AND_EVIDENCE.md`. E
 Load the relevant skill and practice module: `../contract-review/SKILL.md` for analysis; `../contract-drafting/SKILL.md` for drafting; `../contract-negotiation/SKILL.md` for positions; `../contract-redlining/SKILL.md` for comparisons; `../contract-execution/SKILL.md` for execution and lifecycle. Combine routes when requested. Use `../../knowledge/agents/PROTOCOL.md` only for an explicitly requested team or complex supervised handoff; role descriptions do not prove independent review. Verify applicable law at point of use from authoritative sources and identify unverified questions.
 
 For a substantial review return: executive summary and coverage; key terms with references; numbered risks with affected party, evidence and reasoning; mitigations and negotiation options; proposed wording and rationale when requested; and outstanding documents, legal checks and human decisions. For small questions scale to the task. Do not sign, send, file or claim legal approval or execution; a qualified human retains judgment and authorisation.
+
+
+## Contract-type routing
+
+For NDAs, MSAs, DPAs, share purchase agreements, shareholders' agreements or loans, load the corresponding file in `../../knowledge/playbooks/` (NDA, MSA, DPA, SPA, SHAREHOLDERS or LOAN). For cross-contract positions consult `../../knowledge/clauses/LIBRARY.md`; for deal stages load `../../knowledge/transactions/DEAL_WORKFLOWS.md`. Where AI, IP, regulated or cross-border issues arise, use `../../knowledge/practice/SPECIALIST_MODULES.md`. If a required file is missing, disclose the gap.
