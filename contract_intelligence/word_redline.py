@@ -47,9 +47,11 @@ def read_doc(path):
     return files, root, paragraphs, parsed
 
 
-def redline_word(baseline, revised, output, author='Contract Intelligence'):
-    baseline, revised, output = map(Path, (baseline, revised, output))
-    if output.resolve() in (baseline.resolve(), revised.resolve()): raise ValueError('output must differ from both inputs')
+def redline_word(baseline, revised, output=None, author='Contract Intelligence'):
+    baseline, revised = map(Path, (baseline, revised))
+    if output is not None:
+        output = Path(output)
+        if output.resolve() in (baseline.resolve(), revised.resolve()): raise ValueError('output must differ from both inputs')
     try:
         a, root, paras, old_runs = read_doc(baseline)
         b, root2, paras2, new_runs = read_doc(revised)
@@ -98,6 +100,8 @@ def redline_word(baseline, revised, output, author='Contract Intelligence'):
             if op in ('delete','replace'): emit(left[i:j], left_styles[i:j], 'del')
             if op in ('insert','replace'): emit(right[k:l], right_styles[k:l], 'ins')
     if not revision_id: raise ValueError('documents contain no text changes')
+    if output is None:
+        return revision_id
     a[D] = etree.tostring(root, xml_declaration=True, encoding='UTF-8', standalone=True)
     with output.open('xb') as raw:
         with ZipFile(raw, 'w', ZIP_DEFLATED) as z:

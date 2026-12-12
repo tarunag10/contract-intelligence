@@ -77,6 +77,8 @@ def main():
     d = sub.add_parser('redline'); d.add_argument('baseline', type=Path); d.add_argument('revised', type=Path); d.add_argument('output', type=Path)
     word = sub.add_parser('word-redline', help='tracked changes for supported simple DOCX files')
     word.add_argument('baseline', type=Path); word.add_argument('revised', type=Path); word.add_argument('output', type=Path)
+    preflight = sub.add_parser('preflight-word', help='check DOCX support without writing an output')
+    preflight.add_argument('baseline', type=Path); preflight.add_argument('revised', type=Path)
     for name in ('cap', 'check-handoff', 'check-transition', 'check-intervals', 'check-qa', 'plan-agents'):
         item = sub.add_parser(name, help='structural model or workflow check, not legal verification')
         item.add_argument('record', type=Path)
@@ -93,6 +95,11 @@ def main():
             for error in errors: print('ERROR:', error)
             print('Structural checks ' + ('FAILED' if errors else 'passed') + '; legal review and source verification not performed.')
             return int(bool(errors))
+        if args.command == 'preflight-word':
+            from .word_redline import redline_word
+            count = redline_word(args.baseline, args.revised)
+            print(f'Supported by the bounded comparison: {count} proposed revisions; no output written. Word interoperability and legal completeness not verified.')
+            return 0
         if args.command == 'word-redline':
             from .word_redline import redline_word
             count = redline_word(args.baseline, args.revised, args.output)

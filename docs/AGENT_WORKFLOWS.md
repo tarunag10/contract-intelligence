@@ -9,3 +9,9 @@ Five role definitions are provided under `.codex/agents/` for project-scoped Cod
 ## Test status
 
 Five Codex TOML files were parsed locally with Python 3.12, and five Claude role frontmatters were parsed as YAML with required fields checked. Claude Code 2.1.78 validated the plugin manifest with an author warning; its `validate agents` command did not validate the agent directory, and Claude CLI reported no active login. No live Codex or Claude agent dispatch was verified. ChatGPT plugin discovery was not tested. Use only fictional material for a first end-to-end test and record host version, actual role identifiers, results and evidence separately.
+
+### Live test attempts (12 December 2026)
+
+A read-only Codex CLI test was attempted against the fictional `agent_plan.json`. The initial sandboxed session could not initialise its local state database. A subsequent authorised read-only retry reached the service but the signed-in account rejected the configured model; two alternative model requests were also rejected as unavailable to that account. No agent ran and no legal-review result was produced. Claude Code's local authentication check reported no active login. These are environment/account limitations, not successful discovery tests.
+
+To continue: sign in to Claude Code using its supported authentication flow, select an account-supported Codex model, and run a synthetic-only test. Confirm each host actually discovers and runs the named role, capture the handoff and output, and independently verify the result. Do not include live client material in the test.

@@ -13,3 +13,5 @@ Run `python3 -m contract_intelligence check-handoff examples/formal/handoff.json
 `python3 -m contract_intelligence check-qa examples/formal/qa_incomplete.json` demonstrates blocked source, conflict and independent-QA fields. `check-intervals examples/formal/intervals.json` checks explicitly supplied numerical intervals. These utilities do not authenticate facts, decide legal conflicts or establish that any reviewer performed a review. `evaluations/contract_cases.json` contains reference fixtures; no model or professional evaluation has been performed.
 
 `python3 -m contract_intelligence plan-agents examples/formal/agent_plan.json` builds a deterministic delegation plan. It does not dispatch agents or verify independence; see `docs/AGENT_WORKFLOWS.md` for actual host-test status.
+
+`preflight-word` exercises the bounded Word comparison in memory without writing a result; it reports only the first unsupported feature and does not verify Word interoperability. See `docs/WORD_REDLINING.md` for manual Word comparison and review.

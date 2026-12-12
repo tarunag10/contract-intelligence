@@ -1,4 +1,6 @@
 import hashlib
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,6 +19,8 @@ class WordRedlineTests(unittest.TestCase):
             old, new, out = [Path(td) / f for f in ('old.docx','new.docx','out.docx')]
             self.create(old, 'Fees are £100 per month.'); self.create(new, 'Fees are £200 per month.')
             hashes = [hashlib.sha256(p.read_bytes()).hexdigest() for p in (old,new)]
+            self.assertGreater(redline_word(old,new), 0)
+            self.assertFalse(out.exists())
             self.assertGreater(redline_word(old,new,out), 0)
             with ZipFile(out) as z:
                 root = etree.fromstring(z.read('word/document.xml'))
@@ -67,6 +71,14 @@ class WordRedlineTests(unittest.TestCase):
             self.create(a,'a'*4001); self.create(b,'b'*4001)
             with self.assertRaisesRegex(ValueError, '4000'): redline_word(a,b,o)
             self.assertFalse(o.exists())
+
+    def test_preflight_cli_rejects_structure_without_writing(self):
+        with tempfile.TemporaryDirectory() as td:
+            a,b = [Path(td) / f for f in ('a.docx','b.docx')]
+            self.create(a,'one'); d=Document();d.add_paragraph('two');d.add_paragraph('extra');d.save(b)
+            result=subprocess.run([sys.executable, '-m', 'contract_intelligence', 'preflight-word', str(a), str(b)], cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
+            self.assertEqual(result.returncode,2); self.assertIn('structure', result.stderr)
+            self.assertEqual(sorted(p.name for p in Path(td).iterdir()), ['a.docx','b.docx'])
 
     def test_rejects_prior_revisions_and_format_change(self):
         with tempfile.TemporaryDirectory() as td:

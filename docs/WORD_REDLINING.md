@@ -15,3 +15,11 @@ The tool cannot convert PDFs, identify moved clauses semantically or compare cor
 Automated tests reconstruct accepted and rejected text from revision XML for multi-paragraph, table and run-boundary examples, check run formatting and refusal cases. **Opening the output and accepting and rejecting revisions in Microsoft Word has not yet been verified.** Inspect the originals and output in Word before relying on it; this tool does not perform a legal review.
 
 See [Microsoft's revision guidance](https://learn.microsoft.com/en-us/office/open-xml/word/how-to-accept-all-revisions-in-a-word-processing-document). Keep real matter files in approved private storage.
+
+## Preflight and Microsoft Word comparison
+
+Run `python3 -m contract_intelligence preflight-word /private/baseline.docx /private/revised.docx` to check whether the bounded generator supports a pair, without writing an output. A pass is not proof of Word interoperability, completeness or legal accuracy; failure identifies the first unsupported feature, not necessarily every one.
+
+For documents outside the generator's scope, use an approved version of Microsoft Word's native comparison on authorised copies. For Word 2019 for Mac, Microsoft's documented route is **Review → Compare → Compare Documents**; select the correct original and revised versions and save the resulting comparison separately. See [Microsoft's Mac instructions](https://support.microsoft.com/en-us/word/compare-and-merge-two-versions-of-a-document). Word for Windows offers a [legal blackline comparison](https://support.microsoft.com/en-gb/word/compare-document-differences-using-the-legal-blackline-option). Its comparison options can affect which changes are shown, and an input containing prior tracked changes may trigger prompts. Decide how to handle existing revisions before proceeding; do not silently accept them. Interface details vary by version.
+
+After comparison, inspect both original documents and the resulting new document, including headers, footers, footnotes, tables, comments, embedded material, tracked changes and schedules. Record any material Word does not compare. Reconcile the report with instructions and obtain qualified human review. A Word comparison is not a legal analysis, and this repository does not automate the Word interface.
