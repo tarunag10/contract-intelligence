@@ -11,7 +11,7 @@ An evidence-led commercial contract toolkit for supervised drafting, review, neg
 
 ## Capabilities and boundaries
 
-The skills guide a review of legal and commercial terms, source-linked risk assessment, negotiation alternatives, drafting and changes, version comparison, signing-readiness checks and post-signature obligations. The included Python tools validate structured records, evaluate narrow fictional cap and interval models, flag recorded review gaps and produce an HTML visual comparison of UTF-8 text files. An optional Word utility creates native tracked changes for text edits in matching paragraph and table structures, including changed run boundaries; it rejects unsupported structural changes and complex content. A non-writing preflight checks whether a pair is supported; see [Word redlining](docs/WORD_REDLINING.md) for the bounded tool and manual Microsoft Word and LibreOffice Writer routes. The tools do **not** perform legal review, support general DOCX comparison, sign, send, file or verify execution. Do not claim comprehensive review when evidence or coverage is incomplete. Check current law and local professional rules for each matter. Human approval is required.
+The skills guide a review of legal and commercial terms, source-linked risk assessment, negotiation alternatives, drafting and changes, version comparison, signing-readiness checks and post-signature obligations. The included Python tools optionally extract a PDF text layer with page-level source references, validate structured records, evaluate narrow fictional cap and interval models, flag recorded review gaps and produce an HTML visual comparison of UTF-8 text files. An optional Word utility creates native tracked changes for text edits in matching paragraph and table structures, including changed run boundaries; it rejects unsupported structural changes and complex content. A non-writing preflight checks whether a pair is supported; see [Word redlining](docs/WORD_REDLINING.md) for the bounded tool and manual Microsoft Word and LibreOffice Writer routes. The tools do **not** perform legal review, support general DOCX comparison, sign, send, file or verify execution. Do not claim comprehensive review when evidence or coverage is incomplete. Check current law and local professional rules for each matter. Human approval is required.
 
 ## Layout
 
@@ -25,7 +25,7 @@ The skills guide a review of legal and commercial terms, source-linked risk asse
 - `contract_intelligence/`, `tests/`, `examples/` — offline utilities, checks and fictional fixtures.
 - `docs/` — platform setup, architecture and limits.
 
-See [implementation plan](docs/IMPLEMENTATION_PLAN.md), [agent workflows](docs/AGENT_WORKFLOWS.md), [platform setup](docs/PLATFORMS.md) and [validation](docs/VALIDATION.md). Keep confidential contracts and outputs in approved private storage, never in this public repository. AI assistance does not replace legal advice or professional judgment.
+See [PDF intake](docs/PDF_INTAKE.md), [implementation plan](docs/IMPLEMENTATION_PLAN.md), [agent workflows](docs/AGENT_WORKFLOWS.md), [platform setup](docs/PLATFORMS.md) and [validation](docs/VALIDATION.md). Keep confidential contracts and outputs in approved private storage, never in this public repository. AI assistance does not replace legal advice or professional judgment.
 
 ## Permissions
 

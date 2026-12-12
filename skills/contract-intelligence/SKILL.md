@@ -19,3 +19,7 @@ For NDAs, MSAs, DPAs, share purchase agreements, shareholders' agreements or loa
 ## Evidence-linked workflow and formal models
 
 For an explicitly requested agent workflow, use `../../knowledge/agents/HANDOFF_PROTOCOL.md`; distinguish sequential roles from independently performed review. For a formal or mathematical question, read `../../formal/README.md` and `../../formal/CONSTRAINTS_AND_STATES.md`. A check or proof applies only to its model and assumptions; never claim it verifies a contract or its legal effect.
+
+## PDF intake
+
+When an authorised PDF is supplied, use `../document-intake/SKILL.md` and `../../docs/PDF_INTAKE.md`. Page extraction is not OCR or proof of complete review; review the original pages and record gaps.

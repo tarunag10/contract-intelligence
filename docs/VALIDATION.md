@@ -15,3 +15,5 @@ Run `python3 -m contract_intelligence check-handoff examples/formal/handoff.json
 `python3 -m contract_intelligence plan-agents examples/formal/agent_plan.json` builds a deterministic delegation plan. It does not dispatch agents or verify independence; see `docs/AGENT_WORKFLOWS.md` for actual host-test status.
 
 `preflight-word` exercises the bounded Word comparison in memory without writing a result; it reports only the first unsupported feature and does not verify Word interoperability. See `docs/WORD_REDLINING.md` for manual Word comparison and review.
+
+PDF intake tests use generated, fictional PDFs with an embedded text page, a blank page and an encrypted PDF; they check source preservation, page locators, private output permissions, refusal to overwrite and an oversized-stream flag. They do not evaluate OCR, scanned images, mixed layouts or legal review. See `PDF_INTAKE.md`.

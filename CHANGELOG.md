@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added optional local PDF text-layer extraction with page locators, source hashing, review flags and synthetic tests. OCR and full document-pack processing remain separate.
+
 Documented LibreOffice Writer comparison as a manual alternative, with its conversion limitations and unverified local test status.
 
 Added non-writing Word preflight, Microsoft Word comparison guidance and live platform test outcomes. General automated Word redlining and live agent dispatch remain unverified.

@@ -79,6 +79,8 @@ def main():
     word.add_argument('baseline', type=Path); word.add_argument('revised', type=Path); word.add_argument('output', type=Path)
     preflight = sub.add_parser('preflight-word', help='check DOCX support without writing an output')
     preflight.add_argument('baseline', type=Path); preflight.add_argument('revised', type=Path)
+    pdf = sub.add_parser('extract-pdf', help='extract an unverified PDF text layer to private JSON')
+    pdf.add_argument('source', type=Path); pdf.add_argument('output', type=Path); pdf.add_argument('--document-id', required=True)
     for name in ('cap', 'check-handoff', 'check-transition', 'check-intervals', 'check-qa', 'plan-agents'):
         item = sub.add_parser(name, help='structural model or workflow check, not legal verification')
         item.add_argument('record', type=Path)
@@ -95,6 +97,13 @@ def main():
             for error in errors: print('ERROR:', error)
             print('Structural checks ' + ('FAILED' if errors else 'passed') + '; legal review and source verification not performed.')
             return int(bool(errors))
+        if args.command == 'extract-pdf':
+            from .pdf_ingest import extract_pdf, write_report
+            report = extract_pdf(args.source, args.document_id)
+            write_report(report, args.source, args.output)
+            flagged = sum(p['status'] != 'text_extracted_unverified' for p in report['pages'])
+            print(f"Extracted {report['page_count']} pages; {flagged} need extraction review. OCR not run; inspect all original pages.")
+            return 0
         if args.command == 'preflight-word':
             from .word_redline import redline_word
             count = redline_word(args.baseline, args.revised)
