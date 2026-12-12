@@ -29,4 +29,36 @@ class TraceTests(unittest.TestCase):
         with self.assertRaises(ValueError): check_trace(self.record)
         self.record['documents'][0]['sha256']='a'*64;self.record['documents'].append(self.record['documents'][0])
         with self.assertRaises(ValueError): check_trace(self.record)
+
+class EvidenceTests(unittest.TestCase):
+    def test_real_pdf_extract_and_evidence_mismatches(self):
+        import tempfile
+        from reportlab.pdfgen import canvas
+        from contract_intelligence.pdf_ingest import extract_pdf
+        from contract_intelligence.traceability import check_extracted_evidence
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/'fictional.pdf'
+            pdf=canvas.Canvas(str(path)); pdf.drawString(72,720,'Recipient shall delete all copies immediately.'); pdf.save()
+            report=extract_pdf(path,'D1')
+            record={'matter_id':'fictional','documents':[{'id':'D1','version':'draft-1','sha256':report['source_sha256'],'page_count':1,'coverage':'partial'}],
+                    'issues':[{'id':'I1','document_id':'D1','page':1,'status':'open','quote':'delete all copies immediately'}], 'changes':[], 'decisions':[]}
+            result=check_extracted_evidence(record,[report])
+            self.assertEqual(result['issues'][0]['status'],'quote_matches_extracted_text')
+            self.assertEqual(result['trace']['result'],'blocked')
+            report['page_count']=True; self.assertEqual(check_extracted_evidence(record,[report])['issues'][0]['status'],'source_metadata_mismatch')
+            report['page_count']=1
+            record['issues'][0]['quote']='delete nothing'; self.assertEqual(check_extracted_evidence(record,[report])['issues'][0]['status'],'quote_not_found')
+            record['documents'][0]['sha256']='0'*64; self.assertEqual(check_extracted_evidence(record,[report])['issues'][0]['status'],'source_metadata_mismatch')
+            self.assertEqual(check_extracted_evidence(record,[])['issues'][0]['status'],'missing_extraction')
+            with self.assertRaises(ValueError): check_extracted_evidence(record,[report,report])
+
+    def test_cli_reports_open_issues(self):
+        import subprocess, sys
+        root=Path(__file__).resolve().parents[1]
+        result=subprocess.run([sys.executable,'-m','contract_intelligence','check-extracted-evidence','examples/nda/trace.json','examples/nda/extractions.json'],cwd=root,capture_output=True,text=True)
+        self.assertEqual(result.returncode,1,result.stderr)
+        output=json.loads(result.stdout)
+        self.assertEqual([item['status'] for item in output['issues']],['quote_matches_extracted_text']*2)
+        self.assertEqual(output['trace']['result'],'blocked')
+
 if __name__ == '__main__': unittest.main()

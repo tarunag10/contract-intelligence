@@ -10,6 +10,7 @@ Statuses describe what exists, not a legal or production assurance. Consult the 
 | Local OCR | Prototype | Explicit selected-page Tesseract/Poppler route; one synthetic image-page test, no general accuracy claim. |
 | DOCX tracked changes | Bounded prototype | Matching paragraph/table structure and unchanged headers/footers only; no general Word compatibility or accept/reject application test. |
 | ODT comparison | Manual route | LibreOffice guidance provided; no integrated backend or verified local comparison. |
+| Extracted evidence match | Structural prototype | Checks a supplied quote against supplied extraction text and metadata; does not re-open or authenticate the PDF. |
 | Source-to-decision check | Structural prototype | Checks supplied IDs and evidence-reference fields; does not authenticate files, review or decisions. |
 | Agent workflow | Role definitions and planner | Host discovery and real delegation unverified; no independent review is implied. |
 | Formal verification | Narrow pilot | Lean verifies a mathematical cap model; real contract applicability is unverified. |

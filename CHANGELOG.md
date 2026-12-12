@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added a supplied-quotation to extracted-page consistency check and a fictional partial NDA walkthrough. Source authentication and legal review remain separate.
+
 Added bounded PDF pack inventory and preservation of unchanged DOCX headers and footers; both remain subject to the documented limitations.
 
 Added explicit bounded local OCR for selected PDF pages and a structural source-to-decision reference checker. OCR output and user-entered decisions remain unverified.

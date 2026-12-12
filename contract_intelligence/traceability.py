@@ -53,3 +53,40 @@ def check_trace(record):
             blockers.append('resolved issue has no recorded decision: '+issue['id'])
     return {'result':'blocked' if blockers else 'no structural blockers found','blockers':blockers,
             'limitation':'User-supplied fields are not verified; no legal approval, source authenticity or completeness is established.'}
+
+
+def check_extracted_evidence(record, reports):
+    """Compare supplied issue quotations with supplied extraction reports, not original PDFs."""
+    trace = check_trace(record)
+    if not isinstance(reports, list): raise ValueError('extractions must be a list')
+    by_id = {}
+    for report in reports:
+        doc_id = _string(report, 'document_id')
+        if doc_id in by_id: raise ValueError('duplicate extraction document id')
+        if not isinstance(report.get('pages'), list): raise ValueError('extraction pages must be a list')
+        pages = {}
+        for page in report['pages']:
+            if not isinstance(page, dict) or type(page.get('page')) is not int or page['page'] < 1:
+                raise ValueError('invalid extraction page')
+            if page['page'] in pages: raise ValueError('duplicate extraction page')
+            if not isinstance(page.get('text'), str) or not isinstance(page.get('status'), str):
+                raise ValueError('invalid extraction page content')
+            pages[page['page']] = page
+        by_id[doc_id] = (report, pages)
+    documents = {doc['id']: doc for doc in record['documents']}
+    results = []
+    for issue in record['issues']:
+        quote = _string(issue, 'quote')
+        doc = documents[issue['document_id']]
+        report, pages = by_id.get(issue['document_id'], (None, {}))
+        page = pages.get(issue['page'])
+        if report is None: status = 'missing_extraction'
+        elif report.get('source_sha256') != doc['sha256'] or type(report.get('page_count')) is not int or report['page_count'] != doc['page_count']:
+            status = 'source_metadata_mismatch'
+        elif page is None: status = 'missing_page'
+        elif page['status'] != 'text_extracted_unverified': status = 'page_requires_review'
+        elif quote not in page['text']: status = 'quote_not_found'
+        else: status = 'quote_matches_extracted_text'
+        results.append({'issue_id': issue['id'], 'document_id': doc['id'], 'page': issue['page'], 'status': status})
+    return {'trace': trace, 'issues': results,
+            'limitation': 'Comparison uses caller-supplied extracted text and metadata, not original PDF bytes. Matches do not prove authenticity, completeness, legal correctness or human review.'}

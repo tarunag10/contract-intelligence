@@ -80,3 +80,22 @@ Added an explicit local Tesseract/Poppler OCR prototype with caller-selected pag
 ### Latest increment
 
 A manifest-based PDF pack inventory now detects missing, duplicate and mismatched listed files, and the bounded DOCX generator preserves unchanged, supported header/footer parts byte-for-byte. Synthetic tests exercise the CLI, private output, overwrite refusal and header/footer preservation. Changed headers and footers, general Word interoperability, live agent execution, independent legal grading and full pack coverage remain open.
+
+## Priorities for the next implementation cycle
+
+These items build on the delivery programme above; they are work to be evidenced, not completed features.
+
+1. **Document comparison:** expand supported Word structures and preserve notes, comments, numbering and existing revisions only where behaviour is verified. Test accepting and rejecting changes in Microsoft Word and separately test the LibreOffice/ODT route. Keep fail-closed behaviour for unsupported content.
+2. **End-to-end NDA workflow:** connect PDF pack inventory and page extraction to evidence-linked issues, proposed drafting, comparison, decisions and handover. Detect missing documents and uncertainty. Begin with a fictional, reproducible example; do not imply automated legal analysis or verified source authenticity.
+3. **Independent evaluation:** build complete fictional NDA, MSA and DPA cases with role variants and blind assessment of issue recall, false positives, citations and drafting. Record model, host, reviewer, unresolved uncertainty and actual results; obtain qualified independent review.
+4. **Live agent testing:** verify host discovery, scoped delegation, source-linked handoffs, failures and sequential fallback in supported platforms. Document actual runs and distinguish role definitions from independent review.
+5. **Legal materials:** develop and obtain jurisdiction-specific professional review of NDA, MSA and DPA precedents and fallbacks; extend transaction workflows and completion documents after those foundations.
+6. **Security and privacy:** test adversarial instructions in source documents, least-privilege agent access, untrusted-file handling, private storage, retention and deletion; seek independent security review.
+7. **Portfolio demonstration:** publish a fictional, reproducible NDA or MSA walkthrough with source, issue register, negotiation positions, comparison, decision handoff, test results and explicit limitations.
+8. **Formal methods:** extend Lean or other models only for identified calculations or states; record assumptions and test model inputs independently. Proof does not establish contract interpretation.
+
+Start with comparison and the NDA workflow, then independent evaluation and live agent testing. Advance each item only on observed evidence; maintain existing legal, platform and privacy limitations.
+
+### Evidence-link increment
+
+Added a quotation-to-extracted-page consistency check using existing source, issue, change and decision records, and a fictional partial NDA walkthrough. A generated synthetic PDF extraction is exercised in tests. The checker compares supplied metadata and text; it does not reopen or authenticate the source and is not an automated legal review. Actual full-document NDA review, agent execution, drafting integration, Word interoperability and independent legal evaluation remain open.
