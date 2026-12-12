@@ -11,3 +11,7 @@ Run `python3 -m contract_intelligence check-transition examples/formal/transitio
 Before using a solver, specify: a concrete legal or commercial question; scoped document/version and locator for each constraint; source interpretation and assumptions; proposed variables; applicable time and jurisdiction; and known exceptions. Record the model independently of the contract. For each solver result distinguish model inconsistency, missing fact, translation error and genuine legal issue. An unsatisfiable model does not prove a contract is invalid, and a satisfiable model does not prove a contract is enforceable or complete.
 
 Illustrative fictional case: a model assumes a notice must be given at least 30 days before an event and separately assumes no earlier notice than 10 days before the same event. Under those assumptions the intervals cannot overlap. A lawyer must check whether those assumptions reflect the actual clauses, date conventions, exceptions and governing law; no live deadline should be computed from the simplified example.
+
+## Interval prototype
+
+Run `python3 -m contract_intelligence check-intervals examples/formal/intervals.json`. It intersects integer intervals supplied by a user and reports whether the modelled bounds overlap. It does not parse clauses, compute dates or decide legal conflicts. Record source and assumptions for each interval; exceptions and date conventions must be checked independently.

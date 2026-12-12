@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added illustrative MSA and DPA working drafts, a dated research source index, fictional evaluation cases, modelled-interval checks and a structural QA blocker check. No legal or independent-review certification is implied.
+
 Added a daily implementation sequence, evidence-linked handoff protocol, narrow cap and transaction-state prototypes, synthetic examples and a Lean 4.36.0-checked proof pilot. No live agent dispatch or legal verification is claimed.
 
 ## 0.3.0

@@ -15,3 +15,7 @@ For analytical concepts and risk-allocation questions also read `CONTRACT_THEORY
 ## Legal reasoning
 
 First extract source text and relevant facts; then identify jurisdiction and governing law, current authority, applicability, competing interpretations and limitations. Contract labels do not determine legal effect. Never invent precedent, law, case citations or a market consensus. Cite direct sources and the date checked; distinguish legislation, binding authorities, official guidance and secondary commentary.
+
+## Working drafts and source checks
+
+For an NDA, MSA or DPA working draft, consult the relevant file under `knowledge/precedents/`, adapt it to authorised instructions and the actual documents, and complete every referenced schedule. These drafts are illustrative and not approved for issue or signature. For jurisdiction-specific research, use `knowledge/practice/SOURCE_REVIEW_REGISTER.md` as a starting index and independently verify the law and sources at point of use.

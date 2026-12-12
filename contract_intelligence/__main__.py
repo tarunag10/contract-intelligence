@@ -77,15 +77,15 @@ def main():
     d = sub.add_parser('redline'); d.add_argument('baseline', type=Path); d.add_argument('revised', type=Path); d.add_argument('output', type=Path)
     word = sub.add_parser('word-redline', help='tracked changes for supported simple DOCX files')
     word.add_argument('baseline', type=Path); word.add_argument('revised', type=Path); word.add_argument('output', type=Path)
-    for name in ('cap', 'check-handoff', 'check-transition'):
+    for name in ('cap', 'check-handoff', 'check-transition', 'check-intervals', 'check-qa'):
         item = sub.add_parser(name, help='structural model or workflow check, not legal verification')
         item.add_argument('record', type=Path)
     args = parser.parse_args()
     try:
-        if args.command in ('cap', 'check-handoff', 'check-transition'):
-            from .assurance import capped_claim, check_handoff, check_transition
+        if args.command in ('cap', 'check-handoff', 'check-transition', 'check-intervals', 'check-qa'):
+            from .assurance import capped_claim, check_handoff, check_transition, check_intervals, qa_check
             record = json.loads(args.record.read_text(encoding='utf-8'))
-            fn = {'cap': capped_claim, 'check-handoff': check_handoff, 'check-transition': check_transition}[args.command]
+            fn = {'cap': capped_claim, 'check-handoff': check_handoff, 'check-transition': check_transition, 'check-intervals': check_intervals, 'check-qa': qa_check}[args.command]
             print(json.dumps(fn(record), indent=2))
             return 0
         if args.command == 'validate':

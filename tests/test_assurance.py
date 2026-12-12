@@ -32,4 +32,25 @@ class AssuranceTests(unittest.TestCase):
         with self.assertRaises(ValueError): check_transition(record)
         record = self.fixture('transition.json'); record['evidence'] = ''
         with self.assertRaises(ValueError): check_transition(record)
+
+class EvaluationTests(unittest.TestCase):
+    def test_interval_conflict_and_overlap(self):
+        from contract_intelligence.assurance import check_intervals
+        record = json.loads((P / 'intervals.json').read_text())
+        self.assertEqual(check_intervals(record)['result'], 'no overlap')
+        record['intervals'][1]['maximum'] = 40
+        self.assertEqual(check_intervals(record)['intersection'], [30, 40])
+        record['intervals'][0]['minimum'] = True
+        with self.assertRaises(ValueError): check_intervals(record)
+    def test_qa_blocks_gaps_conflicts_and_absent_independent_review(self):
+        from contract_intelligence.assurance import qa_check
+        record = json.loads((P / 'qa_incomplete.json').read_text())
+        result = qa_check(record)
+        self.assertEqual(result['result'], 'blocked'); self.assertEqual(len(result['blockers']), 3)
+        record['documents'][1]['coverage']='complete'; record['issues'][0]['status']='resolved'
+        record['independent_qa']={'performed':True,'reviewer':record['lead_reviewer'],'evidence':'record'}
+        with self.assertRaises(ValueError): qa_check(record)
+        record['independent_qa']['reviewer']='fictional-reviewer-2'
+        self.assertEqual(qa_check(record)['result'], 'no structural blockers found')
+
 if __name__ == '__main__': unittest.main()

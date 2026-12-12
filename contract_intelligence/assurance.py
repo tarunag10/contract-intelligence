@@ -59,3 +59,56 @@ def check_transition(record):
     if TRANSITIONS.get(record['current_state']) != record['proposed_state']:
         raise ValueError('transition is not an allowed next step')
     return {'result': 'structurally allowed', 'limitation': 'Simulation only; evidence and decision authority have not been verified.'}
+
+
+def check_intervals(record):
+    """Check intersection of explicitly modelled integer intervals, not legal meaning."""
+    _required(record, ('question', 'assumptions', 'reviewer'))
+    intervals = record.get('intervals')
+    if not isinstance(intervals, list) or not intervals: raise ValueError('intervals must be a non-empty list')
+    bounds = []
+    for item in intervals:
+        _required(item, ('document_id', 'document_version', 'locator', 'interpretation'))
+        lo, hi = item.get('minimum'), item.get('maximum')
+        if type(lo) is not int or type(hi) is not int or lo > hi:
+            raise ValueError('interval bounds must be integers with minimum <= maximum')
+        bounds.append((lo, hi))
+    lo, hi = max(x[0] for x in bounds), min(x[1] for x in bounds)
+    return {'result': 'overlap' if lo <= hi else 'no overlap',
+            'intersection': [lo, hi] if lo <= hi else None,
+            'limitation': 'Modelled intervals only; translation, date conventions, exceptions and legal meaning are unverified.'}
+
+
+def qa_check(record):
+    """A blocking checklist, not a legal or independent-review certification."""
+    _required(record, ('matter_id', 'scope', 'lead_reviewer'))
+    docs = record.get('documents')
+    if not isinstance(docs, list) or not docs: raise ValueError('documents must be a non-empty list')
+    blockers, ids = [], set()
+    for doc in docs:
+        _required(doc, ('id', 'version', 'coverage'))
+        if doc['id'] in ids: raise ValueError('duplicate document id')
+        ids.add(doc['id'])
+        if doc['coverage'] not in ('complete', 'partial', 'unreadable', 'not_provided'):
+            raise ValueError('invalid document coverage')
+        if doc['coverage'] != 'complete': blockers.append('incomplete source: ' + doc['id'])
+    issues = record.get('issues')
+    if not isinstance(issues, list): raise ValueError('issues must be a list')
+    seen = set()
+    for issue in issues:
+        _required(issue, ('id', 'document_id', 'locator', 'status'))
+        if issue['id'] in seen: raise ValueError('duplicate issue id')
+        seen.add(issue['id'])
+        if issue['document_id'] not in ids: raise ValueError('issue references unknown document')
+        if issue['status'] not in ('open', 'unresolved_conflict', 'resolved', 'not_applicable'):
+            raise ValueError('invalid issue status')
+        if issue['status'] in ('open', 'unresolved_conflict'): blockers.append('unresolved issue: ' + issue['id'])
+    qa = record.get('independent_qa')
+    if not isinstance(qa, dict): raise ValueError('independent_qa must be an object')
+    if qa.get('performed') is not True:
+        blockers.append('independent QA not recorded')
+    else:
+        _required(qa, ('reviewer', 'evidence'))
+        if qa['reviewer'].strip().casefold() == record['lead_reviewer'].strip().casefold(): raise ValueError('QA reviewer must differ from lead reviewer')
+    return {'result': 'blocked' if blockers else 'no structural blockers found', 'blockers': blockers,
+            'limitation': 'Reported fields are unverified; no legal approval, independent review or completeness is established.'}
