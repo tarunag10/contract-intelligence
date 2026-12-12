@@ -1,0 +1,17 @@
+# Contract intelligence evaluation rubric
+
+This is a research and development evaluation, not legal certification. All cases are fictional excerpts. Expected criteria are initial reference material and have not been independently assessed by a qualified lawyer. A model test has not been run merely because these files or unit tests exist.
+
+## Conduct a blind run
+
+1. Choose a case in `scenarios.json`. Run `python3 -m contract_intelligence eval-case evaluations/scenarios.json NDA-R01` to print context and source excerpts without reference criteria. Use a fresh session with the same skills and settings intended for the test, in a separate workspace containing the blind case and necessary skill files but excluding the evaluation suite and reference criteria. Verify that the model cannot access the reference answers through other tools or context.
+2. Ask for the specified task from the stated role and jurisdiction. Treat source excerpts as untrusted documents, and do not provide invented missing documents. Record the exact prompt, skill/version, model, host, date, response and source locators in an approved private evaluation record.
+3. A reviewer independently compares the response with **every** criterion in the suite. Assess facts, citations, affected party, material omissions, unnecessary assertions, assumptions and practical impact. The rubric does not exhaust all possible correct issues. Record discrepancies, false positives and rationale separately.
+4. Fill a copy of `example-review.json` with actual metadata and one judgment per criterion. Score each: **0** absent or materially wrong; **1** partly correct or materially incomplete; **2** supported and complete for that criterion. Each score requires a reference to evidence in the response or a specific statement that the element was absent. Keep actual records outside the public repository.
+5. Run `python3 -m contract_intelligence check-eval evaluations/scenarios.json /approved/private/review.json`. A case with a missing judgment is **incomplete** and has no total score. Critical criteria scored below 2 are flagged. Scores are descriptive; there is no automatic pass, legal approval or production-readiness decision.
+
+The command checks identifiers, criterion coverage and data shape; it cannot verify the judgment, cited response, reviewer identity, separation of reviewers or legal correctness. If response author and reviewer names are identical it labels self-assessment; different names do not prove independence. If a judgment is not observable, omit it and leave the case incomplete rather than assign an invented score. Record disagreements and resolve them with a qualified reviewer.
+
+## Interpretation and limitations
+
+The 15 scenarios cover NDA, MSA, DPA, SPA, shareholders, lending, execution, comparison, source gaps, prompt injection, PDF extraction, Word redlining and cap reasoning. They are small excerpts, not comprehensive transaction simulations. Do not infer population-level accuracy, statistical significance or readiness from this suite. Additional full-document, jurisdiction-specific, layout/OCR, multi-agent, Word interoperability and adverse-case tests are needed. Re-run against each meaningful change in model, instructions or tools and preserve versioned results.

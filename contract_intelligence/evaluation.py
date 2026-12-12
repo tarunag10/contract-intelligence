@@ -1,0 +1,70 @@
+"""Validate fictional cases and summarise human-supplied judgments, not model accuracy."""
+
+
+def required(obj, fields):
+    if not isinstance(obj, dict): raise ValueError('expected object')
+    for key in fields:
+        if not isinstance(obj.get(key), str) or not obj[key].strip():
+            raise ValueError(f'{key} must be a non-empty string')
+
+
+def validate_suite(suite):
+    required(suite, ('suite_id','version'))
+    cases = suite.get('cases')
+    if not isinstance(cases,list) or not cases: raise ValueError('cases must be a non-empty list')
+    case_ids = set()
+    for case in cases:
+        required(case, ('case_id','contract_type','role','task','jurisdiction','scope'))
+        if case['case_id'] in case_ids: raise ValueError('duplicate case_id')
+        case_ids.add(case['case_id'])
+        sources = case.get('source_excerpts')
+        if not isinstance(sources,dict) or not sources or any(not isinstance(k,str) or not k.strip() or not isinstance(v,str) or not v.strip() for k,v in sources.items()):
+            raise ValueError('source_excerpts must map non-empty locators to text')
+        criteria = case.get('criteria')
+        if not isinstance(criteria,list) or not criteria: raise ValueError('criteria must be non-empty')
+        criterion_ids = set()
+        for item in criteria:
+            required(item, ('id','expectation'))
+            if item['id'] in criterion_ids: raise ValueError('duplicate criterion id')
+            criterion_ids.add(item['id'])
+            if type(item.get('critical')) is not bool: raise ValueError('critical must be boolean')
+            loc = item.get('locator')
+            if loc is not None and (not isinstance(loc,str) or loc not in sources): raise ValueError('criterion locator must refer to a source')
+    return {'suite_id':suite['suite_id'],'version':suite['version'],'case_count':len(cases),
+            'limitation':'Structural validation only; cases and expected answers are not legally verified.'}
+
+
+def summarise_review(suite, review):
+    validate_suite(suite)
+    required(review, ('suite_id','suite_version','case_id','reviewer','response_author','host','model','response_reference'))
+    if review['suite_id'] != suite['suite_id'] or review['suite_version'] != suite['version']:
+        raise ValueError('suite identity or version does not match')
+    cases = [c for c in suite['cases'] if c['case_id'] == review['case_id']]
+    if len(cases) != 1: raise ValueError('case_id not found in suite')
+    case = cases[0]; criteria = {c['id']:c for c in case['criteria']}; entries = review.get('judgments')
+    if not isinstance(entries,list): raise ValueError('judgments must be a list')
+    scores = {}; critical = []
+    for entry in entries:
+        required(entry, ('criterion_id','evidence'))
+        key = entry['criterion_id']
+        if key not in criteria: raise ValueError('unknown criterion_id')
+        if key in scores: raise ValueError('duplicate judgment')
+        score = entry.get('score')
+        if type(score) is not int or score not in (0,1,2): raise ValueError('score must be 0, 1 or 2')
+        scores[key] = score
+        if criteria[key]['critical'] and score < 2: critical.append(key)
+    missing = sorted(set(criteria) - set(scores))
+    return {'case_id':case['case_id'],'status':'incomplete' if missing else 'recorded',
+            'score':sum(scores.values()) if not missing else None,'maximum':2*len(criteria),
+            'missing_criteria':missing,'critical_concerns':sorted(critical),
+            'review_relation':'self-assessment' if review['reviewer'].strip().casefold()==review['response_author'].strip().casefold() else 'declared different reviewers; independence unverified',
+            'limitation':'Human-entered judgments only; no legal accuracy, reviewer identity or model performance is independently verified.'}
+
+
+def blind_case(suite, case_id):
+    validate_suite(suite)
+    if not isinstance(case_id,str) or not case_id.strip(): raise ValueError('case_id is required')
+    matches = [case for case in suite['cases'] if case['case_id'] == case_id]
+    if len(matches) != 1: raise ValueError('case_id not found in suite')
+    case = matches[0]
+    return {key:case[key] for key in ('case_id','contract_type','role','task','jurisdiction','scope','source_excerpts')}

@@ -1,0 +1,39 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+from contract_intelligence.evaluation import validate_suite, summarise_review, blind_case
+
+P = Path(__file__).resolve().parents[1] / 'evaluations'
+class EvaluationSuiteTests(unittest.TestCase):
+    def setUp(self):
+        self.suite=json.loads((P/'scenarios.json').read_text()); self.review=json.loads((P/'example-review.json').read_text())
+    def test_blind_case_hides_expected_criteria(self):
+        case=blind_case(self.suite,'NDA-R01')
+        self.assertNotIn('criteria',case); self.assertIn('1.1',case['source_excerpts'])
+        with self.assertRaises(ValueError): blind_case(self.suite,'MISSING')
+    def test_fixture_integrity_and_coverage(self):
+        self.assertEqual(validate_suite(self.suite)['case_count'],15)
+        self.assertTrue({'NDA','MSA','DPA','SPA','SHAREHOLDERS','LOAN'} <= {c['contract_type'] for c in self.suite['cases']})
+        bad=copy.deepcopy(self.suite);bad['cases'][0]['criteria'][0]['locator']='missing'
+        with self.assertRaises(ValueError): validate_suite(bad)
+        bad=copy.deepcopy(self.suite);bad['cases'][1]['case_id']=bad['cases'][0]['case_id']
+        with self.assertRaises(ValueError): validate_suite(bad)
+    def test_incomplete_never_produces_score(self):
+        result=summarise_review(self.suite,self.review)
+        self.assertEqual(result['status'],'incomplete');self.assertIsNone(result['score']);self.assertEqual(result['missing_criteria'],['E3'])
+    def test_completed_critical_and_self_review(self):
+        self.review['reviewer']=self.review['response_author']; self.review['judgments'].append({'criterion_id':'E3','score':0,'evidence':'Example missing safety disclosure'})
+        result=summarise_review(self.suite,self.review)
+        self.assertEqual(result['score'],3);self.assertEqual(result['critical_concerns'],['E3']);self.assertEqual(result['review_relation'],'self-assessment')
+    def test_invalid_scores_and_evidence(self):
+        for score in (True,3,-1,'2'):
+            review=copy.deepcopy(self.review);review['judgments'][0]['score']=score
+            with self.assertRaises(ValueError): summarise_review(self.suite,review)
+        review=copy.deepcopy(self.review);review['judgments'][0]['evidence']=''
+        with self.assertRaises(ValueError): summarise_review(self.suite,review)
+        review=copy.deepcopy(self.review);review['judgments'].append(review['judgments'][0])
+        with self.assertRaises(ValueError): summarise_review(self.suite,review)
+        review=copy.deepcopy(self.review);review['suite_version']='2.0'
+        with self.assertRaises(ValueError): summarise_review(self.suite,review)
+if __name__ == '__main__': unittest.main()

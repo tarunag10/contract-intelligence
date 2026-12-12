@@ -81,11 +81,26 @@ def main():
     preflight.add_argument('baseline', type=Path); preflight.add_argument('revised', type=Path)
     pdf = sub.add_parser('extract-pdf', help='extract an unverified PDF text layer to private JSON')
     pdf.add_argument('source', type=Path); pdf.add_argument('output', type=Path); pdf.add_argument('--document-id', required=True)
+    blind = sub.add_parser('eval-case', help='show fictional case without reference criteria')
+    blind.add_argument('suite', type=Path); blind.add_argument('case_id')
+    ev = sub.add_parser('check-eval', help='validate suite and summarise a human-reviewed case')
+    ev.add_argument('suite', type=Path); ev.add_argument('review', type=Path)
     for name in ('cap', 'check-handoff', 'check-transition', 'check-intervals', 'check-qa', 'plan-agents'):
         item = sub.add_parser(name, help='structural model or workflow check, not legal verification')
         item.add_argument('record', type=Path)
     args = parser.parse_args()
     try:
+        if args.command == 'eval-case':
+            from .evaluation import blind_case
+            suite = json.loads(args.suite.read_text(encoding='utf-8'))
+            print(json.dumps(blind_case(suite, args.case_id), indent=2))
+            return 0
+        if args.command == 'check-eval':
+            from .evaluation import summarise_review
+            suite = json.loads(args.suite.read_text(encoding='utf-8'))
+            review = json.loads(args.review.read_text(encoding='utf-8'))
+            print(json.dumps(summarise_review(suite, review), indent=2))
+            return 0
         if args.command in ('cap', 'check-handoff', 'check-transition', 'check-intervals', 'check-qa', 'plan-agents'):
             from .assurance import capped_claim, check_handoff, check_transition, check_intervals, qa_check, agent_plan
             record = json.loads(args.record.read_text(encoding='utf-8'))

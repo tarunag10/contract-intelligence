@@ -25,7 +25,7 @@ The skills guide a review of legal and commercial terms, source-linked risk asse
 - `contract_intelligence/`, `tests/`, `examples/` — offline utilities, checks and fictional fixtures.
 - `docs/` — platform setup, architecture and limits.
 
-See [PDF intake](docs/PDF_INTAKE.md), [implementation plan](docs/IMPLEMENTATION_PLAN.md), [agent workflows](docs/AGENT_WORKFLOWS.md), [platform setup](docs/PLATFORMS.md) and [validation](docs/VALIDATION.md). Keep confidential contracts and outputs in approved private storage, never in this public repository. AI assistance does not replace legal advice or professional judgment.
+See [evaluation rubric](evaluations/RUBRIC.md), [PDF intake](docs/PDF_INTAKE.md), [implementation plan](docs/IMPLEMENTATION_PLAN.md), [agent workflows](docs/AGENT_WORKFLOWS.md), [platform setup](docs/PLATFORMS.md) and [validation](docs/VALIDATION.md). Keep confidential contracts and outputs in approved private storage, never in this public repository. AI assistance does not replace legal advice or professional judgment.
 
 ## Permissions
 

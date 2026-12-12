@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added 15 fictional evaluation scenarios, blind-case extraction, a human-review rubric and scoring-record validation. No model performance or independent legal review is claimed.
+
 Added optional local PDF text-layer extraction with page locators, source hashing, review flags and synthetic tests. OCR and full document-pack processing remain separate.
 
 Documented LibreOffice Writer comparison as a manual alternative, with its conversion limitations and unverified local test status.

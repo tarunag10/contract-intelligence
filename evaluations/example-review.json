@@ -1,0 +1,14 @@
+{
+  "suite_id": "contract-intelligence-v1",
+  "suite_version": "1.0",
+  "case_id": "NDA-R01",
+  "reviewer": "fictional-reviewer",
+  "response_author": "fictional-assistant",
+  "host": "example only",
+  "model": "no model run",
+  "response_reference": "fictional example; no actual response",
+  "judgments": [
+    {"criterion_id": "E1", "score": 2, "evidence": "Illustrative example only; replace with actual response location."},
+    {"criterion_id": "E2", "score": 1, "evidence": "Illustrative example only; replace with actual response location."}
+  ]
+}

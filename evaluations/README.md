@@ -16,3 +16,7 @@ The following scenarios are prompts for expert-reviewed evaluation, not proof th
 For output evaluation use a scoring sheet with evidence locator accuracy, finding/omission, impact, affected party, rationale, suggested action, uncertainty and reviewer decision. A low score blocks claims of readiness but is not itself a legal conclusion.
 
 `contract_cases.json` contains three fictional excerpt-level reference cases with expected issues and explicitly missing documents. `tests/test_cases.py` checks reference integrity only. These cases have **not** been run against an AI model or independently assessed by a lawyer; expected issues are not a complete legal answer or a measure of model performance.
+
+## Blind case suite and reviewer scoring
+
+[scenarios.json](scenarios.json) contains 15 fictional excerpt cases with 45 reference criteria. [RUBRIC.md](RUBRIC.md) explains how to present a case without answers, record a response and assess every criterion. `example-review.json` is deliberately incomplete and fictional. The scoring helper reports incomplete records and critical concerns; it does not itself judge model outputs or establish legal accuracy. No live model run or independent legal review has been performed for this suite.

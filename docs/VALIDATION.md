@@ -17,3 +17,7 @@ Run `python3 -m contract_intelligence check-handoff examples/formal/handoff.json
 `preflight-word` exercises the bounded Word comparison in memory without writing a result; it reports only the first unsupported feature and does not verify Word interoperability. See `docs/WORD_REDLINING.md` for manual Word comparison and review.
 
 PDF intake tests use generated, fictional PDFs with an embedded text page, a blank page and an encrypted PDF; they check source preservation, page locators, private output permissions, refusal to overwrite and an oversized-stream flag. They do not evaluate OCR, scanned images, mixed layouts or legal review. See `PDF_INTAKE.md`.
+
+## Evaluation suite
+
+`python3 -m contract_intelligence eval-case evaluations/scenarios.json NDA-R01` produces a blind fictional case. `python3 -m contract_intelligence check-eval evaluations/scenarios.json evaluations/example-review.json` checks a deliberately incomplete sample reviewer record. `tests/test_evaluation.py` checks case integrity, blind output, missing criteria, invalid scoring and self-assessment labelling. These are not live model tests or independent legal review; see `evaluations/RUBRIC.md`.
