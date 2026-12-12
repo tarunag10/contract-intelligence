@@ -11,13 +11,13 @@ An evidence-led commercial contract toolkit for supervised drafting, review, neg
 
 ## Capabilities and boundaries
 
-The skills guide a review of legal and commercial terms, source-linked risk assessment, negotiation alternatives, drafting and changes, version comparison, signing-readiness checks and post-signature obligations. The included Python tool validates a structured review record and produces an HTML visual comparison of UTF-8 text files. An optional Word utility creates native tracked changes for a strictly limited single unformatted paragraph; it rejects general Word contracts. See [Word redlining](docs/WORD_REDLINING.md). The tools do **not** perform legal review, support general DOCX comparison, sign, send, file or verify execution. Do not claim comprehensive review when evidence or coverage is incomplete. Check current law and local professional rules for each matter. Human approval is required.
+The skills guide a review of legal and commercial terms, source-linked risk assessment, negotiation alternatives, drafting and changes, version comparison, signing-readiness checks and post-signature obligations. The included Python tool validates a structured review record and produces an HTML visual comparison of UTF-8 text files. An optional Word utility creates native tracked changes for text edits in matching document structures; it rejects unsupported formatting changes, revised structures and other complex content. See [Word redlining](docs/WORD_REDLINING.md). The tools do **not** perform legal review, support general DOCX comparison, sign, send, file or verify execution. Do not claim comprehensive review when evidence or coverage is incomplete. Check current law and local professional rules for each matter. Human approval is required.
 
 ## Layout
 
 - `skills/` — router and specialist task skills.
 - `core/` — LEAN rules, evidence and risk standards.
-- `knowledge/playbooks/`, `knowledge/clauses/`, `knowledge/transactions/` — contract-type guidance, clause positions and deal workflows.
+- `knowledge/playbooks/`, `knowledge/clauses/`, `knowledge/precedents/`, `knowledge/transactions/` — contract-type guidance, illustrative drafting and deal workflows.
 - `knowledge/practice/` — contract practice modules and source register.
 - `knowledge/agents/` — supervised role handoffs; no independent agent is implied.
 - `templates/` — blank records, not legal precedents or prescribed forms.

@@ -29,14 +29,34 @@ class WordRedlineTests(unittest.TestCase):
             self.assertEqual(rejected, 'Fees are £100 per month.')
             self.assertEqual(hashes, [hashlib.sha256(p.read_bytes()).hexdigest() for p in (old,new)])
             with self.assertRaises(FileExistsError): redline_word(old,new,out)
-    def test_rejects_formatting_and_multiple_paragraphs(self):
+    def test_multiple_paragraphs_tables_and_formatting(self):
         with tempfile.TemporaryDirectory() as td:
             a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]
-            self.create(a,'one',True); self.create(b,'two',True)
-            with self.assertRaisesRegex(ValueError, 'unformatted'): redline_word(a,b,o)
-            d=Document();d.add_paragraph('one');d.add_paragraph('two');d.save(a)
-            with self.assertRaisesRegex(ValueError, 'single paragraph'): redline_word(a,b,o)
+            for file, first, cell in ((a,'Old text','£100'),(b,'New text','£200')):
+                d=Document();d.add_paragraph().add_run(first).bold=True
+                d.add_paragraph('Unchanged clause'); d.add_table(rows=1,cols=1).cell(0,0).text=cell; d.save(file)
+            self.assertEqual(redline_word(a,b,o), 4)
+            with ZipFile(o) as z: root=etree.fromstring(z.read('word/document.xml'))
+            accepted=''.join((t.text or '') for t in root.iter(w('t')) if t.getparent().getparent().tag != w('del'))
+            rejected=''.join((t.text or '') for t in root.iter() if t.tag in (w('t'),w('delText')) and t.getparent().getparent().tag != w('ins'))
+            self.assertEqual(accepted,'New textUnchanged clause£200')
+            self.assertEqual(rejected,'Old textUnchanged clause£100')
+            self.assertGreaterEqual(len(root.findall('.//' + w('b'))), 2)
+    def test_rejects_changed_structure_and_existing_revisions(self):
+        with tempfile.TemporaryDirectory() as td:
+            a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]
+            self.create(a,'one'); d=Document();d.add_paragraph('two');d.add_paragraph('extra');d.save(b)
+            with self.assertRaisesRegex(ValueError, 'structure'): redline_word(a,b,o)
             self.assertFalse(o.exists())
+
+    def test_rejects_prior_revisions_and_format_change(self):
+        with tempfile.TemporaryDirectory() as td:
+            a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]
+            self.create(a,'one'); self.create(b,'two',True)
+            with self.assertRaisesRegex(ValueError, 'formatting'): redline_word(a,b,o)
+            self.create(b,'two'); redline_word(a,b,o)
+            with self.assertRaisesRegex(ValueError, 'existing revisions'): redline_word(o,b,Path(td)/'new.docx')
+
     def test_rejects_different_section_and_output_is_input(self):
         with tempfile.TemporaryDirectory() as td:
             a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]

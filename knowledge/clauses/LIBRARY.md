@@ -18,3 +18,7 @@ These are drafting prompts and illustrative positions, not approved precedents o
 “Either party may terminate this Agreement by written notice if the other party commits a material breach and, where the breach is capable of remedy, fails to remedy it within [number] days after receiving notice specifying the breach and requiring its remedy.”
 
 Assumptions: bilateral commercial agreement; notice method, immediate-termination grounds, cure mechanics, mandatory law and the term “material” require review. This is an example only, not a complete or approved clause. Check whether the recipient needs additional time for a cure begun promptly and whether dependencies make the remedy practical.
+
+See [illustrative commercial drafting patterns](../precedents/COMMERCIAL_CLAUSES.md) for clause examples and assumptions.
+
+For a supervised illustrative NDA draft and MSA/DPA section maps see `knowledge/precedents/`.

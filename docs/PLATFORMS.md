@@ -8,3 +8,7 @@ Use the full repository, including `core/`, `knowledge/` and `templates/`, with 
 - **Other assistants:** provide the skill and referenced files manually, or adapt to the host's documented discovery format. No universal plugin compatibility is claimed.
 
 Do not upload live matters unless authorised and the host's confidentiality, privilege, retention and access controls are approved. Keep real contracts and output outside the public repository.
+
+## Local checks
+
+Claude Code 2.1.78: `claude plugin validate .` passed with an author-attribution warning. Codex CLI 0.142.3 was present, but no isolated install/discovery test was completed. ChatGPT plugin installation and actual end-to-end execution have not been verified. Manifest validation does not prove skill loading, runtime access to referenced files or output quality.
