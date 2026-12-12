@@ -20,3 +20,5 @@ For output evaluation use a scoring sheet with evidence locator accuracy, findin
 ## Blind case suite and reviewer scoring
 
 [scenarios.json](scenarios.json) contains 15 fictional excerpt cases with 45 reference criteria. [RUBRIC.md](RUBRIC.md) explains how to present a case without answers, record a response and assess every criterion. `example-review.json` is deliberately incomplete and fictional. The scoring helper reports incomplete records and critical concerns; it does not itself judge model outputs or establish legal accuracy. No live model run or independent legal review has been performed for this suite.
+
+`longer_cases.json` adds three longer fictional NDA, MSA and DPA exercises with multiple clauses and missing schedules. They remain simplified research fixtures, not approved precedents or representative full agreements. Use the same blind-case and human-scoring commands with that suite. They have not been run against a model or independently graded.

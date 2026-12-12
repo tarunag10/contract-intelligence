@@ -21,3 +21,5 @@ PDF intake tests use generated, fictional PDFs with an embedded text page, a bla
 ## Evaluation suite
 
 `python3 -m contract_intelligence eval-case evaluations/scenarios.json NDA-R01` produces a blind fictional case. `python3 -m contract_intelligence check-eval evaluations/scenarios.json evaluations/example-review.json` checks a deliberately incomplete sample reviewer record. `tests/test_evaluation.py` checks case integrity, blind output, missing criteria, invalid scoring and self-assessment labelling. These are not live model tests or independent legal review; see `evaluations/RUBRIC.md`.
+
+Local OCR tests create a fictional image-only PDF, exercise Tesseract and Poppler when installed, and check page references, private output, scratch cleanup and refusal to overwrite. A single synthetic page is not an OCR accuracy evaluation. `python3 -m contract_intelligence check-trace examples/formal/trace.json` checks user-supplied references and blockers; it does not authenticate evidence or decisions. A reviewed source requires a reviewer and evidence reference; a resolved issue without a recorded decision remains blocked.

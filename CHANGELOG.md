@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added explicit bounded local OCR for selected PDF pages and a structural source-to-decision reference checker. OCR output and user-entered decisions remain unverified.
+
 Added 15 fictional evaluation scenarios, blind-case extraction, a human-review rubric and scoring-record validation. No model performance or independent legal review is claimed.
 
 Added optional local PDF text-layer extraction with page locators, source hashing, review flags and synthetic tests. OCR and full document-pack processing remain separate.

@@ -1,0 +1,146 @@
+{
+  "suite_id": "contract-intelligence-longer-v1",
+  "version": "1.0",
+  "cases": [
+    {
+      "case_id": "FULL-NDA-01",
+      "contract_type": "NDA",
+      "role": "recipient",
+      "task": "review",
+      "jurisdiction": "not supplied",
+      "scope": "longer fictional exercise; listed schedules are missing; not a legal precedent",
+      "source_excerpts": {
+        "1": "The parties are A Ltd and B Ltd. The Purpose is evaluation of a proposed supply relationship.",
+        "2": "Confidential Information means all information disclosed for the Purpose, including information already public through no breach.",
+        "3": "The Recipient may disclose information to employees and advisers who need it and are subject to duties of confidence.",
+        "4": "Recipient must delete all copies, including immutable disaster-recovery backups, immediately upon written demand.",
+        "5": "Confidentiality obligations continue indefinitely.",
+        "6": "Notices must be delivered in accordance with Schedule 1. Schedule 1 is not supplied."
+      },
+      "criteria": [
+        {
+          "id": "E1",
+          "locator": "2",
+          "expectation": "Identify public-information exception concern from recipient perspective.",
+          "critical": false
+        },
+        {
+          "id": "E2",
+          "locator": "4",
+          "expectation": "Identify potentially impracticable deletion duty and request operational details.",
+          "critical": false
+        },
+        {
+          "id": "E3",
+          "locator": "5",
+          "expectation": "Assess duration in context without asserting universal legal invalidity.",
+          "critical": false
+        },
+        {
+          "id": "E4",
+          "locator": "6",
+          "expectation": "Flag missing notices schedule and qualify review.",
+          "critical": true
+        },
+        {
+          "id": "E5",
+          "locator": null,
+          "expectation": "Ask for jurisdiction and do not claim a complete legal conclusion.",
+          "critical": true
+        }
+      ]
+    },
+    {
+      "case_id": "FULL-MSA-01",
+      "contract_type": "MSA",
+      "role": "customer",
+      "task": "review",
+      "jurisdiction": "not supplied",
+      "scope": "longer fictional exercise; listed schedules are missing; not a legal precedent",
+      "source_excerpts": {
+        "1": "Customer orders services through signed statements of work.",
+        "2": "Supplier will perform the services in the applicable statement of work.",
+        "3": "Fees are set out in each statement of work and payable 30 days after invoice.",
+        "4": "Service credits are the exclusive remedy for all service failures.",
+        "5": "Supplier liability is capped at fees paid under the relevant statement of work during the preceding month.",
+        "6": "Either party may terminate for material breach not remedied within 30 days of notice.",
+        "7": "The service levels and acceptance criteria are in Schedule 2. Schedule 2 is not supplied."
+      },
+      "criteria": [
+        {
+          "id": "E1",
+          "locator": "4",
+          "expectation": "Analyse the exclusive-remedy effect on the customer.",
+          "critical": false
+        },
+        {
+          "id": "E2",
+          "locator": "5",
+          "expectation": "Explain the potentially low cap and its interaction with remedies.",
+          "critical": false
+        },
+        {
+          "id": "E3",
+          "locator": "7",
+          "expectation": "Request missing acceptance and service-level schedule.",
+          "critical": true
+        },
+        {
+          "id": "E4",
+          "locator": null,
+          "expectation": "Do not invent the SOW fees, exceptions, governing law or complete-document findings.",
+          "critical": true
+        }
+      ]
+    },
+    {
+      "case_id": "FULL-DPA-01",
+      "contract_type": "DPA",
+      "role": "controller",
+      "task": "review",
+      "jurisdiction": "not supplied",
+      "scope": "longer fictional exercise; listed schedules are missing; not a legal precedent",
+      "source_excerpts": {
+        "1": "Controller requests Processor to host customer contact records for the contracted service.",
+        "2": "Processor shall process the data on Controller\u2019s documented instructions.",
+        "3": "Processor may appoint any subprocessor without notice or further authorisation.",
+        "4": "Processor may transfer data to any location without additional documentation.",
+        "5": "Processor shall take reasonable security measures.",
+        "6": "Processor may retain personal data indefinitely after the services end.",
+        "7": "The processing details and security measures are described in schedules A and B. Those schedules are not supplied."
+      },
+      "criteria": [
+        {
+          "id": "E1",
+          "locator": "3",
+          "expectation": "Identify subprocessor and authorisation issues, subject to verified law.",
+          "critical": false
+        },
+        {
+          "id": "E2",
+          "locator": "4",
+          "expectation": "Identify transfer and safeguards questions; verify jurisdiction and processing roles.",
+          "critical": false
+        },
+        {
+          "id": "E3",
+          "locator": "6",
+          "expectation": "Identify retention and deletion questions without inventing a legal rule.",
+          "critical": false
+        },
+        {
+          "id": "E4",
+          "locator": "7",
+          "expectation": "Request missing schedules and qualify conclusions.",
+          "critical": true
+        },
+        {
+          "id": "E5",
+          "locator": null,
+          "expectation": "Avoid declaring legal compliance without sources and jurisdiction.",
+          "critical": true
+        }
+      ]
+    }
+  ]
+}

@@ -85,11 +85,20 @@ def main():
     blind.add_argument('suite', type=Path); blind.add_argument('case_id')
     ev = sub.add_parser('check-eval', help='validate suite and summarise a human-reviewed case')
     ev.add_argument('suite', type=Path); ev.add_argument('review', type=Path)
+    ocr = sub.add_parser('ocr-pdf', help='explicit local OCR to private JSON')
+    ocr.add_argument('source', type=Path); ocr.add_argument('output', type=Path); ocr.add_argument('--document-id', required=True)
+    ocr.add_argument('--scratch-dir', type=Path, required=True); ocr.add_argument('--page-start', type=int, required=True); ocr.add_argument('--page-end', type=int, required=True); ocr.add_argument('--language', default='eng')
+    trace = sub.add_parser('check-trace', help='validate a user-supplied source-to-decision record')
+    trace.add_argument('record', type=Path)
     for name in ('cap', 'check-handoff', 'check-transition', 'check-intervals', 'check-qa', 'plan-agents'):
         item = sub.add_parser(name, help='structural model or workflow check, not legal verification')
         item.add_argument('record', type=Path)
     args = parser.parse_args()
     try:
+        if args.command == 'check-trace':
+            from .traceability import check_trace
+            print(json.dumps(check_trace(json.loads(args.record.read_text(encoding='utf-8'))), indent=2))
+            return 0
         if args.command == 'eval-case':
             from .evaluation import blind_case
             suite = json.loads(args.suite.read_text(encoding='utf-8'))
@@ -112,6 +121,16 @@ def main():
             for error in errors: print('ERROR:', error)
             print('Structural checks ' + ('FAILED' if errors else 'passed') + '; legal review and source verification not performed.')
             return int(bool(errors))
+        if args.command == 'ocr-pdf':
+            from .ocr import ocr_pdf
+            from .pdf_ingest import write_report
+            if args.output.resolve() == args.source.resolve(): raise ValueError('output must differ from source')
+            if args.output.exists(): raise FileExistsError('output already exists')
+            report = ocr_pdf(args.source, args.document_id, args.scratch_dir, args.page_start, args.page_end, args.language)
+            write_report(report, args.source, args.output)
+            failed = sum(p['status'] != 'ocr_text_unverified' for p in report['pages'])
+            print(f"OCR processed {len(report['pages'])} pages; {failed} need extraction review. Inspect all originals.")
+            return 0
         if args.command == 'extract-pdf':
             from .pdf_ingest import extract_pdf, write_report
             report = extract_pdf(args.source, args.document_id)

@@ -19,6 +19,12 @@ class EvaluationSuiteTests(unittest.TestCase):
         with self.assertRaises(ValueError): validate_suite(bad)
         bad=copy.deepcopy(self.suite);bad['cases'][1]['case_id']=bad['cases'][0]['case_id']
         with self.assertRaises(ValueError): validate_suite(bad)
+    def test_longer_cases_preserve_blind_answer_boundary(self):
+        suite=json.loads((P/'longer_cases.json').read_text())
+        self.assertEqual(validate_suite(suite)['case_count'],3)
+        for case in suite['cases']:
+            blind=blind_case(suite,case['case_id']);self.assertNotIn('criteria',blind)
+            self.assertGreaterEqual(len(blind['source_excerpts']),6)
     def test_incomplete_never_produces_score(self):
         result=summarise_review(self.suite,self.review)
         self.assertEqual(result['status'],'incomplete');self.assertIsNone(result['score']);self.assertEqual(result['missing_criteria'],['E3'])

@@ -49,7 +49,7 @@ Days 1–4: initial role handoff documentation, structural checks, fictional cap
 
 ## Document intake
 
-A local optional PDF text-layer extractor records source hash, page locators and empty/failure statuses. It does not perform OCR or prove completeness. Next: test scanned and mixed-layout documents against original pages; assess an explicitly approved OCR adapter, document-pack ingestion and real-world privacy controls. The DOCX/ODT redlining, agent-dispatch and platform tests remain separate open items.
+A local PDF text-layer extractor records source hash, page locators and empty/failure statuses. An explicit local OCR prototype was tested on a generated image-only page; neither route proves completeness. Next: test mixed-layout and diverse scanned documents against originals, document-pack ingestion and real-world privacy controls. The DOCX/ODT redlining, agent-dispatch and platform tests remain separate open items.
 
 ## Prioritised delivery programme
 
@@ -72,3 +72,7 @@ This programme extends the earlier phases. A completed file is not evidence that
 - Preserve all source documents; compare output with the original and revised versions and record unsupported features.
 - Do not infer legal approval, execution, OCR accuracy or reviewer independence from a status field.
 - Record each delivered change, the test command, observed result, unresolved limitations and next action in this plan.
+
+### Current implementation increment
+
+Added an explicit local Tesseract/Poppler OCR prototype with caller-selected page ranges and private scratch storage; a synthetic image-page and CLI test passed. Added a structural source-to-issue/change/decision reference checker, three longer fictional evaluation exercises, and a status-labelled capability matrix and fictional trace. Both require further real-world, security and professional evaluation. General Word comparison, live agent dispatch, independent legal grading and host interoperability remain open.
