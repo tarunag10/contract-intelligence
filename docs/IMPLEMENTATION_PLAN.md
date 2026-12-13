@@ -277,3 +277,7 @@ Added an adapter for the three legacy excerpt cases with explicit caller-supplie
 ### Evaluation inventory increment
 
 Added cross-suite case and suite ID validation, existing locator validation and exact excerpt overlap reporting. The existing two rubric suites contain 18 cases, 59 criteria and 29 critical criteria. Exact matching does not detect paraphrased overlap or establish independence. Legal review, richer criterion metadata and the remaining item 10 checks remain open.
+
+### Blind case export increment
+
+Added a private single-case export with canonical suite and case hashes. Reference criterion fields are excluded, but the export does not isolate the model or remove details already present in case scope and source text. Response capture, grading, private holdouts and actual blind runs remain open under item 11.

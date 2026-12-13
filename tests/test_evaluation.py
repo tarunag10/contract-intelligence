@@ -66,3 +66,24 @@ class SuiteInventoryTests(unittest.TestCase):
         result=subprocess.run([sys.executable,'-m','contract_intelligence','inventory-evals',str(P/'scenarios.json'),str(P/'longer_cases.json')],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertEqual(json.loads(result.stdout)['case_count'],18)
+
+class BlindExportTests(unittest.TestCase):
+    def test_package_is_blind_and_versioned(self):
+        from contract_intelligence.evaluation import make_blind_package
+        suite=json.loads((P/'scenarios.json').read_text())
+        package=make_blind_package(suite,'NDA-R01')
+        self.assertNotIn('criteria',package['case'])
+        self.assertEqual(package,make_blind_package(suite,'NDA-R01'))
+        changed=copy.deepcopy(suite);changed['cases'][0]['criteria'][0]['expectation']+=' changed'
+        modified=make_blind_package(changed,'NDA-R01')
+        self.assertNotEqual(package['suite_sha256'],modified['suite_sha256'])
+        self.assertEqual(package['case_sha256'],modified['case_sha256'])
+    def test_cli_private_export_and_overwrite_refusal(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            output=Path(folder)/'blind.json'
+            command=[sys.executable,'-m','contract_intelligence','export-blind-case',str(P/'scenarios.json'),'NDA-R01',str(output)]
+            result=subprocess.run(command,capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr);self.assertEqual(output.stat().st_mode & 0o777,0o600)
+            self.assertNotIn('criteria',json.loads(output.read_text())['case'])
+            self.assertNotEqual(subprocess.run(command,capture_output=True).returncode,0)

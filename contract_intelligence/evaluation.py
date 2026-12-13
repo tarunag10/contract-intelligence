@@ -121,3 +121,16 @@ def inventory_suites(suites):
                 else: seen_sources[fingerprint]=(case_id,locator)
     return {'suite_count':len(suite_ids),'case_count':total,'criteria_count':criteria,'critical_count':critical,'exact_excerpt_overlaps':overlaps,
             'limitation':'Exact excerpt overlaps only; paraphrases, shared origins, legal correctness and independence are not verified.'}
+
+
+def make_blind_package(suite, case_id):
+    """Create a case-only package with reproducible hashes and no criteria fields."""
+    import hashlib
+    import json
+    case=blind_case(suite,case_id)
+    def digest(value):
+        encoded=json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode('utf-8')
+        return hashlib.sha256(encoded).hexdigest()
+    return {'suite_id':suite['suite_id'],'suite_version':suite['version'],'suite_sha256':digest(suite),
+            'case_sha256':digest(case),'case':case,
+            'limitation':'Blind export does not isolate the model from other files, tools or prior context.'}

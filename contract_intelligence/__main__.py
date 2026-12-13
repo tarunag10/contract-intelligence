@@ -97,6 +97,8 @@ def main():
     inventory.add_argument('suites', type=Path, nargs='+')
     legacy = sub.add_parser('adapt-legacy-evals', help='map legacy cases with explicit criticality')
     legacy.add_argument('cases', type=Path); legacy.add_argument('criticality', type=Path); legacy.add_argument('output', type=Path)
+    export = sub.add_parser('export-blind-case', help='write one blind evaluation case')
+    export.add_argument('suite', type=Path); export.add_argument('case_id'); export.add_argument('output', type=Path)
     blind = sub.add_parser('eval-case', help='show fictional case without reference criteria')
     blind.add_argument('suite', type=Path); blind.add_argument('case_id')
     ev = sub.add_parser('check-eval', help='validate suite and summarise a human-reviewed case')
@@ -223,6 +225,13 @@ def main():
             criticality=json.loads(args.criticality.read_text(encoding='utf-8'))
             write_report(adapt_legacy_cases(cases,criticality),args.cases,args.output)
             print('Wrote adapted evaluation suite; criticality and expected answers require independent review.')
+            return 0
+        if args.command == 'export-blind-case':
+            from .evaluation import make_blind_package
+            from .pdf_ingest import write_report
+            suite=json.loads(args.suite.read_text(encoding='utf-8'))
+            write_report(make_blind_package(suite,args.case_id),args.suite,args.output)
+            print('Wrote blind case; isolate the evaluation session from reference materials.')
             return 0
         if args.command == 'eval-case':
             from .evaluation import blind_case
