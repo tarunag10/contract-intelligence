@@ -77,6 +77,8 @@ def main():
         adapter = sub.add_parser(name, help='convert a private trace and matter record')
         adapter.add_argument('source', type=Path); adapter.add_argument('output', type=Path)
         if name == 'trace-to-matter': adapter.add_argument('--owner', required=True)
+    linked = sub.add_parser('check-matter-decisions', help='check decisions against a matter inventory')
+    linked.add_argument('matter', type=Path); linked.add_argument('history', type=Path)
     decisions = sub.add_parser('check-decisions', help='check recorded change decision history')
     decisions.add_argument('record', type=Path)
     matter = sub.add_parser('check-matter', help='check a versioned matter inventory')
@@ -123,6 +125,13 @@ def main():
             write_report(result,args.source,args.output)
             print('Wrote private mapped record. Review recorded assumptions.')
             return 0
+        if args.command == 'check-matter-decisions':
+            from .decisions import check_matter_decisions
+            matter=json.loads(args.matter.read_text(encoding='utf-8'))
+            history=json.loads(args.history.read_text(encoding='utf-8'))
+            result=check_matter_decisions(matter,history)
+            print(json.dumps(result,indent=2))
+            return int(result['result'] == 'blocked')
         if args.command == 'check-decisions':
             from .decisions import check_decision_history
             result=check_decision_history(json.loads(args.record.read_text(encoding='utf-8')))

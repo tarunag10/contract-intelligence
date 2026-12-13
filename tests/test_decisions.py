@@ -36,3 +36,28 @@ class DecisionTests(unittest.TestCase):
             self.assertEqual(result.returncode,0,result.stderr);self.assertNotIn('not required',result.stdout)
             self.record['changes'][0]['incorporated']=True;path.write_text(json.dumps(self.record))
             self.assertEqual(subprocess.run(command,capture_output=True).returncode,1)
+
+class MatterDecisionTests(unittest.TestCase):
+    setUp = DecisionTests.setUp
+    def matter(self):
+        return {'schema_version':'1','matter_id':'fictional','documents':[{'id':'D1','status':'received','owner':'reviewer','current_version':'v1','versions':[{'id':'v1','sha256':'a'*64,'coverage':'reviewed','reviewer':'R','review_evidence':'E'}]}], 'issues':[{'id':'I1','document_id':'D1'}]}
+    def test_current_source_and_stale_source(self):
+        from contract_intelligence.decisions import check_matter_decisions
+        matter=self.matter()
+        self.assertEqual(check_matter_decisions(matter,self.record)['result'],'no structural blockers found')
+        matter['documents'][0]['versions'].append({'id':'v2','sha256':'b'*64,'coverage':'outstanding'})
+        matter['documents'][0]['current_version']='v2'
+        blockers=check_matter_decisions(matter,self.record)['blockers']
+        self.assertIn('change source is not current: C1',blockers);self.assertIn('matter source outstanding: D1',blockers)
+    def test_cross_matter_and_wrong_issue(self):
+        from contract_intelligence.decisions import check_matter_decisions
+        matter=self.matter();matter['matter_id']='other'
+        with self.assertRaisesRegex(ValueError,'matter IDs differ'): check_matter_decisions(matter,self.record)
+        matter=self.matter();matter['issues'][0]['id']='other'
+        with self.assertRaisesRegex(ValueError,'unknown issue'): check_matter_decisions(matter,self.record)
+    def test_linked_cli_blocks_stale_version(self):
+        matter=self.matter();matter['documents'][0]['versions'].append({'id':'v2','sha256':'b'*64,'coverage':'outstanding'});matter['documents'][0]['current_version']='v2'
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);mp=root/'matter.json';hp=root/'history.json';mp.write_text(json.dumps(matter));hp.write_text(json.dumps(self.record))
+            result=subprocess.run([sys.executable,'-m','contract_intelligence','check-matter-decisions',str(mp),str(hp)],capture_output=True,text=True)
+            self.assertEqual(result.returncode,1,result.stderr);self.assertIn('change source is not current',result.stdout)

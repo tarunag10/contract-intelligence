@@ -56,3 +56,35 @@ def check_decision_history(record):
         if decision['disposition'] == 'approve_wording' and not change['incorporated']: blockers.append('approved wording not recorded as incorporated: '+key)
     return {'result':'blocked' if blockers else 'no structural blockers found','blockers':blockers,
             'limitation':'Recorded decisions and authority are not authenticated; actual draft content is not inspected.'}
+
+
+def check_matter_decisions(matter, history):
+    """Check decision references against current matter inventory and issue records."""
+    from .matter import validate_matter
+    summary=validate_matter(matter)
+    result=check_decision_history(history)
+    if matter['matter_id'] != history['matter_id']: raise ValueError('matter IDs differ')
+    issues=matter.get('issues')
+    if not isinstance(issues,list): raise ValueError('matter issues must be a list')
+    issue_map={}
+    for issue in issues:
+        key=_text(issue,'id');document_id=_text(issue,'document_id')
+        if key in issue_map: raise ValueError('duplicate issue ID')
+        issue_map[key]=document_id
+    documents={d['id']:d for d in matter['documents']}
+    if any(doc_id not in documents for doc_id in issue_map.values()): raise ValueError('issue references unknown document')
+    blockers=list(result['blockers'])
+    blockers.extend('matter source outstanding: '+doc_id for doc_id in summary['outstanding'])
+    for change in history['changes']:
+        key=change['id'];doc=documents.get(change['document_id'])
+        if change['issue_id'] not in issue_map: raise ValueError('change references unknown issue')
+        if issue_map[change['issue_id']] != change['document_id']: raise ValueError('change and issue documents differ')
+        if doc is None or doc['status'] != 'received':
+            blockers.append('change source unavailable: '+key);continue
+        if doc['current_version'] != change['source_version']:
+            blockers.append('change source is not current: '+key);continue
+        version=next(v for v in doc['versions'] if v['id']==doc['current_version'])
+        if version['sha256'] != change['source_sha256']:
+            blockers.append('change source hash differs: '+key)
+    return {'result':'blocked' if blockers else 'no structural blockers found','blockers':blockers,
+            'limitation':'All records are caller supplied; draft contents, identity, authority and legal approval are not verified.'}
