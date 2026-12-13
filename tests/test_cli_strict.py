@@ -24,6 +24,37 @@ class StrictCommandTests(unittest.TestCase):
             source = Path(tmp) / 'trace.json'; source.write_text(json.dumps(trace))
             self.assertEqual(self.run_cli('check-trace', source, '--strict').returncode, 0)
 
+    def test_evaluation_strict_incomplete_and_complete(self):
+        suite = ROOT / 'evaluations/scenarios.json'; review = ROOT / 'evaluations/example-review.json'
+        self.assertEqual(self.run_cli('check-eval', suite, review).returncode, 0)
+        self.assertEqual(self.run_cli('check-eval', suite, review, '--strict').returncode, 1)
+        data = json.loads(review.read_text()); data['judgments'].append({'criterion_id':'E3','score':2,'evidence':'fictional'})
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'review.json'; path.write_text(json.dumps(data))
+            self.assertEqual(self.run_cli('check-eval', suite, path, '--strict').returncode, 0)
+
+    def test_pdf_strict_blank_and_text(self):
+        from reportlab.pdfgen import canvas
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); source=root/'input.pdf'
+            document=canvas.Canvas(str(source)); document.drawString(72,720,'Fictional text'); document.showPage(); document.showPage(); document.save()
+            out=root/'result.json'
+            result=self.run_cli('extract-pdf', source, out, '--document-id', 'D1', '--strict')
+            self.assertEqual(result.returncode,1,result.stderr); self.assertTrue(out.exists())
+            self.assertEqual(self.run_cli('extract-pdf',source,root/'normal.json','--document-id','D1').returncode,0)
+            self.assertEqual(self.run_cli('extract-pdf',root/'missing.pdf',root/'missing.json','--document-id','D1','--strict').returncode,2)
+
+    def test_ocr_strict_empty_page(self):
+        import shutil
+        from reportlab.pdfgen import canvas
+        if not shutil.which('pdftoppm') or not shutil.which('tesseract'): self.skipTest('local OCR tools unavailable')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); source=root/'blank.pdf'; scratch=root/'scratch'; scratch.mkdir()
+            document=canvas.Canvas(str(source)); document.showPage(); document.save()
+            out=root/'ocr.json'
+            result=self.run_cli('ocr-pdf',source,out,'--document-id','D1','--scratch-dir',scratch,'--page-start','1','--page-end','1','--strict')
+            self.assertEqual(result.returncode,1,result.stderr); self.assertTrue(out.exists()); self.assertEqual(list(scratch.iterdir()),[])
+
     def test_pack_flags_keep_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / 'report.json'
