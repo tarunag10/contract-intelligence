@@ -253,3 +253,7 @@ Added a separate structural decision-history checker for source-version and scop
 ### Matter decision linkage increment
 
 Added a structural check joining decisions to matter IDs, issue and document IDs, current versions, source hashes and coverage. Tests cover stale source versions, cross-matter records and unknown issues. Source and draft bytes, authority, actual incorporation and full item 05 acceptance remain unverified.
+
+### Text snapshot decision check
+
+Added an exact UTF-8 source and target snapshot check for recorded changes, including source and target hashes, approval target hash, missing or repeated text and claimed incorporation. This does not establish clause context, detect unrelated edits, read Word or authenticate approval. Full item 05 remains open.

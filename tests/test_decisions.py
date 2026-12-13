@@ -61,3 +61,34 @@ class MatterDecisionTests(unittest.TestCase):
             root=Path(folder);mp=root/'matter.json';hp=root/'history.json';mp.write_text(json.dumps(matter));hp.write_text(json.dumps(self.record))
             result=subprocess.run([sys.executable,'-m','contract_intelligence','check-matter-decisions',str(mp),str(hp)],capture_output=True,text=True)
             self.assertEqual(result.returncode,1,result.stderr);self.assertIn('change source is not current',result.stdout)
+
+class TextChangeTests(unittest.TestCase):
+    def setUp(self):
+        import hashlib
+        self.source=b'The fee is 100.';self.target=b'The fee is 200.'
+        self.record={'matter_id':'fictional','changes':[{'id':'C1','issue_id':'I1','document_id':'D1','source_version':'v1','source_sha256':hashlib.sha256(self.source).hexdigest(),'target_version':'v2','target_sha256':hashlib.sha256(self.target).hexdigest(),'source_locator':'clause 1','scope':'wording','incorporated':True,'source_text':'fee is 100','proposed_text':'fee is 200'}], 'decisions':[]}
+        c=self.record['changes'][0];self.record['decisions']=[{'id':'A1','change_id':'C1','owner':'client','scope':'wording','source_version':'v1','source_sha256':c['source_sha256'],'target_version':'v2','target_sha256':c['target_sha256'],'disposition':'approve_wording','evidence_reference':'record'}]
+    def test_exact_match_and_changed_bytes(self):
+        from contract_intelligence.decisions import check_text_changes
+        result=check_text_changes(self.record,self.source,self.target)
+        self.assertEqual(result['changes'][0]['flags'],[])
+        flags=check_text_changes(self.record,self.source,self.target+b' altered')['changes'][0]['flags']
+        self.assertIn('target_hash_mismatch',flags)
+    def test_unapproved_or_ambiguous_text_is_flagged(self):
+        from contract_intelligence.decisions import check_text_changes
+        self.record['changes'][0]['incorporated']=False
+        result=check_text_changes(self.record,self.source,self.target)
+        self.assertIn('unclaimed_proposal_present',result['changes'][0]['flags'])
+        self.record['changes'][0]['incorporated']=True
+        result=check_text_changes(self.record,self.source,self.target+b' fee is 200')
+        self.assertIn('target_text_ambiguous',result['changes'][0]['flags'])
+    def test_cli_detects_missing_approval_target_hash(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);history=root/'history.json';source=root/'source.txt';target=root/'target.txt'
+            history.write_text(json.dumps(self.record));source.write_bytes(self.source);target.write_bytes(self.target)
+            command=[sys.executable,'-m','contract_intelligence','check-text-changes',str(history),str(source),str(target)]
+            result=subprocess.run(command,capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            del self.record['decisions'][0]['target_sha256'];history.write_text(json.dumps(self.record))
+            result=subprocess.run(command,capture_output=True,text=True)
+            self.assertEqual(result.returncode,1,result.stderr);self.assertIn('approval_target_hash_missing_or_mismatch',result.stdout)

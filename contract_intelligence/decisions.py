@@ -88,3 +88,32 @@ def check_matter_decisions(matter, history):
             blockers.append('change source hash differs: '+key)
     return {'result':'blocked' if blockers else 'no structural blockers found','blockers':blockers,
             'limitation':'All records are caller supplied; draft contents, identity, authority and legal approval are not verified.'}
+
+
+def check_text_changes(history, source_bytes, target_bytes):
+    """Check recorded exact text against two UTF-8 snapshots, without interpreting meaning."""
+    import hashlib
+    if not isinstance(source_bytes, bytes) or not isinstance(target_bytes, bytes): raise ValueError('source and target must be bytes')
+    if max(len(source_bytes),len(target_bytes)) > 5 * 1024 * 1024: raise ValueError('text exceeds 5 MiB limit')
+    source=source_bytes.decode('utf-8'); target=target_bytes.decode('utf-8')
+    source_hash=hashlib.sha256(source_bytes).hexdigest();target_hash=hashlib.sha256(target_bytes).hexdigest()
+    base=check_decision_history(history); findings=[]
+    superseded={d['supersedes'] for d in history['decisions'] if d.get('supersedes') is not None}
+    active={d['change_id']:d for d in history['decisions'] if d['id'] not in superseded and d['disposition'] == 'approve_wording'}
+    for change in history['changes']:
+        old=_text(change,'source_text');new=_text(change,'proposed_text');expected=_text(change,'target_sha256')
+        if not re.fullmatch(r'[0-9a-f]{64}',expected): raise ValueError('invalid target SHA-256')
+        flags=[]
+        if source_hash != change['source_sha256']: flags.append('source_hash_mismatch')
+        if target_hash != expected: flags.append('target_hash_mismatch')
+        approval=active.get(change['id'])
+        if approval is not None and approval.get('target_sha256') != expected: flags.append('approval_target_hash_missing_or_mismatch')
+        if old == new: flags.append('identical_proposal')
+        if source.count(old) != 1: flags.append('source_text_missing_or_ambiguous')
+        count=target.count(new)
+        if count > 1: flags.append('target_text_ambiguous')
+        elif change['incorporated'] and count == 0: flags.append('claimed_incorporation_not_found')
+        elif not change['incorporated'] and count == 1 and old != new: flags.append('unclaimed_proposal_present')
+        findings.append({'change_id':change['id'],'flags':flags})
+    return {'history':base,'changes':findings,'source_sha256':source_hash,'target_sha256':target_hash,
+            'limitation':'Exact UTF-8 text matching only; does not verify clause context, unrelated edits, document formatting, authority or legal meaning.'}
