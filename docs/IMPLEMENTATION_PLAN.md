@@ -245,3 +245,7 @@ The matter inventory now requires an explicit current version for received docum
 ### Trace adapter increment
 
 Added a private round-trip adapter from legacy trace records to a versioned inventory. It retains the full original trace and refuses reverse conversion if mapped source identity, current version, coverage or evidence changed. Owner must be explicitly supplied. Other legacy formats and shared issue and authority models remain open.
+
+### Decision-history increment
+
+Added a separate structural decision-history checker for source-version and scope changes, explicit supersession, conflicting active decisions, rejection, withdrawal, risk acceptance and claimed incorporation. Tests cover rejected wording, valid no-change outcomes and changed-source reopening. It does not inspect draft text or authenticate decisions. Integration with shared matter records and full item 05 acceptance remain open.
