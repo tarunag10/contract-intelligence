@@ -90,6 +90,8 @@ def main():
     ocr.add_argument('--scratch-dir', type=Path, required=True); ocr.add_argument('--page-start', type=int, required=True); ocr.add_argument('--page-end', type=int, required=True); ocr.add_argument('--language', default='eng')
     pack = sub.add_parser('inspect-pack', help='inventory a private PDF pack from a manifest')
     pack.add_argument('manifest', type=Path); pack.add_argument('--source-root', type=Path, required=True); pack.add_argument('--output', type=Path, required=True)
+    revalidate = sub.add_parser('revalidate-pack', help='compare files with prior inventory metadata')
+    revalidate.add_argument('manifest', type=Path); revalidate.add_argument('prior', type=Path); revalidate.add_argument('--source-root', type=Path, required=True)
     ocr_merge = sub.add_parser('reconcile-ocr', help='compare private OCR batches with a PDF extraction')
     ocr_merge.add_argument('extraction', type=Path); ocr_merge.add_argument('batches', type=Path); ocr_merge.add_argument('output', type=Path)
     reconcile = sub.add_parser('reconcile-pack', help='inventory and extract a private PDF pack')
@@ -105,6 +107,13 @@ def main():
         sub.choices[name].add_argument('--strict', action='store_true', help='exit 1 when unresolved findings are reported')
     args = parser.parse_args()
     try:
+        if args.command == 'revalidate-pack':
+            from .reconcile import revalidate_pack
+            manifest=json.loads(args.manifest.read_text(encoding='utf-8'))
+            prior=json.loads(args.prior.read_text(encoding='utf-8'))
+            result=revalidate_pack(manifest,args.source_root,prior)
+            print(json.dumps(result,indent=2))
+            return int(any(document['flags'] for document in result['documents']))
         if args.command == 'reconcile-ocr':
             from .reconcile import reconcile_ocr_batches
             from .pdf_ingest import write_report

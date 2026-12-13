@@ -60,3 +60,33 @@ def reconcile_ocr_batches(extraction, batches):
         output.append({'page':number, 'status':status, 'readings':items})
     return {'document_id':doc_id, 'source_sha256':digest, 'page_count':count, 'pages':output,
             'limitation':'All readings require review against the original; matching text does not prove correctness.'}
+
+
+def revalidate_pack(manifest, source_root, prior):
+    """Compare current files with a previously generated pack inventory."""
+    if not isinstance(prior, dict) or not isinstance(prior.get('documents'), list):
+        raise ValueError('prior inventory must contain documents')
+    old = {}
+    for doc in prior['documents']:
+        if not isinstance(doc, dict) or not isinstance(doc.get('id'), str) or not doc['id'] or doc['id'] in old:
+            raise ValueError('invalid or duplicate prior document ID')
+        old[doc['id']] = doc
+    current = inspect_pack(manifest, source_root)
+    if set(old) != {d['id'] for d in current['documents']}:
+        raise ValueError('prior and current document IDs differ')
+    findings = []
+    for doc in current['documents']:
+        previous = old[doc['id']]
+        flags = list(doc['flags'])
+        if previous.get('version') != doc['version'] or previous.get('path') != doc['path']:
+            flags.append('identity_changed')
+        if not isinstance(previous.get('sha256'), str) or not re.fullmatch(r'[0-9a-f]{64}', previous['sha256']):
+            flags.append('prior_hash_unavailable')
+        elif previous['sha256'] != doc['sha256']:
+            flags.append('source_changed')
+        if type(previous.get('page_count')) is not int or previous['page_count'] < 1:
+            flags.append('prior_page_count_unavailable')
+        elif previous['page_count'] != doc['page_count']:
+            flags.append('page_count_changed')
+        findings.append({'document_id':doc['id'], 'version':doc['version'], 'flags':flags})
+    return {'documents':findings, 'limitation':'Compares current bytes with supplied prior metadata; does not authenticate either source or prove legal review.'}

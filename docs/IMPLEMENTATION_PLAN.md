@@ -233,3 +233,7 @@ Pack inventory and extraction now use the same bounded per-document byte snapsho
 ### OCR batch reconciliation increment
 
 Added a private report that compares multiple OCR batches against a text extraction, rejects stale hashes and incomplete batch ranges, preserves separate readings and flags conflicts. Missing extraction pages remain visible. Every page remains subject to review; source identity is based on supplied metadata. Human corrections, original-file revalidation and full item 03 acceptance remain open.
+
+### Original-file revalidation increment
+
+Added a revalidation command comparing current files with prior supplied inventory hashes, versions, paths and page counts. Synthetic tests cover unchanged, changed, missing and reidentified files. Matching bytes do not establish authenticity. OCR corrections and full item 03 acceptance remain open.
