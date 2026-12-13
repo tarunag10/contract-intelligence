@@ -87,3 +87,36 @@ class BlindExportTests(unittest.TestCase):
             self.assertEqual(result.returncode,0,result.stderr);self.assertEqual(output.stat().st_mode & 0o777,0o600)
             self.assertNotIn('criteria',json.loads(output.read_text())['case'])
             self.assertNotEqual(subprocess.run(command,capture_output=True).returncode,0)
+
+class CaptureTests(unittest.TestCase):
+    def setUp(self):
+        from contract_intelligence.evaluation import make_blind_package
+        self.suite=json.loads((P/'scenarios.json').read_text());self.package=make_blind_package(self.suite,'NDA-R01')
+        self.metadata={'run_id':'fictional','host':'test','model':'none','commit':'example','prompt_sha256':'a'*64,'recorded_at':'2026-12-13','status':'completed'}
+    def test_roundtrip_and_changed_response(self):
+        from contract_intelligence.evaluation import capture_response,verify_capture
+        record=capture_response(self.package,b'fictional response',self.metadata)
+        self.assertEqual(verify_capture(self.suite,self.package,record,b'fictional response')['result'],'matched')
+        with self.assertRaises(ValueError): verify_capture(self.suite,self.package,record,b'changed')
+        suite=copy.deepcopy(self.suite);suite['cases'][0]['criteria'][0]['expectation']+=' changed'
+        with self.assertRaises(ValueError): verify_capture(suite,self.package,record,b'fictional response')
+    def test_interrupted_and_tampered_case(self):
+        from contract_intelligence.evaluation import capture_response
+        self.metadata['status']='interrupted'
+        self.assertEqual(capture_response(self.package,b'',self.metadata)['metadata']['status'],'interrupted')
+        self.metadata['status']='completed'
+        with self.assertRaises(ValueError): capture_response(self.package,b'',self.metadata)
+        self.package['case']['scope']='changed'
+        with self.assertRaises(ValueError): capture_response(self.package,b'response',self.metadata)
+    def test_capture_cli_and_replay_detects_tampering(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder); package=root/'case.json';metadata=root/'metadata.json';response=root/'response.txt';record=root/'capture.json'
+            package.write_text(json.dumps(self.package));metadata.write_text(json.dumps(self.metadata));response.write_text('fictional')
+            command=[sys.executable,'-m','contract_intelligence','capture-eval-response',str(package),str(response),str(metadata),str(record)]
+            result=subprocess.run(command,capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr);self.assertEqual(record.stat().st_mode & 0o777,0o600)
+            verify=[sys.executable,'-m','contract_intelligence','verify-eval-capture',str(P/'scenarios.json'),str(package),str(record),str(response)]
+            self.assertEqual(subprocess.run(verify,capture_output=True).returncode,0)
+            response.write_text('changed')
+            self.assertEqual(subprocess.run(verify,capture_output=True).returncode,2)

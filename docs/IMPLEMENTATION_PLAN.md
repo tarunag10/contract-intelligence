@@ -281,3 +281,7 @@ Added cross-suite case and suite ID validation, existing locator validation and 
 ### Blind case export increment
 
 Added a private single-case export with canonical suite and case hashes. Reference criterion fields are excluded, but the export does not isolate the model or remove details already present in case scope and source text. Response capture, grading, private holdouts and actual blind runs remain open under item 11.
+
+### Evaluation response capture increment
+
+Added response capture and offline verification of suite, case and response hashes, with explicit completed, failed or interrupted run status and supplied model metadata. Synthetic tests detect changed responses, suites and blind cases. Prompt bytes, model execution, isolation, grading and reviewer identity remain unverified. Item 11 remains open.

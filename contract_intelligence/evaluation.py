@@ -134,3 +134,39 @@ def make_blind_package(suite, case_id):
     return {'suite_id':suite['suite_id'],'suite_version':suite['version'],'suite_sha256':digest(suite),
             'case_sha256':digest(case),'case':case,
             'limitation':'Blind export does not isolate the model from other files, tools or prior context.'}
+
+
+def capture_response(package, response, metadata):
+    """Record supplied run metadata and response digest without claiming a live run."""
+    import hashlib
+    import json
+    import re
+    required(package,('suite_id','suite_version','suite_sha256','case_sha256'))
+    required(metadata,('run_id','host','model','commit','prompt_sha256','recorded_at','status'))
+    if metadata['status'] not in ('completed','failed','interrupted'): raise ValueError('invalid run status')
+    if not re.fullmatch(r'[0-9a-f]{64}',metadata['prompt_sha256']): raise ValueError('invalid prompt SHA-256')
+    case=package.get('case')
+    required(case,('case_id',))
+    encoded=json.dumps(case,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode('utf-8')
+    if hashlib.sha256(encoded).hexdigest() != package['case_sha256']: raise ValueError('blind case hash mismatch')
+    if not isinstance(response,bytes) or len(response)>5*1024*1024: raise ValueError('response must be at most 5 MiB')
+    if metadata['status']=='completed' and not response: raise ValueError('completed run requires a response')
+    return {'suite_id':package['suite_id'],'suite_version':package['suite_version'],'case_id':case['case_id'],
+            'suite_sha256':package['suite_sha256'],'case_sha256':package['case_sha256'],
+            'response_sha256':hashlib.sha256(response).hexdigest(),'metadata':dict(metadata),
+            'limitation':'Caller-supplied metadata and response; no live model execution or isolation is verified.'}
+
+
+def verify_capture(suite, package, record, response):
+    """Recheck supplied suite, blind case and response against a captured record."""
+    if not isinstance(record,dict) or not isinstance(package,dict): raise ValueError('package and record must be objects')
+    case=package.get('case')
+    required(case,('case_id',))
+    expected=make_blind_package(suite,case['case_id'])
+    for key in ('suite_id','suite_version','suite_sha256','case_sha256','case'):
+        if package.get(key) != expected[key]: raise ValueError('blind package does not match suite')
+    actual=capture_response(package,response,record.get('metadata'))
+    for key in ('suite_id','suite_version','case_id','suite_sha256','case_sha256','response_sha256'):
+        if record.get(key) != actual[key]: raise ValueError('capture does not match supplied data')
+    return {'result':'matched','status':actual['metadata']['status'],
+            'limitation':'Hash consistency only; the run, model, author and evaluation remain unverified.'}

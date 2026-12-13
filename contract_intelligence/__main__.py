@@ -97,6 +97,10 @@ def main():
     inventory.add_argument('suites', type=Path, nargs='+')
     legacy = sub.add_parser('adapt-legacy-evals', help='map legacy cases with explicit criticality')
     legacy.add_argument('cases', type=Path); legacy.add_argument('criticality', type=Path); legacy.add_argument('output', type=Path)
+    capture = sub.add_parser('capture-eval-response', help='record response hash and run metadata')
+    capture.add_argument('package', type=Path); capture.add_argument('response', type=Path); capture.add_argument('metadata', type=Path); capture.add_argument('output', type=Path)
+    replay = sub.add_parser('verify-eval-capture', help='verify recorded evaluation hashes')
+    replay.add_argument('suite', type=Path); replay.add_argument('package', type=Path); replay.add_argument('record', type=Path); replay.add_argument('response', type=Path)
     export = sub.add_parser('export-blind-case', help='write one blind evaluation case')
     export.add_argument('suite', type=Path); export.add_argument('case_id'); export.add_argument('output', type=Path)
     blind = sub.add_parser('eval-case', help='show fictional case without reference criteria')
@@ -225,6 +229,21 @@ def main():
             criticality=json.loads(args.criticality.read_text(encoding='utf-8'))
             write_report(adapt_legacy_cases(cases,criticality),args.cases,args.output)
             print('Wrote adapted evaluation suite; criticality and expected answers require independent review.')
+            return 0
+        if args.command == 'capture-eval-response':
+            from .evaluation import capture_response
+            from .pdf_ingest import write_report
+            if args.output.resolve() in (args.package.resolve(),args.response.resolve(),args.metadata.resolve()): raise ValueError('output must differ from inputs')
+            package=json.loads(args.package.read_text(encoding='utf-8')); metadata=json.loads(args.metadata.read_text(encoding='utf-8'))
+            with args.response.open('rb') as stream: response=stream.read(5 * 1024 * 1024 + 1)
+            write_report(capture_response(package,response,metadata),args.package,args.output)
+            print('Wrote response capture. Supplied run metadata is unverified.')
+            return 0
+        if args.command == 'verify-eval-capture':
+            from .evaluation import verify_capture
+            suite=json.loads(args.suite.read_text(encoding='utf-8')); package=json.loads(args.package.read_text(encoding='utf-8')); record=json.loads(args.record.read_text(encoding='utf-8'))
+            with args.response.open('rb') as stream: response=stream.read(5 * 1024 * 1024 + 1)
+            print(json.dumps(verify_capture(suite,package,record,response),indent=2))
             return 0
         if args.command == 'export-blind-case':
             from .evaluation import make_blind_package
