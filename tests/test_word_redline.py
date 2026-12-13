@@ -22,6 +22,7 @@ class WordRedlineTests(unittest.TestCase):
             self.assertGreater(redline_word(old,new), 0)
             self.assertFalse(out.exists())
             self.assertGreater(redline_word(old,new,out), 0)
+            self.assertEqual(out.stat().st_mode & 0o777,0o600)
             with ZipFile(out) as z:
                 root = etree.fromstring(z.read('word/document.xml'))
             p = root.find('.//' + w('body') + '/' + w('p'))
@@ -46,6 +47,34 @@ class WordRedlineTests(unittest.TestCase):
             self.assertEqual(accepted,'New textUnchanged clause£200')
             self.assertEqual(rejected,'Old textUnchanged clause£100')
             self.assertGreaterEqual(len(root.findall('.//' + w('b'))), 2)
+    def test_reconstruction_preserves_paragraph_and_table_positions(self):
+        def paragraphs(root, accepted):
+            result=[]
+            for para in root.findall('.//' + w('body') + '//' + w('p')):
+                text=''
+                for child in para:
+                    if accepted and child.tag == w('del'): continue
+                    if not accepted and child.tag == w('ins'): continue
+                    text += ''.join((node.text or '') for node in child.iter() if node.tag in (w('t'), w('delText')))
+                result.append(text)
+            return result
+        with tempfile.TemporaryDirectory() as folder:
+            a,b,out = [Path(folder)/n for n in ('old.docx','new.docx','out.docx')]
+            for file, amount in ((a,'£100'),(b,'£200')):
+                doc=Document();doc.add_paragraph('Repeated clause');doc.add_paragraph('Repeated clause')
+                doc.add_table(rows=1,cols=2).cell(0,0).text=amount
+                doc.tables[0].cell(0,1).text='Café';doc.save(file)
+            redline_word(a,b,out)
+            with ZipFile(a) as old, ZipFile(b) as new, ZipFile(out) as result:
+                old_xml=etree.fromstring(old.read('word/document.xml'));new_xml=etree.fromstring(new.read('word/document.xml'));result_xml=etree.fromstring(result.read('word/document.xml'))
+                self.assertEqual(paragraphs(result_xml,True),paragraphs(new_xml,True))
+                self.assertEqual(paragraphs(result_xml,False),paragraphs(old_xml,False))
+                for name in old.namelist():
+                    if name != 'word/document.xml': self.assertEqual(old.read(name),result.read(name))
+                insertion=result_xml.find('.//' + w('ins'))
+                insertion.getparent().remove(insertion)
+                self.assertNotEqual(paragraphs(result_xml,True),paragraphs(new_xml,True))
+
     def test_rejects_changed_structure_and_existing_revisions(self):
         with tempfile.TemporaryDirectory() as td:
             a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]
@@ -95,6 +124,20 @@ class WordRedlineTests(unittest.TestCase):
                     for name,data in parts.items(): archive.writestr(name,data)
             with self.assertRaisesRegex(ValueError, 'headers and footers'): redline_word(a,b,o)
             self.assertFalse(o.exists())
+
+    def test_failed_write_removes_partial_output(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td:
+            a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]
+            self.create(a,'one'); self.create(b,'two')
+            original=ZipFile.writestr
+            def fail(archive, name, data, *args, **kwargs):
+                if name == 'word/document.xml': raise OSError('synthetic failure')
+                return original(archive,name,data,*args,**kwargs)
+            with patch.object(ZipFile,'writestr',fail):
+                with self.assertRaises(OSError): redline_word(a,b,o)
+            self.assertFalse(o.exists())
+            self.assertTrue(a.exists()); self.assertTrue(b.exists())
 
     def test_rejects_large_paragraph(self):
         with tempfile.TemporaryDirectory() as td:

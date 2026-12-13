@@ -257,3 +257,11 @@ Added a structural check joining decisions to matter IDs, issue and document IDs
 ### Text snapshot decision check
 
 Added an exact UTF-8 source and target snapshot check for recorded changes, including source and target hashes, approval target hash, missing or repeated text and claimed incorporation. This does not establish clause context, detect unrelated edits, read Word or authenticate approval. Full item 05 remains open.
+
+### Word output integrity increment
+
+Word output is now created exclusively with owner-only permissions, and partial files are removed after a write failure. A synthetic write-failure test checks cleanup and source retention. General Word interoperability and items 07–09 remain open.
+
+### Word reconstruction increment
+
+Added an independent paragraph-by-paragraph reconstruction fixture with repeated clauses, Unicode and a table. It verifies untouched package parts and demonstrates that removing an insertion makes the accepted result differ. Numbering, application interoperability and the rest of item 07 remain open.

@@ -2,6 +2,7 @@
 from copy import deepcopy
 from datetime import datetime, timezone
 import difflib
+import os
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED, BadZipFile
 from lxml import etree
@@ -109,7 +110,12 @@ def redline_word(baseline, revised, output=None, author='Contract Intelligence')
     if output is None:
         return revision_id
     a[D] = etree.tostring(root, xml_declaration=True, encoding='UTF-8', standalone=True)
-    with output.open('xb') as raw:
-        with ZipFile(raw, 'w', ZIP_DEFLATED) as z:
-            for name, content in a.items(): z.writestr(name, content)
+    fd = os.open(str(output), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(fd, 'wb') as raw:
+            with ZipFile(raw, 'w', ZIP_DEFLATED) as z:
+                for name, content in a.items(): z.writestr(name, content)
+    except BaseException:
+        output.unlink(missing_ok=True)
+        raise
     return revision_id
