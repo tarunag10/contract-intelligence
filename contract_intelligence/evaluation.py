@@ -246,3 +246,40 @@ def score_issue_findings(record):
             'critical_misses':sorted(key for key in missed if issues[key]['critical']) if complete else None,
             'precision':tp/(tp+fp) if complete and tp+fp else None,'recall':tp/(tp+fn) if complete and tp+fn else None,
             'limitation':'Scores reflect supplied adjudications, not independently verified findings, legal accuracy or reviewer identity.'}
+
+
+def score_citations(record):
+    """Summarise explicitly assessed citations without verifying the assessments."""
+    required(record,('case_id','reviewer','response_reference'))
+    citations=record.get('citations')
+    if not isinstance(citations,list): raise ValueError('citations must be a list')
+    seen=set();counts={'supported':0,'unsupported':0,'ungraded':0}
+    for citation in citations:
+        required(citation,('id','response_locator','judgment'))
+        if citation['id'] in seen: raise ValueError('duplicate citation ID')
+        seen.add(citation['id']); judgment=citation['judgment']
+        if judgment not in counts: raise ValueError('invalid citation judgment')
+        counts[judgment]+=1
+        if judgment != 'ungraded': required(citation,('assessment_evidence',))
+    complete=record.get('review_complete') is True and not counts['ungraded']
+    checked=counts['supported']+counts['unsupported']
+    return {'status':'recorded' if complete else 'incomplete','counts':counts,'checked_count':checked,
+            'supported_rate':counts['supported']/checked if complete and checked else None,
+            'limitation':'Caller-supplied citation assessments are not independently verified.'}
+
+
+def compare_reviewers(suite, first, second):
+    """Compare two submitted rubric reviews without deciding their disagreement."""
+    a=summarise_review(suite,first); b=summarise_review(suite,second)
+    for field in ('suite_id','suite_version','case_id','response_reference'):
+        if first[field] != second[field]: raise ValueError('reviews do not refer to the same '+field)
+    if first['reviewer'].strip().casefold() == second['reviewer'].strip().casefold():
+        raise ValueError('reviewers must be distinct')
+    left={x['criterion_id']:x['score'] for x in first['judgments']}
+    right={x['criterion_id']:x['score'] for x in second['judgments']}
+    shared=sorted(set(left)&set(right));disagreements=[key for key in shared if left[key] != right[key]]
+    return {'case_id':a['case_id'],'first_status':a['status'],'second_status':b['status'],
+            'shared_count':len(shared),'agreement_count':len(shared)-len(disagreements),'disagreements':disagreements,
+            'first_missing':a['missing_criteria'],'second_missing':b['missing_criteria'],
+            'adjudication_required':bool(disagreements or a['missing_criteria'] or b['missing_criteria']),
+            'limitation':'Different reviewer names do not establish independent review or legal accuracy.'}

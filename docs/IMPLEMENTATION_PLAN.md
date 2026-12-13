@@ -293,3 +293,7 @@ Added planned-case aggregation with explicit missing and incomplete denominators
 ### Adjudicated issue scoring increment
 
 Added issue-level precision, recall, explicit false positives, missed critical issues and duplicate finding reporting from caller-supplied adjudications. Incomplete reviews suppress final metrics and missed-issue claims. Tests cover duplicates, zero denominators and a critical miss. Citation metrics, multi-reviewer adjudication, live model runs and the rest of item 11 remain open.
+
+### Citation and reviewer comparison increment
+
+Added summaries of supplied citation assessments and comparisons of two rubric reviewers for the same response. Incomplete assessments suppress citation rates, and disagreements or missing criteria require adjudication. Reviewer independence and legal correctness remain unverified. Live evaluation and remaining item 11 requirements are open.

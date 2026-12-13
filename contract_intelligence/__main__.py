@@ -105,6 +105,10 @@ def main():
     export.add_argument('suite', type=Path); export.add_argument('case_id'); export.add_argument('output', type=Path)
     blind = sub.add_parser('eval-case', help='show fictional case without reference criteria')
     blind.add_argument('suite', type=Path); blind.add_argument('case_id')
+    citations = sub.add_parser('score-citations', help='summarise assessed citations')
+    citations.add_argument('record', type=Path)
+    reviewers = sub.add_parser('compare-eval-reviewers', help='compare two rubric reviews')
+    reviewers.add_argument('suite', type=Path); reviewers.add_argument('first', type=Path); reviewers.add_argument('second', type=Path)
     issue_score = sub.add_parser('score-issue-findings', help='score adjudicated issue findings')
     issue_score.add_argument('record', type=Path)
     run_summary = sub.add_parser('summarise-eval-run', help='summarise a planned set of reviewed cases')
@@ -261,6 +265,17 @@ def main():
             suite = json.loads(args.suite.read_text(encoding='utf-8'))
             print(json.dumps(blind_case(suite, args.case_id), indent=2))
             return 0
+        if args.command == 'score-citations':
+            from .evaluation import score_citations
+            result=score_citations(json.loads(args.record.read_text(encoding='utf-8')))
+            print(json.dumps(result,indent=2))
+            return int(result['status'] != 'recorded' or bool(result['counts']['unsupported']))
+        if args.command == 'compare-eval-reviewers':
+            from .evaluation import compare_reviewers
+            suite=json.loads(args.suite.read_text(encoding='utf-8')); first=json.loads(args.first.read_text(encoding='utf-8')); second=json.loads(args.second.read_text(encoding='utf-8'))
+            result=compare_reviewers(suite,first,second)
+            print(json.dumps(result,indent=2))
+            return int(result['adjudication_required'])
         if args.command == 'score-issue-findings':
             from .evaluation import score_issue_findings
             result=score_issue_findings(json.loads(args.record.read_text(encoding='utf-8')))
