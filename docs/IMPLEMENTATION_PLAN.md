@@ -225,3 +225,7 @@ Evidence checks reject extraction reports whose document IDs do not appear in th
 ### Source reconciliation increment
 
 Added a combined pack inventory and PDF extraction command. It checks the extracted byte digest and page count against the inventory and suppresses extraction results if they differ. The inventory and extraction are separate reads, not a single atomic snapshot. Synthetic mixed-page and changed-digest tests pass. OCR batch reconciliation, filesystem race hardening and full acceptance criteria for item 03 remain open.
+
+### Snapshot reconciliation increment
+
+Pack inventory and extraction now use the same bounded per-document byte snapshot. A test changes the source after the snapshot and confirms both results refer to the original bytes. Filesystem race hardening and OCR batch reconciliation remain open.

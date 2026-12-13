@@ -10,7 +10,7 @@ from .pdf_ingest import MAX_INPUT_BYTES, MAX_PAGES
 MAX_DOCUMENTS = 100
 
 
-def inspect_pack(manifest, source_root):
+def inspect_pack(manifest, source_root, *, on_snapshot=None):
     if not isinstance(manifest,dict) or not isinstance(manifest.get('documents'),list) or not manifest['documents']:
         raise ValueError('documents must be a non-empty list')
     if len(manifest['documents']) > MAX_DOCUMENTS: raise ValueError('pack exceeds 100 documents')
@@ -49,7 +49,9 @@ def inspect_pack(manifest, source_root):
             result['page_count']=pages
             if expected is not None and digest!=expected: result['flags'].append('hash_mismatch')
             if expected_pages is not None and pages!=expected_pages: result['flags'].append('page_count_mismatch')
-            if not result['flags']: result['status']='inventoried_unreviewed'
+            if not result['flags']:
+                result['status']='inventoried_unreviewed'
+                if on_snapshot is not None: on_snapshot(result, data)
         except (OSError,PdfReadError,EOFError,ValueError): result['flags'].append('read_or_parse_failed')
         results.append(result)
     seen={}
