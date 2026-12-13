@@ -68,3 +68,31 @@ def blind_case(suite, case_id):
     if len(matches) != 1: raise ValueError('case_id not found in suite')
     case = matches[0]
     return {key:case[key] for key in ('case_id','contract_type','role','task','jurisdiction','scope','source_excerpts')}
+
+
+def adapt_legacy_cases(cases, criticality):
+    """Map legacy cases only with caller-provided criticality decisions."""
+    if not isinstance(cases,list) or not cases or not isinstance(criticality,dict):
+        raise ValueError('legacy cases and criticality mapping are required')
+    converted=[]; required_keys=set()
+    for case in cases:
+        required(case,('case_id','side','jurisdiction','scope'))
+        family=case['case_id'].split('-')[0]
+        if family not in ('NDA','MSA','DPA'): raise ValueError('unknown legacy contract type')
+        clauses=case.get('clauses'); issues=case.get('expected_issues'); missing=case.get('missing')
+        if not isinstance(clauses,dict) or not isinstance(issues,list) or not issues or not isinstance(missing,list) or not missing or any(not isinstance(x,str) or not x.strip() for x in missing):
+            raise ValueError('legacy clauses, expected issues and missing documents are required')
+        criteria=[]
+        for issue in issues:
+            required(issue,('id','clause','issue','affected'))
+            if issue['affected'] != case['side']: raise ValueError('legacy issue affected party differs from role')
+            key=case['case_id'] + '/' + issue['id']; required_keys.add(key)
+            if type(criticality.get(key)) is not bool: raise ValueError('explicit boolean criticality required for '+key)
+            criteria.append({'id':issue['id'],'locator':issue['clause'],'expectation':issue['issue'],'critical':criticality[key]})
+        converted.append({'case_id':'LEGACY-'+case['case_id'],'contract_type':family,'role':case['side'],'task':'review',
+                          'jurisdiction':case['jurisdiction'],'scope':case['scope'],'source_excerpts':clauses,
+                          'criteria':criteria,'missing_documents':list(missing),'legacy_case_id':case['case_id']})
+    if set(criticality) != required_keys: raise ValueError('criticality mapping contains unknown keys')
+    suite={'suite_id':'legacy-adapted','version':'1.0','cases':converted}
+    validate_suite(suite)
+    return suite

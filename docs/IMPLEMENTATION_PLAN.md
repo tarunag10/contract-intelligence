@@ -269,3 +269,7 @@ Added an independent paragraph-by-paragraph reconstruction fixture with repeated
 ### Word alignment and resource increment
 
 The bounded comparator now rejects exact unique paragraphs found at different positions and enforces a total comparison-work limit before writing. Tests cover a moved pair and aggregate work across multiple paragraphs. Edited moves, repeated paragraphs and general alignment remain unverified and require manual review.
+
+### Legacy evaluation adapter increment
+
+Added an adapter for the three legacy excerpt cases with explicit caller-supplied criticality for every issue. It preserves legacy IDs and missing-document notes and does not expose criteria in blind-case output. These overlapping fixtures are not independent benchmark cases. Legal review, globally unique suite validation and the remaining item 10 criteria remain open.

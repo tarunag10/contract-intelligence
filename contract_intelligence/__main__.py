@@ -93,6 +93,8 @@ def main():
     preflight.add_argument('baseline', type=Path); preflight.add_argument('revised', type=Path)
     pdf = sub.add_parser('extract-pdf', help='extract an unverified PDF text layer to private JSON')
     pdf.add_argument('source', type=Path); pdf.add_argument('output', type=Path); pdf.add_argument('--document-id', required=True)
+    legacy = sub.add_parser('adapt-legacy-evals', help='map legacy cases with explicit criticality')
+    legacy.add_argument('cases', type=Path); legacy.add_argument('criticality', type=Path); legacy.add_argument('output', type=Path)
     blind = sub.add_parser('eval-case', help='show fictional case without reference criteria')
     blind.add_argument('suite', type=Path); blind.add_argument('case_id')
     ev = sub.add_parser('check-eval', help='validate suite and summarise a human-reviewed case')
@@ -206,6 +208,15 @@ def main():
             result = check_trace(json.loads(args.record.read_text(encoding='utf-8')))
             print(json.dumps(result, indent=2))
             return int(args.strict and result['result'] == 'blocked')
+        if args.command == 'adapt-legacy-evals':
+            from .evaluation import adapt_legacy_cases
+            from .pdf_ingest import write_report
+            if args.output.resolve() in (args.cases.resolve(), args.criticality.resolve()): raise ValueError('output must differ from inputs')
+            cases=json.loads(args.cases.read_text(encoding='utf-8'))
+            criticality=json.loads(args.criticality.read_text(encoding='utf-8'))
+            write_report(adapt_legacy_cases(cases,criticality),args.cases,args.output)
+            print('Wrote adapted evaluation suite; criticality and expected answers require independent review.')
+            return 0
         if args.command == 'eval-case':
             from .evaluation import blind_case
             suite = json.loads(args.suite.read_text(encoding='utf-8'))
