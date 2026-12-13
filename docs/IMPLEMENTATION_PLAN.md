@@ -209,3 +209,7 @@ Added strict outcomes for reported QA, trace, evaluation, pack and extraction fl
 ### Work 01 and 02 verification
 
 Strict-mode tests now include incomplete and complete evaluations, mixed blank/text PDF extraction and a blank-page OCR run. `python3 -m unittest discover -s tests -q` passed 49 tests on this machine. Work 01 remains open for a complete command-by-command acceptance matrix and centralised outcome handling. Work 02 has an initial versioned inventory validator for expected and received documents, but adapters, issue dispositions, authority and migration are still outstanding.
+
+### Coverage check increment
+
+The evidence checker now reports missing or mismatched extraction and missing or unreviewable pages for every listed document, even with no issues. A matching extraction remains unverified. This addresses one failure from item 04; complete source reconciliation and the rest of item 04 remain open.

@@ -74,6 +74,16 @@ def check_extracted_evidence(record, reports):
             pages[page['page']] = page
         by_id[doc_id] = (report, pages)
     documents = {doc['id']: doc for doc in record['documents']}
+    coverage = []
+    for doc in record['documents']:
+        report, pages = by_id.get(doc['id'], (None, {}))
+        if report is None: status = 'missing_extraction'
+        elif report.get('source_sha256') != doc['sha256'] or type(report.get('page_count')) is not int or report['page_count'] != doc['page_count']:
+            status = 'source_metadata_mismatch'
+        elif any(number not in pages for number in range(1, doc['page_count'] + 1)): status = 'missing_page'
+        elif any(pages[number]['status'] != 'text_extracted_unverified' for number in range(1, doc['page_count'] + 1)): status = 'page_requires_review'
+        else: status = 'extraction_available_unverified'
+        coverage.append({'document_id': doc['id'], 'status': status})
     results = []
     for issue in record['issues']:
         quote = _string(issue, 'quote')
@@ -88,5 +98,5 @@ def check_extracted_evidence(record, reports):
         elif quote not in page['text']: status = 'quote_not_found'
         else: status = 'quote_matches_extracted_text'
         results.append({'issue_id': issue['id'], 'document_id': doc['id'], 'page': issue['page'], 'status': status})
-    return {'trace': trace, 'issues': results,
+    return {'trace': trace, 'documents': coverage, 'issues': results,
             'limitation': 'Comparison uses caller-supplied extracted text and metadata, not original PDF bytes. Matches do not prove authenticity, completeness, legal correctness or human review.'}

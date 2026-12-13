@@ -120,7 +120,7 @@ def main():
             reports = json.loads(args.extractions.read_text(encoding='utf-8'))
             result = check_extracted_evidence(record, reports)
             print(json.dumps(result, indent=2))
-            return int(result['trace']['result'] == 'blocked' or any(item['status'] != 'quote_matches_extracted_text' for item in result['issues']))
+            return int(result['trace']['result'] == 'blocked' or any(item['status'] != 'extraction_available_unverified' for item in result['documents']) or any(item['status'] != 'quote_matches_extracted_text' for item in result['issues']))
         if args.command == 'check-trace':
             from .traceability import check_trace
             result = check_trace(json.loads(args.record.read_text(encoding='utf-8')))

@@ -29,3 +29,5 @@ Pack inventory tests use generated PDFs to check hashes, page counts, duplicate 
 `check-extracted-evidence` compares issue quotations and supplied extraction metadata with a supplied trace record. It flags mismatched hashes/page counts, missing pages and quotations and unreviewable extraction statuses. It does not re-open original PDFs or authenticate supplied reports. An exit status of 1 means recorded structural blockers or quotation mismatches remain. See the [fictional NDA walkthrough](../examples/nda/README.md).
 
 Use `--strict` with `check-qa`, `check-trace`, `check-eval`, `inspect-pack`, `extract-pdf` or `ocr-pdf` to return exit status 1 for reported unresolved findings. Existing report-only behaviour remains the default. `check-extracted-evidence` already returns 1 for blockers in either mode. Invalid inputs return 2. Output reports are retained when strict checks identify findings.
+
+Evidence checks also report extraction availability for every listed document, including when the issue list is empty. Extracted pages remain unverified even when available.

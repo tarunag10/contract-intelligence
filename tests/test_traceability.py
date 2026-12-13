@@ -52,6 +52,20 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(check_extracted_evidence(record,[])['issues'][0]['status'],'missing_extraction')
             with self.assertRaises(ValueError): check_extracted_evidence(record,[report,report])
 
+    def test_no_issues_does_not_hide_missing_extraction(self):
+        from contract_intelligence.traceability import check_extracted_evidence
+        record=json.loads((Path(__file__).resolve().parents[1]/'examples/formal/trace.json').read_text())
+        record['documents'][0].update(coverage='reviewed',reviewer='reviewer',review_evidence='record')
+        record.update(issues=[],changes=[],decisions=[])
+        result=check_extracted_evidence(record,[])
+        self.assertEqual(result['documents'][0]['status'],'missing_extraction')
+        self.assertEqual(result['issues'],[])
+        import tempfile, subprocess, sys
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder); (root/'record.json').write_text(json.dumps(record)); (root/'reports.json').write_text('[]')
+            cli=subprocess.run([sys.executable,'-m','contract_intelligence','check-extracted-evidence',str(root/'record.json'),str(root/'reports.json')],cwd=Path(__file__).resolve().parents[1],capture_output=True,text=True)
+            self.assertEqual(cli.returncode,1,cli.stderr)
+
     def test_cli_reports_open_issues(self):
         import subprocess, sys
         root=Path(__file__).resolve().parents[1]
