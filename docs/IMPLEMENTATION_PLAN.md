@@ -27,7 +27,7 @@ Take one numbered item per change. Read AGENTS.md, the named files, their caller
 
 ### A · Reliable evidence and first working matter
 
-**01 — Command outcomes.** In contract_intelligence/__main__.py centralise machine-readable outcomes. Preserve existing report-only usage and introduce a documented strict mode for automation. Use 0 for checks satisfied, 1 for unresolved findings and 2 for invalid input or tool failure. Cover QA, trace, evidence, evaluation, inventory, PDF and OCR. Run the three baseline commands above in both modes plus a clean control and malformed input. Preserve diagnostic reports on outcome 1. Never use success as signing authority.
+**01 — Command outcomes — implementing.** In contract_intelligence/__main__.py centralise machine-readable outcomes. Preserve existing report-only usage and introduce a documented strict mode for automation. Use 0 for checks satisfied, 1 for unresolved findings and 2 for invalid input or tool failure. Cover QA, trace, evidence, evaluation, inventory, PDF and OCR. Run the three baseline commands above in both modes plus a clean control and malformed input. Preserve diagnostic reports on outcome 1. Never use success as signing authority.
 
 **02 — Shared matter record, after 01.** Map validate, assurance.py, pack_inventory.py and traceability.py to a versioned record. Separate expected document, received version, page extraction, human coverage, issue disposition and authority. Key references by matter, document, version and digest. A missing schedule needs an ID and owner without fabricated bytes or page count. Migrate examples with explicit mappings. Test duplicate keys, unknown statuses, reused IDs across matters, version replacement and lossless round trips. Require explicit resolution where legacy meanings differ.
 
@@ -201,3 +201,7 @@ Start with comparison and the NDA workflow, then independent evaluation and live
 ### Evidence-link increment
 
 Added a quotation-to-extracted-page consistency check using existing source, issue, change and decision records, and a fictional partial NDA walkthrough. A generated synthetic PDF extraction is exercised in tests. The checker compares supplied metadata and text; it does not reopen or authenticate the source and is not an automated legal review. Actual full-document NDA review, agent execution, drafting integration, Word interoperability and independent legal evaluation remain open.
+
+### Work 01 progress
+
+Added strict outcomes for reported QA, trace, evaluation, pack and extraction flags. Existing evidence-check behaviour is retained. Regression run: `python3 -m unittest discover -s tests -q` passed 44 tests, including blocked and clean trace checks, invalid inputs and retained inventory output. Additional acceptance cases for evaluation, OCR and PDF strict outcomes remain open. Next: complete those tests before marking 01 locally verified, then proceed to 02 and 22.

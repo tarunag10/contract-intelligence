@@ -97,6 +97,8 @@ def main():
     for name in ('cap', 'check-handoff', 'check-transition', 'check-intervals', 'check-qa', 'plan-agents'):
         item = sub.add_parser(name, help='structural model or workflow check, not legal verification')
         item.add_argument('record', type=Path)
+    for name in ('inspect-pack', 'check-extracted-evidence', 'check-trace', 'check-eval', 'check-qa', 'extract-pdf', 'ocr-pdf'):
+        sub.choices[name].add_argument('--strict', action='store_true', help='exit 1 when unresolved findings are reported')
     args = parser.parse_args()
     try:
         if args.command == 'inspect-pack':
@@ -111,7 +113,7 @@ def main():
             write_report(report,args.manifest,args.output)
             outstanding=sum(x['status'] != 'inventoried_unreviewed' or bool(x['flags']) for x in report['documents'])
             print(f"Inventoried {len(report['documents'])} documents; {outstanding} have open flags. All coverage remains unreviewed.")
-            return 0
+            return int(args.strict and bool(outstanding))
         if args.command == 'check-extracted-evidence':
             from .traceability import check_extracted_evidence
             record = json.loads(args.record.read_text(encoding='utf-8'))
@@ -121,8 +123,9 @@ def main():
             return int(result['trace']['result'] == 'blocked' or any(item['status'] != 'quote_matches_extracted_text' for item in result['issues']))
         if args.command == 'check-trace':
             from .traceability import check_trace
-            print(json.dumps(check_trace(json.loads(args.record.read_text(encoding='utf-8'))), indent=2))
-            return 0
+            result = check_trace(json.loads(args.record.read_text(encoding='utf-8')))
+            print(json.dumps(result, indent=2))
+            return int(args.strict and result['result'] == 'blocked')
         if args.command == 'eval-case':
             from .evaluation import blind_case
             suite = json.loads(args.suite.read_text(encoding='utf-8'))
@@ -132,14 +135,16 @@ def main():
             from .evaluation import summarise_review
             suite = json.loads(args.suite.read_text(encoding='utf-8'))
             review = json.loads(args.review.read_text(encoding='utf-8'))
-            print(json.dumps(summarise_review(suite, review), indent=2))
-            return 0
+            result = summarise_review(suite, review)
+            print(json.dumps(result, indent=2))
+            return int(args.strict and (result['status'] == 'incomplete' or bool(result['critical_concerns'])))
         if args.command in ('cap', 'check-handoff', 'check-transition', 'check-intervals', 'check-qa', 'plan-agents'):
             from .assurance import capped_claim, check_handoff, check_transition, check_intervals, qa_check, agent_plan
             record = json.loads(args.record.read_text(encoding='utf-8'))
             fn = {'cap': capped_claim, 'check-handoff': check_handoff, 'check-transition': check_transition, 'check-intervals': check_intervals, 'check-qa': qa_check, 'plan-agents': agent_plan}[args.command]
-            print(json.dumps(fn(record), indent=2))
-            return 0
+            result = fn(record)
+            print(json.dumps(result, indent=2))
+            return int(args.command == 'check-qa' and args.strict and result['result'] == 'blocked')
         if args.command == 'validate':
             errors = validate(json.loads(args.record.read_text(encoding='utf-8')))
             for error in errors: print('ERROR:', error)
@@ -154,14 +159,14 @@ def main():
             write_report(report, args.source, args.output)
             failed = sum(p['status'] != 'ocr_text_unverified' for p in report['pages'])
             print(f"OCR processed {len(report['pages'])} pages; {failed} need extraction review. Inspect all originals.")
-            return 0
+            return int(args.strict and bool(failed))
         if args.command == 'extract-pdf':
             from .pdf_ingest import extract_pdf, write_report
             report = extract_pdf(args.source, args.document_id)
             write_report(report, args.source, args.output)
             flagged = sum(p['status'] != 'text_extracted_unverified' for p in report['pages'])
             print(f"Extracted {report['page_count']} pages; {flagged} need extraction review. OCR not run; inspect all original pages.")
-            return 0
+            return int(args.strict and bool(flagged))
         if args.command == 'preflight-word':
             from .word_redline import redline_word
             count = redline_word(args.baseline, args.revised)
