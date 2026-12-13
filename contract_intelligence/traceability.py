@@ -74,6 +74,7 @@ def check_extracted_evidence(record, reports):
             pages[page['page']] = page
         by_id[doc_id] = (report, pages)
     documents = {doc['id']: doc for doc in record['documents']}
+    if set(by_id) - set(documents): raise ValueError('extraction references unknown document')
     coverage = []
     for doc in record['documents']:
         report, pages = by_id.get(doc['id'], (None, {}))

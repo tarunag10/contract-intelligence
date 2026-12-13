@@ -217,3 +217,7 @@ The evidence checker now reports missing or mismatched extraction and missing or
 ### Citation ambiguity increment
 
 Evidence checks flag repeated exact quotations as ambiguous and reject out-of-range extraction pages. These checks do not establish source authenticity or legal review. Items 03 and 04 remain open for original-file reconciliation, OCR provenance and the remaining acceptance cases.
+
+### Evidence isolation increment
+
+Evidence checks reject extraction reports whose document IDs do not appear in the matter, reducing accidental cross-matter mixing. The IDs and report content remain user supplied and unverified.

@@ -56,6 +56,8 @@ class EvidenceTests(unittest.TestCase):
             record['documents'][0]['sha256']='0'*64; self.assertEqual(check_extracted_evidence(record,[report])['issues'][0]['status'],'source_metadata_mismatch')
             self.assertEqual(check_extracted_evidence(record,[])['issues'][0]['status'],'missing_extraction')
             with self.assertRaises(ValueError): check_extracted_evidence(record,[report,report])
+            report['document_id']='OTHER'
+            with self.assertRaisesRegex(ValueError, 'unknown document'): check_extracted_evidence(record,[report])
 
     def test_no_issues_does_not_hide_missing_extraction(self):
         from contract_intelligence.traceability import check_extracted_evidence
