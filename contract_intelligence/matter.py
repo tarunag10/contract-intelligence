@@ -38,3 +38,44 @@ def validate_matter(record):
                 raise ValueError('reviewed coverage requires reviewer and evidence')
         if current is not None and current not in version_ids: raise ValueError('current version does not exist')
     return {'matter_id': record['matter_id'], 'document_count': len(documents), 'outstanding': [d['id'] for d in documents if d['status'] == 'expected' or any(v['id'] == d.get('current_version') and v['coverage'] != 'reviewed' for v in d['versions'])], 'limitation': 'User-supplied records are not authenticated or legally reviewed.'}
+
+
+def matter_from_trace(trace, owner):
+    """Map a legacy trace to a matter inventory while retaining the original record."""
+    from copy import deepcopy
+    from .traceability import check_trace
+    check_trace(trace)
+    if not isinstance(owner, str) or not owner.strip(): raise ValueError('owner is required')
+    documents = []
+    for source in trace['documents']:
+        version = {'id':source['version'], 'sha256':source['sha256'], 'coverage':source['coverage'], 'page_count':source['page_count']}
+        if source['coverage'] == 'reviewed':
+            version.update(reviewer=source['reviewer'], review_evidence=source['review_evidence'])
+        documents.append({'id':source['id'], 'status':'received', 'owner':owner, 'current_version':source['version'], 'versions':[version]})
+    matter = {'schema_version':'1', 'matter_id':trace['matter_id'], 'documents':documents,
+              'legacy_trace':deepcopy(trace)}
+    validate_matter(matter)
+    return matter
+
+
+def trace_from_matter(matter):
+    """Recover the untouched legacy trace, refusing stale mapped source metadata."""
+    from copy import deepcopy
+    validate_matter(matter)
+    trace = matter.get('legacy_trace')
+    if not isinstance(trace, dict): raise ValueError('legacy trace is unavailable')
+    from .traceability import check_trace
+    check_trace(trace)
+    if trace['matter_id'] != matter['matter_id']: raise ValueError('matter ID changed since mapping')
+    docs = {d['id']:d for d in matter['documents']}
+    if set(docs) != {d['id'] for d in trace['documents']}: raise ValueError('document set changed since mapping')
+    for source in trace['documents']:
+        doc = docs[source['id']]
+        if doc['status'] != 'received' or doc['current_version'] != source['version']:
+            raise ValueError('current version changed since mapping')
+        version = next(v for v in doc['versions'] if v['id'] == doc['current_version'])
+        for field in ('sha256','coverage','page_count'):
+            if version.get(field) != source[field]: raise ValueError('source metadata changed since mapping')
+        if source['coverage'] == 'reviewed' and any(version.get(k) != source[k] for k in ('reviewer','review_evidence')):
+            raise ValueError('review evidence changed since mapping')
+    return deepcopy(trace)

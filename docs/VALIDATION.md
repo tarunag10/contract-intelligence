@@ -33,3 +33,5 @@ Use `--strict` with `check-qa`, `check-trace`, `check-eval`, `inspect-pack`, `ex
 Evidence checks also report extraction availability for every listed document, including when the issue list is empty. Extracted pages remain unverified even when available.
 
 `python3 -m contract_intelligence check-matter examples/formal/matter.json` checks a versioned inventory and exits 1 when current versions or expected documents remain outstanding. Reviewed coverage requires a recorded reviewer and evidence reference. These fields are assertions, not independently authenticated evidence.
+
+Use `trace-to-matter /private/trace.json /private/matter.json --owner REVIEWER` to map a legacy trace into the versioned inventory. The original trace is retained inside the new private record, including issues and decisions. `matter-to-trace` recovers that original only while mapped source identity, version and coverage remain unchanged. These adapters do not authenticate records or automatically migrate later edits.

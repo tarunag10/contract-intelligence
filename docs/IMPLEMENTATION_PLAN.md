@@ -241,3 +241,7 @@ Added a revalidation command comparing current files with prior supplied invento
 ### Matter current-version increment
 
 The matter inventory now requires an explicit current version for received documents, retains older versions and reports coverage for the current version. A reviewed version requires a reviewer and evidence reference. Added a fictional CLI example and regression tests. Existing legacy records require an explicit adapter, which remains open under item 02. The validator does not authenticate reviewer or evidence.
+
+### Trace adapter increment
+
+Added a private round-trip adapter from legacy trace records to a versioned inventory. It retains the full original trace and refuses reverse conversion if mapped source identity, current version, coverage or evidence changed. Owner must be explicitly supplied. Other legacy formats and shared issue and authority models remain open.

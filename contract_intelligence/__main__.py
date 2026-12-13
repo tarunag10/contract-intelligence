@@ -73,6 +73,10 @@ def make_redline(old, new):
 def main():
     parser = argparse.ArgumentParser(description='Offline contract record checks and text comparison')
     sub = parser.add_subparsers(dest='command', required=True)
+    for name in ('trace-to-matter', 'matter-to-trace'):
+        adapter = sub.add_parser(name, help='convert a private trace and matter record')
+        adapter.add_argument('source', type=Path); adapter.add_argument('output', type=Path)
+        if name == 'trace-to-matter': adapter.add_argument('--owner', required=True)
     matter = sub.add_parser('check-matter', help='check a versioned matter inventory')
     matter.add_argument('record', type=Path)
     v = sub.add_parser('validate'); v.add_argument('record', type=Path)
@@ -109,6 +113,14 @@ def main():
         sub.choices[name].add_argument('--strict', action='store_true', help='exit 1 when unresolved findings are reported')
     args = parser.parse_args()
     try:
+        if args.command in ('trace-to-matter', 'matter-to-trace'):
+            from .matter import matter_from_trace, trace_from_matter
+            from .pdf_ingest import write_report
+            record=json.loads(args.source.read_text(encoding='utf-8'))
+            result=matter_from_trace(record,args.owner) if args.command == 'trace-to-matter' else trace_from_matter(record)
+            write_report(result,args.source,args.output)
+            print('Wrote private mapped record. Review recorded assumptions.')
+            return 0
         if args.command == 'check-matter':
             from .matter import validate_matter
             result=validate_matter(json.loads(args.record.read_text(encoding='utf-8')))
