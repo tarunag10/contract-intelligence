@@ -273,3 +273,7 @@ The bounded comparator now rejects exact unique paragraphs found at different po
 ### Legacy evaluation adapter increment
 
 Added an adapter for the three legacy excerpt cases with explicit caller-supplied criticality for every issue. It preserves legacy IDs and missing-document notes and does not expose criteria in blind-case output. These overlapping fixtures are not independent benchmark cases. Legal review, globally unique suite validation and the remaining item 10 criteria remain open.
+
+### Evaluation inventory increment
+
+Added cross-suite case and suite ID validation, existing locator validation and exact excerpt overlap reporting. The existing two rubric suites contain 18 cases, 59 criteria and 29 critical criteria. Exact matching does not detect paraphrased overlap or establish independence. Legal review, richer criterion metadata and the remaining item 10 checks remain open.

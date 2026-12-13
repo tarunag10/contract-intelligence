@@ -93,6 +93,8 @@ def main():
     preflight.add_argument('baseline', type=Path); preflight.add_argument('revised', type=Path)
     pdf = sub.add_parser('extract-pdf', help='extract an unverified PDF text layer to private JSON')
     pdf.add_argument('source', type=Path); pdf.add_argument('output', type=Path); pdf.add_argument('--document-id', required=True)
+    inventory = sub.add_parser('inventory-evals', help='validate and inventory evaluation suites')
+    inventory.add_argument('suites', type=Path, nargs='+')
     legacy = sub.add_parser('adapt-legacy-evals', help='map legacy cases with explicit criticality')
     legacy.add_argument('cases', type=Path); legacy.add_argument('criticality', type=Path); legacy.add_argument('output', type=Path)
     blind = sub.add_parser('eval-case', help='show fictional case without reference criteria')
@@ -208,6 +210,11 @@ def main():
             result = check_trace(json.loads(args.record.read_text(encoding='utf-8')))
             print(json.dumps(result, indent=2))
             return int(args.strict and result['result'] == 'blocked')
+        if args.command == 'inventory-evals':
+            from .evaluation import inventory_suites
+            suites=[json.loads(path.read_text(encoding='utf-8')) for path in args.suites]
+            print(json.dumps(inventory_suites(suites),indent=2))
+            return 0
         if args.command == 'adapt-legacy-evals':
             from .evaluation import adapt_legacy_cases
             from .pdf_ingest import write_report

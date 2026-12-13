@@ -96,3 +96,28 @@ def adapt_legacy_cases(cases, criticality):
     suite={'suite_id':'legacy-adapted','version':'1.0','cases':converted}
     validate_suite(suite)
     return suite
+
+
+def inventory_suites(suites):
+    """Check case identities and exact excerpt overlap across supplied suites."""
+    import hashlib
+    if not isinstance(suites,list) or not suites: raise ValueError('suites must be a non-empty list')
+    suite_ids=set();case_ids=set();seen_sources={};overlaps=[];total=0;critical=0;criteria=0
+    for suite in suites:
+        validate_suite(suite)
+        if suite['suite_id'] in suite_ids: raise ValueError('duplicate suite ID')
+        suite_ids.add(suite['suite_id'])
+        for case in suite['cases']:
+            case_id=case['case_id']
+            if case_id in case_ids: raise ValueError('duplicate case ID across suites')
+            case_ids.add(case_id);total+=1
+            for criterion in case['criteria']:
+                criteria+=1; critical+=int(criterion['critical'])
+            for locator,text in case['source_excerpts'].items():
+                fingerprint=hashlib.sha256(text.encode('utf-8')).hexdigest()
+                if fingerprint in seen_sources:
+                    first=seen_sources[fingerprint]
+                    overlaps.append({'case_id':case_id,'locator':locator,'matches_case_id':first[0],'matches_locator':first[1]})
+                else: seen_sources[fingerprint]=(case_id,locator)
+    return {'suite_count':len(suite_ids),'case_count':total,'criteria_count':criteria,'critical_count':critical,'exact_excerpt_overlaps':overlaps,
+            'limitation':'Exact excerpt overlaps only; paraphrases, shared origins, legal correctness and independence are not verified.'}

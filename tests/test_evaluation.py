@@ -1,5 +1,7 @@
 import copy
 import json
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from contract_intelligence.evaluation import validate_suite, summarise_review, blind_case
@@ -43,3 +45,24 @@ class EvaluationSuiteTests(unittest.TestCase):
         review=copy.deepcopy(self.review);review['suite_version']='2.0'
         with self.assertRaises(ValueError): summarise_review(self.suite,review)
 if __name__ == '__main__': unittest.main()
+
+class SuiteInventoryTests(unittest.TestCase):
+    def test_counts_and_detects_cross_suite_duplicates(self):
+        from contract_intelligence.evaluation import inventory_suites
+        a=json.loads((P/'scenarios.json').read_text()); b=json.loads((P/'longer_cases.json').read_text())
+        result=inventory_suites([a,b])
+        self.assertEqual((result['case_count'],result['criteria_count'],result['critical_count']),(18,59,29))
+        b['cases'][0]['case_id']=a['cases'][0]['case_id']
+        with self.assertRaisesRegex(ValueError,'case ID'): inventory_suites([a,b])
+    def test_exact_overlap_and_invalid_reference(self):
+        from contract_intelligence.evaluation import inventory_suites
+        a=json.loads((P/'scenarios.json').read_text()); b=json.loads((P/'longer_cases.json').read_text())
+        b['cases'][0]['source_excerpts']['1']=next(iter(a['cases'][0]['source_excerpts'].values()))
+        self.assertTrue(inventory_suites([a,b])['exact_excerpt_overlaps'])
+        b['cases'][0]['criteria'][0]['locator']='not present'
+        with self.assertRaises(ValueError): inventory_suites([a,b])
+
+    def test_inventory_cli(self):
+        result=subprocess.run([sys.executable,'-m','contract_intelligence','inventory-evals',str(P/'scenarios.json'),str(P/'longer_cases.json')],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(json.loads(result.stdout)['case_count'],18)
