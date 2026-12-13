@@ -208,3 +208,41 @@ def summarise_run(suite, planned_case_ids, reviews):
     return {'planned_count':len(planned_case_ids),'completed_count':len(completed),'missing_cases':missing,'incomplete_cases':incomplete,'groups':groups,
             'critical_concerns':critical,'ungraded_critical':missing_critical,'macro_score':mean,
             'limitation':'Aggregates caller-supplied judgments only; no reviewer independence or model performance is verified.'}
+
+
+def score_issue_findings(record):
+    """Score explicit adjudicated issue matches, retaining incomplete judgments."""
+    required(record,('case_id','reviewer','response_reference'))
+    expected=record.get('expected_issues'); findings=record.get('findings')
+    if not isinstance(expected,list) or not isinstance(findings,list): raise ValueError('expected_issues and findings must be lists')
+    issues={}
+    for issue in expected:
+        required(issue,('id','evidence'))
+        if issue['id'] in issues: raise ValueError('duplicate expected issue ID')
+        if type(issue.get('critical')) is not bool: raise ValueError('critical must be boolean')
+        issues[issue['id']]=issue
+    seen=set(); matched=set(); duplicates=[];false_positives=[];ungraded=[]
+    for finding in findings:
+        required(finding,('id','evidence','judgment'))
+        key=finding['id']
+        if key in seen: raise ValueError('duplicate finding ID')
+        seen.add(key); judgment=finding['judgment']; issue_id=finding.get('issue_id')
+        if judgment == 'matched':
+            if not isinstance(issue_id,str) or issue_id not in issues: raise ValueError('matched finding references unknown issue')
+            if issue_id in matched: duplicates.append(key)
+            else: matched.add(issue_id)
+        elif judgment == 'false_positive':
+            if issue_id is not None: raise ValueError('false positive cannot reference an expected issue')
+            false_positives.append(key)
+        elif judgment == 'ungraded':
+            if issue_id is not None: raise ValueError('ungraded finding cannot reference an expected issue')
+            ungraded.append(key)
+        else: raise ValueError('invalid finding judgment')
+    missed=sorted(set(issues)-matched)
+    complete=not ungraded and record.get('review_complete') is True
+    tp=len(matched); fp=len(false_positives); fn=len(missed)
+    return {'status':'recorded' if complete else 'incomplete','true_positives':tp,'false_positives':fp,'false_negatives':fn if complete else None,
+            'duplicate_findings':duplicates,'ungraded_findings':ungraded,'missed_issue_ids':missed if complete else None,
+            'critical_misses':sorted(key for key in missed if issues[key]['critical']) if complete else None,
+            'precision':tp/(tp+fp) if complete and tp+fp else None,'recall':tp/(tp+fn) if complete and tp+fn else None,
+            'limitation':'Scores reflect supplied adjudications, not independently verified findings, legal accuracy or reviewer identity.'}

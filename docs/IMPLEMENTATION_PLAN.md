@@ -289,3 +289,7 @@ Added response capture and offline verification of suite, case and response hash
 ### Evaluation run summary increment
 
 Added planned-case aggregation with explicit missing and incomplete denominators, ungraded critical criteria, critical concerns and complete-group macro rubric scores by contract type and role. Scores use supplied judgments and do not measure issue precision or recall. Live runs, adjudication and the rest of item 11 remain open.
+
+### Adjudicated issue scoring increment
+
+Added issue-level precision, recall, explicit false positives, missed critical issues and duplicate finding reporting from caller-supplied adjudications. Incomplete reviews suppress final metrics and missed-issue claims. Tests cover duplicates, zero denominators and a critical miss. Citation metrics, multi-reviewer adjudication, live model runs and the rest of item 11 remain open.

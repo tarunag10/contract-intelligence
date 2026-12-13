@@ -105,6 +105,8 @@ def main():
     export.add_argument('suite', type=Path); export.add_argument('case_id'); export.add_argument('output', type=Path)
     blind = sub.add_parser('eval-case', help='show fictional case without reference criteria')
     blind.add_argument('suite', type=Path); blind.add_argument('case_id')
+    issue_score = sub.add_parser('score-issue-findings', help='score adjudicated issue findings')
+    issue_score.add_argument('record', type=Path)
     run_summary = sub.add_parser('summarise-eval-run', help='summarise a planned set of reviewed cases')
     run_summary.add_argument('suite', type=Path); run_summary.add_argument('run', type=Path)
     ev = sub.add_parser('check-eval', help='validate suite and summarise a human-reviewed case')
@@ -259,6 +261,11 @@ def main():
             suite = json.loads(args.suite.read_text(encoding='utf-8'))
             print(json.dumps(blind_case(suite, args.case_id), indent=2))
             return 0
+        if args.command == 'score-issue-findings':
+            from .evaluation import score_issue_findings
+            result=score_issue_findings(json.loads(args.record.read_text(encoding='utf-8')))
+            print(json.dumps(result,indent=2))
+            return int(result['status'] != 'recorded' or bool(result['critical_misses']))
         if args.command == 'summarise-eval-run':
             from .evaluation import summarise_run
             suite=json.loads(args.suite.read_text(encoding='utf-8')); run=json.loads(args.run.read_text(encoding='utf-8'))
