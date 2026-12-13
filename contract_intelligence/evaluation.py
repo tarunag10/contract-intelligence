@@ -170,3 +170,41 @@ def verify_capture(suite, package, record, response):
         if record.get(key) != actual[key]: raise ValueError('capture does not match supplied data')
     return {'result':'matched','status':actual['metadata']['status'],
             'limitation':'Hash consistency only; the run, model, author and evaluation remain unverified.'}
+
+
+def summarise_run(suite, planned_case_ids, reviews):
+    """Summarise supplied reviews while retaining missing-case denominators."""
+    validate_suite(suite)
+    if not isinstance(planned_case_ids,list) or not planned_case_ids or any(not isinstance(x,str) or not x.strip() for x in planned_case_ids):
+        raise ValueError('planned case IDs must be a non-empty list')
+    if len(set(planned_case_ids)) != len(planned_case_ids): raise ValueError('duplicate planned case ID')
+    cases={case['case_id']:case for case in suite['cases']}
+    if set(planned_case_ids) - set(cases): raise ValueError('unknown planned case ID')
+    if not isinstance(reviews,list): raise ValueError('reviews must be a list')
+    summaries={}
+    for review in reviews:
+        result=summarise_review(suite,review);key=result['case_id']
+        if key not in planned_case_ids: raise ValueError('review is not in planned cases')
+        if key in summaries: raise ValueError('duplicate case review')
+        summaries[key]=result
+    missing=[key for key in planned_case_ids if key not in summaries]
+    incomplete=[key for key in planned_case_ids if key in summaries and summaries[key]['status']!='recorded']
+    completed=[key for key in planned_case_ids if key in summaries and summaries[key]['status']=='recorded']
+    critical=[{'case_id':key,'criterion_id':criterion} for key in planned_case_ids if key in summaries for criterion in summaries[key]['critical_concerns']]
+    missing_critical=[{'case_id':key,'criterion_id':criterion['id']} for key in planned_case_ids for criterion in cases[key]['criteria'] if criterion['critical'] and (key not in summaries or criterion['id'] in summaries[key]['missing_criteria'])]
+    mean=None if missing or incomplete else sum(summaries[key]['score']/summaries[key]['maximum'] for key in completed)/len(completed)
+    groups={}
+    for key in planned_case_ids:
+        case=cases[key]
+        for dimension in ('contract_type','role'):
+            group=groups.setdefault(dimension,{}).setdefault(case[dimension],{'planned':0,'completed':0,'macro_score':None})
+            group['planned']+=1
+            if key in completed: group['completed']+=1
+    for dimension, values in groups.items():
+        for label, group in values.items():
+            selected=[key for key in planned_case_ids if cases[key][dimension]==label]
+            if group['completed']==group['planned']:
+                group['macro_score']=sum(summaries[key]['score']/summaries[key]['maximum'] for key in selected)/len(selected)
+    return {'planned_count':len(planned_case_ids),'completed_count':len(completed),'missing_cases':missing,'incomplete_cases':incomplete,'groups':groups,
+            'critical_concerns':critical,'ungraded_critical':missing_critical,'macro_score':mean,
+            'limitation':'Aggregates caller-supplied judgments only; no reviewer independence or model performance is verified.'}

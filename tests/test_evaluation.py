@@ -120,3 +120,28 @@ class CaptureTests(unittest.TestCase):
             self.assertEqual(subprocess.run(verify,capture_output=True).returncode,0)
             response.write_text('changed')
             self.assertEqual(subprocess.run(verify,capture_output=True).returncode,2)
+
+class RunSummaryTests(unittest.TestCase):
+    def setUp(self):
+        self.suite=json.loads((P/'scenarios.json').read_text());self.review=json.loads((P/'example-review.json').read_text())
+    def test_incomplete_and_missing_denominators(self):
+        from contract_intelligence.evaluation import summarise_run
+        planned=['NDA-R01','NDA-D01']; result=summarise_run(self.suite,planned,[self.review])
+        self.assertEqual((result['planned_count'],result['completed_count']),(2,0))
+        self.assertEqual(result['missing_cases'],['NDA-D01']);self.assertEqual(result['incomplete_cases'],['NDA-R01'])
+        self.assertIsNone(result['macro_score']);self.assertTrue(result['ungraded_critical'])
+    def test_critical_concern_and_duplicate_review(self):
+        from contract_intelligence.evaluation import summarise_run
+        self.review['judgments'].append({'criterion_id':'E3','score':0,'evidence':'missing'})
+        result=summarise_run(self.suite,['NDA-R01'],[self.review])
+        self.assertEqual(result['completed_count'],1);self.assertEqual(result['critical_concerns'],[{'case_id':'NDA-R01','criterion_id':'E3'}])
+        self.assertIsNotNone(result['macro_score'])
+        with self.assertRaises(ValueError): summarise_run(self.suite,['NDA-R01'],[self.review,self.review])
+    def test_cli_incomplete_run_returns_blocked(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            run=Path(folder)/'run.json';run.write_text(json.dumps({'planned_case_ids':['NDA-R01','NDA-D01'],'reviews':[self.review]}))
+            result=subprocess.run([sys.executable,'-m','contract_intelligence','summarise-eval-run',str(P/'scenarios.json'),str(run)],capture_output=True,text=True)
+            self.assertEqual(result.returncode,1,result.stderr)
+            report=json.loads(result.stdout);self.assertEqual(report['groups']['contract_type']['NDA']['planned'],2)
+            self.assertIsNone(report['groups']['contract_type']['NDA']['macro_score'])

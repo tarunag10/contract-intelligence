@@ -285,3 +285,7 @@ Added a private single-case export with canonical suite and case hashes. Referen
 ### Evaluation response capture increment
 
 Added response capture and offline verification of suite, case and response hashes, with explicit completed, failed or interrupted run status and supplied model metadata. Synthetic tests detect changed responses, suites and blind cases. Prompt bytes, model execution, isolation, grading and reviewer identity remain unverified. Item 11 remains open.
+
+### Evaluation run summary increment
+
+Added planned-case aggregation with explicit missing and incomplete denominators, ungraded critical criteria, critical concerns and complete-group macro rubric scores by contract type and role. Scores use supplied judgments and do not measure issue precision or recall. Live runs, adjudication and the rest of item 11 remain open.
