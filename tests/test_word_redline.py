@@ -139,6 +139,26 @@ class WordRedlineTests(unittest.TestCase):
             self.assertFalse(o.exists())
             self.assertTrue(a.exists()); self.assertTrue(b.exists())
 
+    def test_rejects_moved_unique_paragraphs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            a,b,out=[Path(folder)/n for n in ('a.docx','b.docx','out.docx')]
+            for path, texts in ((a,['Alpha clause','Beta clause']),(b,['Beta clause','Alpha clause'])):
+                doc=Document()
+                for text in texts: doc.add_paragraph(text)
+                doc.save(path)
+            with self.assertRaisesRegex(ValueError,'moved paragraph'): redline_word(a,b,out)
+            self.assertFalse(out.exists())
+
+    def test_rejects_excess_total_comparison_work(self):
+        with tempfile.TemporaryDirectory() as folder:
+            a,b,out=[Path(folder)/n for n in ('a.docx','b.docx','out.docx')]
+            for path, char in ((a,'a'),(b,'b')):
+                doc=Document()
+                for _ in range(3): doc.add_paragraph(char*2000)
+                doc.save(path)
+            with self.assertRaisesRegex(ValueError,'work limit'): redline_word(a,b,out)
+            self.assertFalse(out.exists())
+
     def test_rejects_large_paragraph(self):
         with tempfile.TemporaryDirectory() as td:
             a,b,o = [Path(td) / f for f in ('a.docx','b.docx','o.docx')]

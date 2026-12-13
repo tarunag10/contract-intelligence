@@ -265,3 +265,7 @@ Word output is now created exclusively with owner-only permissions, and partial 
 ### Word reconstruction increment
 
 Added an independent paragraph-by-paragraph reconstruction fixture with repeated clauses, Unicode and a table. It verifies untouched package parts and demonstrates that removing an insertion makes the accepted result differ. Numbering, application interoperability and the rest of item 07 remain open.
+
+### Word alignment and resource increment
+
+The bounded comparator now rejects exact unique paragraphs found at different positions and enforces a total comparison-work limit before writing. Tests cover a moved pair and aggregate work across multiple paragraphs. Edited moves, repeated paragraphs and general alignment remain unverified and require manual review.

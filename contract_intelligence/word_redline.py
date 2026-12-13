@@ -3,6 +3,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 import difflib
 import os
+from collections import Counter
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED, BadZipFile
 from lxml import etree
@@ -73,6 +74,17 @@ def redline_word(baseline, revised, output=None, author='Contract Intelligence')
     if etree.tostring(root, method='c14n') != etree.tostring(root2, method='c14n'):
         raise ValueError('documents differ in unsupported layout or paragraph structure')
     if old_runs == new_runs: raise ValueError('documents contain identical text and formatting')
+    old_text = [''.join(run[0] for run in runs) for runs in old_runs]
+    new_text = [''.join(run[0] for run in runs) for runs in new_runs]
+    if any(len(text) > 4000 for text in old_text + new_text): raise ValueError('paragraph exceeds 4000 character comparison limit')
+    old_counts, new_counts = Counter(old_text), Counter(new_text)
+    old_positions = {text:i for i,text in enumerate(old_text) if text and old_counts[text] == 1}
+    new_positions = {text:i for i,text in enumerate(new_text) if text and new_counts[text] == 1}
+    if any(old_positions[text] != new_positions[text] for text in old_positions.keys() & new_positions.keys()):
+        raise ValueError('moved paragraph alignment is unsupported')
+    # ponytail: fixed quadratic work budget; replace with a verified scalable diff for larger documents.
+    if sum(len(a) * len(b) for a,b in zip(old_text,new_text)) > 8_000_000:
+        raise ValueError('document exceeds comparison work limit')
     revision_id = 0
     timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     def flatten(runs):
