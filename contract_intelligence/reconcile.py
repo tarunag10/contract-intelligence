@@ -1,6 +1,7 @@
 """Inventory and extract each PDF from the same bounded byte snapshot."""
 from .pack_inventory import inspect_pack
-from .pdf_ingest import extract_pdf_bytes
+from .pdf_ingest import extract_pdf_bytes, MAX_PAGES
+import re
 
 
 def reconcile_pack(manifest, source_root):
@@ -18,3 +19,44 @@ def reconcile_pack(manifest, source_root):
     extractions = [snapshots[d['id']] for d in inventory['documents'] if not d['flags'] and d['id'] in snapshots]
     return {'inventory': inventory, 'extractions': extractions,
             'limitation': 'Reported bytes and text are unverified for completeness or legal meaning; inspect originals.'}
+
+
+def reconcile_ocr_batches(extraction, batches):
+    """Compare OCR batches to a text extraction without selecting an authoritative reading."""
+    if not isinstance(extraction, dict) or not isinstance(batches, list):
+        raise ValueError('extraction and batches must be an object and a list')
+    doc_id = extraction.get('document_id'); digest = extraction.get('source_sha256')
+    count = extraction.get('page_count'); pages = extraction.get('pages')
+    if not isinstance(doc_id, str) or not doc_id or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest) or type(count) is not int or not 1 <= count <= MAX_PAGES or not isinstance(pages, list):
+        raise ValueError('invalid extraction metadata')
+    readings = {n: [] for n in range(1, count + 1)}
+    seen_pages = set()
+    for page in pages:
+        if not isinstance(page, dict) or type(page.get('page')) is not int or page['page'] not in readings or page['page'] in seen_pages:
+            raise ValueError('invalid or duplicate extraction page')
+        if not isinstance(page.get('text'), str) or not isinstance(page.get('status'), str): raise ValueError('invalid extraction text')
+        seen_pages.add(page['page'])
+        readings[page['page']].append({'engine': extraction.get('extractor'), 'language': None, 'status': page['status'], 'text': page['text']})
+    for batch in batches:
+        if not isinstance(batch, dict) or batch.get('document_id') != doc_id or batch.get('source_sha256') != digest or type(batch.get('source_page_count')) is not int or batch['source_page_count'] != count:
+            raise ValueError('OCR batch source does not match extraction')
+        if not isinstance(batch.get('extractor'), str) or not isinstance(batch.get('language'), str) or not isinstance(batch.get('pages'), list):
+            raise ValueError('invalid OCR batch metadata')
+        page_range = batch.get('selected_page_range')
+        if not isinstance(page_range, list) or len(page_range) != 2 or any(type(n) is not int for n in page_range) or not 1 <= page_range[0] <= page_range[1] <= count:
+            raise ValueError('invalid OCR range')
+        batch_pages = set()
+        for page in batch['pages']:
+            if not isinstance(page, dict) or type(page.get('page')) is not int or page['page'] not in range(page_range[0],page_range[1]+1) or page['page'] in batch_pages:
+                raise ValueError('invalid or duplicate OCR page')
+            if not isinstance(page.get('text'), str) or not isinstance(page.get('status'), str): raise ValueError('invalid OCR text')
+            batch_pages.add(page['page'])
+            readings[page['page']].append({'engine':batch['extractor'], 'language':batch['language'], 'status':page['status'], 'text':page['text']})
+        if batch_pages != set(range(page_range[0],page_range[1]+1)): raise ValueError('OCR batch has missing pages')
+    output=[]
+    for number, items in readings.items():
+        nonempty = {item['text'] for item in items if item['text'].strip()}
+        status = 'conflicting_readings' if len(nonempty)>1 else 'review_required' if items else 'missing_page'
+        output.append({'page':number, 'status':status, 'readings':items})
+    return {'document_id':doc_id, 'source_sha256':digest, 'page_count':count, 'pages':output,
+            'limitation':'All readings require review against the original; matching text does not prove correctness.'}

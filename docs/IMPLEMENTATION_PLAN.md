@@ -229,3 +229,7 @@ Added a combined pack inventory and PDF extraction command. It checks the extrac
 ### Snapshot reconciliation increment
 
 Pack inventory and extraction now use the same bounded per-document byte snapshot. A test changes the source after the snapshot and confirms both results refer to the original bytes. Filesystem race hardening and OCR batch reconciliation remain open.
+
+### OCR batch reconciliation increment
+
+Added a private report that compares multiple OCR batches against a text extraction, rejects stale hashes and incomplete batch ranges, preserves separate readings and flags conflicts. Missing extraction pages remain visible. Every page remains subject to review; source identity is based on supplied metadata. Human corrections, original-file revalidation and full item 03 acceptance remain open.

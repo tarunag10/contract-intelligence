@@ -90,6 +90,8 @@ def main():
     ocr.add_argument('--scratch-dir', type=Path, required=True); ocr.add_argument('--page-start', type=int, required=True); ocr.add_argument('--page-end', type=int, required=True); ocr.add_argument('--language', default='eng')
     pack = sub.add_parser('inspect-pack', help='inventory a private PDF pack from a manifest')
     pack.add_argument('manifest', type=Path); pack.add_argument('--source-root', type=Path, required=True); pack.add_argument('--output', type=Path, required=True)
+    ocr_merge = sub.add_parser('reconcile-ocr', help='compare private OCR batches with a PDF extraction')
+    ocr_merge.add_argument('extraction', type=Path); ocr_merge.add_argument('batches', type=Path); ocr_merge.add_argument('output', type=Path)
     reconcile = sub.add_parser('reconcile-pack', help='inventory and extract a private PDF pack')
     reconcile.add_argument('manifest', type=Path); reconcile.add_argument('--source-root', type=Path, required=True); reconcile.add_argument('--output', type=Path, required=True)
     evidence = sub.add_parser('check-extracted-evidence', help='compare issue quotations with supplied PDF extraction reports')
@@ -103,6 +105,16 @@ def main():
         sub.choices[name].add_argument('--strict', action='store_true', help='exit 1 when unresolved findings are reported')
     args = parser.parse_args()
     try:
+        if args.command == 'reconcile-ocr':
+            from .reconcile import reconcile_ocr_batches
+            from .pdf_ingest import write_report
+            if args.output.resolve() in (args.extraction.resolve(), args.batches.resolve()): raise ValueError('output must differ from inputs')
+            extraction=json.loads(args.extraction.read_text(encoding='utf-8'))
+            batches=json.loads(args.batches.read_text(encoding='utf-8'))
+            result=reconcile_ocr_batches(extraction,batches)
+            write_report(result,args.extraction,args.output)
+            print(f'Reconciled {len(result["pages"])} pages. All readings require review.')
+            return 0
         if args.command == 'reconcile-pack':
             from .reconcile import reconcile_pack
             from .pdf_ingest import write_report
