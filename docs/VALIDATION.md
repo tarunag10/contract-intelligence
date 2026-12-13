@@ -31,3 +31,5 @@ Pack inventory tests use generated PDFs to check hashes, page counts, duplicate 
 Use `--strict` with `check-qa`, `check-trace`, `check-eval`, `inspect-pack`, `extract-pdf` or `ocr-pdf` to return exit status 1 for reported unresolved findings. Existing report-only behaviour remains the default. `check-extracted-evidence` already returns 1 for blockers in either mode. Invalid inputs return 2. Output reports are retained when strict checks identify findings.
 
 Evidence checks also report extraction availability for every listed document, including when the issue list is empty. Extracted pages remain unverified even when available.
+
+`python3 -m contract_intelligence check-matter examples/formal/matter.json` checks a versioned inventory and exits 1 when current versions or expected documents remain outstanding. Reviewed coverage requires a recorded reviewer and evidence reference. These fields are assertions, not independently authenticated evidence.

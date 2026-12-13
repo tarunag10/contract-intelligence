@@ -73,6 +73,8 @@ def make_redline(old, new):
 def main():
     parser = argparse.ArgumentParser(description='Offline contract record checks and text comparison')
     sub = parser.add_subparsers(dest='command', required=True)
+    matter = sub.add_parser('check-matter', help='check a versioned matter inventory')
+    matter.add_argument('record', type=Path)
     v = sub.add_parser('validate'); v.add_argument('record', type=Path)
     d = sub.add_parser('redline'); d.add_argument('baseline', type=Path); d.add_argument('revised', type=Path); d.add_argument('output', type=Path)
     word = sub.add_parser('word-redline', help='tracked changes for supported simple DOCX files')
@@ -107,6 +109,11 @@ def main():
         sub.choices[name].add_argument('--strict', action='store_true', help='exit 1 when unresolved findings are reported')
     args = parser.parse_args()
     try:
+        if args.command == 'check-matter':
+            from .matter import validate_matter
+            result=validate_matter(json.loads(args.record.read_text(encoding='utf-8')))
+            print(json.dumps(result,indent=2))
+            return int(bool(result['outstanding']))
         if args.command == 'revalidate-pack':
             from .reconcile import revalidate_pack
             manifest=json.loads(args.manifest.read_text(encoding='utf-8'))

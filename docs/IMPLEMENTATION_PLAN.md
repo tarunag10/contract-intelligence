@@ -237,3 +237,7 @@ Added a private report that compares multiple OCR batches against a text extract
 ### Original-file revalidation increment
 
 Added a revalidation command comparing current files with prior supplied inventory hashes, versions, paths and page counts. Synthetic tests cover unchanged, changed, missing and reidentified files. Matching bytes do not establish authenticity. OCR corrections and full item 03 acceptance remain open.
+
+### Matter current-version increment
+
+The matter inventory now requires an explicit current version for received documents, retains older versions and reports coverage for the current version. A reviewed version requires a reviewer and evidence reference. Added a fictional CLI example and regression tests. Existing legacy records require an explicit adapter, which remains open under item 02. The validator does not authenticate reviewer or evidence.
