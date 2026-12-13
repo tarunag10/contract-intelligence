@@ -213,3 +213,7 @@ Strict-mode tests now include incomplete and complete evaluations, mixed blank/t
 ### Coverage check increment
 
 The evidence checker now reports missing or mismatched extraction and missing or unreviewable pages for every listed document, even with no issues. A matching extraction remains unverified. This addresses one failure from item 04; complete source reconciliation and the rest of item 04 remain open.
+
+### Citation ambiguity increment
+
+Evidence checks flag repeated exact quotations as ambiguous and reject out-of-range extraction pages. These checks do not establish source authenticity or legal review. Items 03 and 04 remain open for original-file reconciliation, OCR provenance and the remaining acceptance cases.

@@ -47,6 +47,11 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(result['trace']['result'],'blocked')
             report['page_count']=True; self.assertEqual(check_extracted_evidence(record,[report])['issues'][0]['status'],'source_metadata_mismatch')
             report['page_count']=1
+            report['pages'][0]['text'] += report['pages'][0]['text']
+            self.assertEqual(check_extracted_evidence(record,[report])['issues'][0]['status'],'quote_ambiguous')
+            report['pages'].append({'page':2,'text':'extra','status':'text_extracted_unverified'})
+            self.assertEqual(check_extracted_evidence(record,[report])['documents'][0]['status'],'page_out_of_range')
+            report['pages'].pop()
             record['issues'][0]['quote']='delete nothing'; self.assertEqual(check_extracted_evidence(record,[report])['issues'][0]['status'],'quote_not_found')
             record['documents'][0]['sha256']='0'*64; self.assertEqual(check_extracted_evidence(record,[report])['issues'][0]['status'],'source_metadata_mismatch')
             self.assertEqual(check_extracted_evidence(record,[])['issues'][0]['status'],'missing_extraction')

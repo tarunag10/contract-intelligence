@@ -80,6 +80,7 @@ def check_extracted_evidence(record, reports):
         if report is None: status = 'missing_extraction'
         elif report.get('source_sha256') != doc['sha256'] or type(report.get('page_count')) is not int or report['page_count'] != doc['page_count']:
             status = 'source_metadata_mismatch'
+        elif any(number > doc['page_count'] for number in pages): status = 'page_out_of_range'
         elif any(number not in pages for number in range(1, doc['page_count'] + 1)): status = 'missing_page'
         elif any(pages[number]['status'] != 'text_extracted_unverified' for number in range(1, doc['page_count'] + 1)): status = 'page_requires_review'
         else: status = 'extraction_available_unverified'
@@ -96,6 +97,7 @@ def check_extracted_evidence(record, reports):
         elif page is None: status = 'missing_page'
         elif page['status'] != 'text_extracted_unverified': status = 'page_requires_review'
         elif quote not in page['text']: status = 'quote_not_found'
+        elif page['text'].count(quote) > 1: status = 'quote_ambiguous'
         else: status = 'quote_matches_extracted_text'
         results.append({'issue_id': issue['id'], 'document_id': doc['id'], 'page': issue['page'], 'status': status})
     return {'trace': trace, 'documents': coverage, 'issues': results,
