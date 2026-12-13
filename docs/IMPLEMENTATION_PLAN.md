@@ -297,3 +297,7 @@ Added issue-level precision, recall, explicit false positives, missed critical i
 ### Citation and reviewer comparison increment
 
 Added summaries of supplied citation assessments and comparisons of two rubric reviewers for the same response. Incomplete assessments suppress citation rates, and disagreements or missing criteria require adjudication. Reviewer independence and legal correctness remain unverified. Live evaluation and remaining item 11 requirements are open.
+
+### Cap proof increment
+
+Lean 4.36.0 compiled additional claim-bound, below-cap identity, idempotence and claim-monotonicity theorems. Three boundary evaluations matched the Python cap calculator. `#print axioms` reported `propext` where used and no `sorryAx`. Aggregate pools, intervals, approval states, calendar models and legal interpretation remain open under item 21.
