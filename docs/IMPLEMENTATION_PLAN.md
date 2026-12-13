@@ -221,3 +221,7 @@ Evidence checks flag repeated exact quotations as ambiguous and reject out-of-ra
 ### Evidence isolation increment
 
 Evidence checks reject extraction reports whose document IDs do not appear in the matter, reducing accidental cross-matter mixing. The IDs and report content remain user supplied and unverified.
+
+### Source reconciliation increment
+
+Added a combined pack inventory and PDF extraction command. It checks the extracted byte digest and page count against the inventory and suppresses extraction results if they differ. The inventory and extraction are separate reads, not a single atomic snapshot. Synthetic mixed-page and changed-digest tests pass. OCR batch reconciliation, filesystem race hardening and full acceptance criteria for item 03 remain open.

@@ -19,6 +19,13 @@ def extract_pdf(path, document_id):
     path = Path(path)
     with path.open('rb') as source:
         data = source.read(MAX_INPUT_BYTES + 1)
+    return extract_pdf_bytes(data, document_id)
+
+
+def extract_pdf_bytes(data, document_id):
+    if not isinstance(document_id, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,63}', document_id):
+        raise ValueError('invalid document ID')
+    if not isinstance(data, bytes): raise ValueError('PDF input must be bytes')
     if len(data) > MAX_INPUT_BYTES: raise ValueError('PDF exceeds 50 MiB input limit')
     try:
         reader = PdfReader(io.BytesIO(data), strict=True)

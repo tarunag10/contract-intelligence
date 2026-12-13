@@ -90,6 +90,8 @@ def main():
     ocr.add_argument('--scratch-dir', type=Path, required=True); ocr.add_argument('--page-start', type=int, required=True); ocr.add_argument('--page-end', type=int, required=True); ocr.add_argument('--language', default='eng')
     pack = sub.add_parser('inspect-pack', help='inventory a private PDF pack from a manifest')
     pack.add_argument('manifest', type=Path); pack.add_argument('--source-root', type=Path, required=True); pack.add_argument('--output', type=Path, required=True)
+    reconcile = sub.add_parser('reconcile-pack', help='inventory and extract a private PDF pack')
+    reconcile.add_argument('manifest', type=Path); reconcile.add_argument('--source-root', type=Path, required=True); reconcile.add_argument('--output', type=Path, required=True)
     evidence = sub.add_parser('check-extracted-evidence', help='compare issue quotations with supplied PDF extraction reports')
     evidence.add_argument('record', type=Path); evidence.add_argument('extractions', type=Path)
     trace = sub.add_parser('check-trace', help='validate a user-supplied source-to-decision record')
@@ -97,10 +99,22 @@ def main():
     for name in ('cap', 'check-handoff', 'check-transition', 'check-intervals', 'check-qa', 'plan-agents'):
         item = sub.add_parser(name, help='structural model or workflow check, not legal verification')
         item.add_argument('record', type=Path)
-    for name in ('inspect-pack', 'check-extracted-evidence', 'check-trace', 'check-eval', 'check-qa', 'extract-pdf', 'ocr-pdf'):
+    for name in ('inspect-pack', 'reconcile-pack', 'check-extracted-evidence', 'check-trace', 'check-eval', 'check-qa', 'extract-pdf', 'ocr-pdf'):
         sub.choices[name].add_argument('--strict', action='store_true', help='exit 1 when unresolved findings are reported')
     args = parser.parse_args()
     try:
+        if args.command == 'reconcile-pack':
+            from .reconcile import reconcile_pack
+            from .pdf_ingest import write_report
+            manifest=json.loads(args.manifest.read_text(encoding='utf-8'))
+            if args.output.resolve() == args.manifest.resolve() or args.output.exists(): raise ValueError('output must be a new file distinct from the manifest')
+            report=reconcile_pack(manifest,args.source_root)
+            if any(args.output.resolve() == (args.source_root / item['path']).resolve() for item in manifest['documents']): raise ValueError('output must differ from source files')
+            write_report(report,args.manifest,args.output)
+            flagged=sum(bool(d['flags']) or d['status'] != 'inventoried_unreviewed' for d in report['inventory']['documents'])
+            flagged += sum(p['status'] != 'text_extracted_unverified' for e in report['extractions'] for p in e['pages'])
+            print(f'Reconciled {len(report["inventory"]["documents"])} listed documents; {flagged} flags or pages require review.')
+            return int(args.strict and bool(flagged))
         if args.command == 'inspect-pack':
             from .pack_inventory import inspect_pack
             from .pdf_ingest import write_report
