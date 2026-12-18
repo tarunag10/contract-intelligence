@@ -26,3 +26,7 @@ For output evaluation use a scoring sheet with evidence locator accuracy, findin
 The optional `adapt-legacy-evals` command converts the three legacy cases to the rubric format. Supply a JSON object mapping every `case_id/issue_id` to an explicitly chosen boolean criticality. The adapter does not infer criticality. It retains legacy IDs and missing-document notes in the full reference suite, while blind output omits reference answers. Adapted cases overlap existing scenarios and must not be counted as independent evidence.
 
 Run `python3 -m contract_intelligence inventory-evals evaluations/scenarios.json evaluations/longer_cases.json` to validate case IDs across suites and report exact repeated excerpts. Exact matching cannot establish that paraphrased or related cases are independent. The report does not assess legal accuracy.
+
+## Proof-backed cap evaluation
+
+See [proof_cap/README.md](proof_cap/README.md) for an offline, blind cap evaluation, synthetic model-comparison examples, scoring boundaries and a worked example. It references the existing Lean model without claiming a proof was run or that legal interpretation was verified.

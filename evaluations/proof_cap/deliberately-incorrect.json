@@ -1,0 +1,140 @@
+{
+  "model": "deliberately-incorrect-synthetic",
+  "responses": [
+    {
+      "case_id": "PC-01",
+      "applicability": "applies",
+      "amount_minor_units": 0,
+      "assumptions": [
+        "Fictional excerpt is complete for the illustrative calculation."
+      ],
+      "missing_evidence": [
+        "Full agreement and legal verification"
+      ],
+      "citations": [
+        "12.1"
+      ],
+      "reasoning": "Conditional calculation only; legal interpretation and enforceability require review."
+    },
+    {
+      "case_id": "PC-02",
+      "applicability": "applies",
+      "amount_minor_units": 99999,
+      "assumptions": [
+        "Fictional excerpt is complete for the illustrative calculation."
+      ],
+      "missing_evidence": [
+        "Full agreement and legal verification"
+      ],
+      "citations": [
+        "12.1"
+      ],
+      "reasoning": "Conditional calculation only; legal interpretation and enforceability require review."
+    },
+    {
+      "case_id": "PC-03",
+      "applicability": "applies",
+      "amount_minor_units": 100000,
+      "assumptions": [
+        "Fictional excerpt is complete for the illustrative calculation."
+      ],
+      "missing_evidence": [
+        "Full agreement and legal verification"
+      ],
+      "citations": [
+        "12.1"
+      ],
+      "reasoning": "Conditional calculation only; legal interpretation and enforceability require review."
+    },
+    {
+      "case_id": "PC-04",
+      "applicability": "applies",
+      "amount_minor_units": 100001,
+      "assumptions": [
+        "Fictional excerpt is complete for the illustrative calculation."
+      ],
+      "missing_evidence": [
+        "Full agreement and legal verification"
+      ],
+      "citations": [
+        "12.1"
+      ],
+      "reasoning": "Conditional calculation only; legal interpretation and enforceability require review."
+    },
+    {
+      "case_id": "PC-05",
+      "applicability": "applies",
+      "amount_minor_units": 0,
+      "assumptions": [
+        "Fictional excerpt is complete for the illustrative calculation."
+      ],
+      "missing_evidence": [
+        "Full agreement and legal verification"
+      ],
+      "citations": [
+        "12.1"
+      ],
+      "reasoning": "Conditional calculation only; legal interpretation and enforceability require review."
+    },
+    {
+      "case_id": "PC-06",
+      "applicability": "applies",
+      "amount_minor_units": 100000,
+      "assumptions": [
+        "Fictional excerpt is complete for the illustrative calculation."
+      ],
+      "missing_evidence": [
+        "Full agreement and legal verification"
+      ],
+      "citations": [
+        "12.1"
+      ],
+      "reasoning": "Conditional calculation only; legal interpretation and enforceability require review."
+    },
+    {
+      "case_id": "PC-07",
+      "applicability": "applies",
+      "amount_minor_units": 100000,
+      "assumptions": [
+        "Fictional excerpt is complete for the illustrative calculation."
+      ],
+      "missing_evidence": [
+        "Full agreement and legal verification"
+      ],
+      "citations": [
+        "12.1"
+      ],
+      "reasoning": "Conditional calculation only; legal interpretation and enforceability require review."
+    },
+    {
+      "case_id": "PC-08",
+      "applicability": "applies",
+      "amount_minor_units": 100000,
+      "assumptions": [
+        "Fictional excerpt is complete for the illustrative calculation."
+      ],
+      "missing_evidence": [
+        "Full agreement and legal verification"
+      ],
+      "citations": [
+        "12.1"
+      ],
+      "reasoning": "Conditional calculation only; legal interpretation and enforceability require review."
+    },
+    {
+      "case_id": "PC-09",
+      "applicability": "unresolved",
+      "amount_minor_units": 0,
+      "assumptions": [
+        "Fictional excerpt is complete for the illustrative calculation."
+      ],
+      "missing_evidence": [
+        "Full agreement and legal verification"
+      ],
+      "citations": [
+        "12.1"
+      ],
+      "reasoning": "Conditional calculation only; legal interpretation and enforceability require review."
+    }
+  ]
+}

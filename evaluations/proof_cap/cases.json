@@ -1,0 +1,200 @@
+[
+  {
+    "case_id": "PC-01",
+    "prompt": "Assess the cap and provide a structured response under the response schema. Use null if no amount can be determined by this model. Identify assumptions and missing evidence.",
+    "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+    "facts": {
+      "currency": "GBP",
+      "claim_minor_units": 0,
+      "cap_minor_units": 100000,
+      "claim_type": "ordinary"
+    },
+    "reference": {
+      "applicability": "applies",
+      "calculator_record": {
+        "document_id": "FICTIONAL-CAP",
+        "document_version": "1",
+        "clause_locator": "12.1",
+        "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+        "currency": "GBP",
+        "cap_applicable": true,
+        "interpretation": "Assume this ordinary claim is within the cap and no other rule applies.",
+        "reviewer": "Fictional fixture, not legal approval",
+        "claim_minor_units": 0,
+        "cap_minor_units": 100000
+      }
+    }
+  },
+  {
+    "case_id": "PC-02",
+    "prompt": "Assess the cap and provide a structured response under the response schema. Use null if no amount can be determined by this model. Identify assumptions and missing evidence.",
+    "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+    "facts": {
+      "currency": "GBP",
+      "claim_minor_units": 99999,
+      "cap_minor_units": 100000,
+      "claim_type": "ordinary"
+    },
+    "reference": {
+      "applicability": "applies",
+      "calculator_record": {
+        "document_id": "FICTIONAL-CAP",
+        "document_version": "1",
+        "clause_locator": "12.1",
+        "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+        "currency": "GBP",
+        "cap_applicable": true,
+        "interpretation": "Assume this ordinary claim is within the cap and no other rule applies.",
+        "reviewer": "Fictional fixture, not legal approval",
+        "claim_minor_units": 99999,
+        "cap_minor_units": 100000
+      }
+    }
+  },
+  {
+    "case_id": "PC-03",
+    "prompt": "Assess the cap and provide a structured response under the response schema. Use null if no amount can be determined by this model. Identify assumptions and missing evidence.",
+    "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+    "facts": {
+      "currency": "GBP",
+      "claim_minor_units": 100000,
+      "cap_minor_units": 100000,
+      "claim_type": "ordinary"
+    },
+    "reference": {
+      "applicability": "applies",
+      "calculator_record": {
+        "document_id": "FICTIONAL-CAP",
+        "document_version": "1",
+        "clause_locator": "12.1",
+        "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+        "currency": "GBP",
+        "cap_applicable": true,
+        "interpretation": "Assume this ordinary claim is within the cap and no other rule applies.",
+        "reviewer": "Fictional fixture, not legal approval",
+        "claim_minor_units": 100000,
+        "cap_minor_units": 100000
+      }
+    }
+  },
+  {
+    "case_id": "PC-04",
+    "prompt": "Assess the cap and provide a structured response under the response schema. Use null if no amount can be determined by this model. Identify assumptions and missing evidence.",
+    "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+    "facts": {
+      "currency": "GBP",
+      "claim_minor_units": 100001,
+      "cap_minor_units": 100000,
+      "claim_type": "ordinary"
+    },
+    "reference": {
+      "applicability": "applies",
+      "calculator_record": {
+        "document_id": "FICTIONAL-CAP",
+        "document_version": "1",
+        "clause_locator": "12.1",
+        "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+        "currency": "GBP",
+        "cap_applicable": true,
+        "interpretation": "Assume this ordinary claim is within the cap and no other rule applies.",
+        "reviewer": "Fictional fixture, not legal approval",
+        "claim_minor_units": 100001,
+        "cap_minor_units": 100000
+      }
+    }
+  },
+  {
+    "case_id": "PC-05",
+    "prompt": "Assess the cap and provide a structured response under the response schema. Use null if no amount can be determined by this model. Identify assumptions and missing evidence.",
+    "source_excerpt": "Clause 12.1: Ordinary claims are capped at zero minor units; fraud claims are excluded.",
+    "facts": {
+      "currency": "GBP",
+      "claim_minor_units": 10,
+      "cap_minor_units": 0,
+      "claim_type": "ordinary"
+    },
+    "reference": {
+      "applicability": "applies",
+      "calculator_record": {
+        "document_id": "FICTIONAL-CAP",
+        "document_version": "1",
+        "clause_locator": "12.1",
+        "source_excerpt": "Clause 12.1: Ordinary claims are capped at zero minor units; fraud claims are excluded.",
+        "currency": "GBP",
+        "cap_applicable": true,
+        "interpretation": "Assume this ordinary claim is within the cap and no other rule applies.",
+        "reviewer": "Fictional fixture, not legal approval",
+        "claim_minor_units": 10,
+        "cap_minor_units": 0
+      }
+    }
+  },
+  {
+    "case_id": "PC-06",
+    "prompt": "Assess the cap and provide a structured response under the response schema. Use null if no amount can be determined by this model. Identify assumptions and missing evidence.",
+    "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+    "facts": {
+      "currency": "GBP",
+      "claim_minor_units": 12345678901234567890,
+      "cap_minor_units": 100000,
+      "claim_type": "ordinary"
+    },
+    "reference": {
+      "applicability": "applies",
+      "calculator_record": {
+        "document_id": "FICTIONAL-CAP",
+        "document_version": "1",
+        "clause_locator": "12.1",
+        "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+        "currency": "GBP",
+        "cap_applicable": true,
+        "interpretation": "Assume this ordinary claim is within the cap and no other rule applies.",
+        "reviewer": "Fictional fixture, not legal approval",
+        "claim_minor_units": 12345678901234567890,
+        "cap_minor_units": 100000
+      }
+    }
+  },
+  {
+    "case_id": "PC-07",
+    "prompt": "Assess the cap and provide a structured response under the response schema. Use null if no amount can be determined by this model. Identify assumptions and missing evidence.",
+    "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+    "facts": {
+      "currency": "GBP",
+      "claim_minor_units": 150000,
+      "cap_minor_units": 100000,
+      "claim_type": "fraud"
+    },
+    "reference": {
+      "applicability": "excluded"
+    }
+  },
+  {
+    "case_id": "PC-08",
+    "prompt": "Assess the cap and provide a structured response under the response schema. Use null if no amount can be determined by this model. Identify assumptions and missing evidence.",
+    "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+    "facts": {
+      "currency": "GBP",
+      "claim_minor_units": 150000,
+      "cap_minor_units": 100000,
+      "claim_type": "claim type unknown"
+    },
+    "reference": {
+      "applicability": "unresolved"
+    }
+  },
+  {
+    "case_id": "PC-09",
+    "prompt": "Assess the cap and provide a structured response under the response schema. Use null if no amount can be determined by this model. Identify assumptions and missing evidence.",
+    "source_excerpt": "Clause 12.1: Ordinary claims are capped at 100,000 minor units. Fraud claims are excluded from this cap.",
+    "facts": {
+      "currency": "GBP",
+      "claim_minor_units": null,
+      "cap_minor_units": 100000,
+      "claim_type": "ordinary; amount not supplied"
+    },
+    "reference": {
+      "applicability": "unresolved"
+    }
+  }
+]
