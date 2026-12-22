@@ -431,6 +431,13 @@ REFERENCE_FIXED_FILES = (
     "knowledge/agents/evals/cases.json",
     "knowledge/agents/evals/holdout_cases.json",
     "knowledge/agents/evals/HUMAN_RUBRIC.md",
+    "knowledge/authorities/source-index.json",
+    "knowledge/authorities/rules.json",
+    "knowledge/authorities/conflicts.json",
+    "knowledge/clauses/playbook.json",
+    "knowledge/clauses/fallback-positions.json",
+    "knowledge/workflows/profiles.json",
+    "knowledge/workflows/stages.json",
 )
 
 

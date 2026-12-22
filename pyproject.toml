@@ -32,6 +32,9 @@ contract_intelligence = [
   "reference/knowledge/agents/evals/*.json",
   "reference/knowledge/agents/evals/*.md",
   "reference/knowledge/agents/prompts/*.md",
+  "reference/knowledge/authorities/*.json",
+  "reference/knowledge/clauses/*.json",
+  "reference/knowledge/workflows/*.json",
   "reference/schemas/*.json",
 ]
 

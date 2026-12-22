@@ -23,6 +23,13 @@ def make_mini_tree(base: Path) -> Path:
         "knowledge/agents/evals/holdout_cases.json": "[]\n",
         "knowledge/agents/evals/HUMAN_RUBRIC.md": "# Human rubric\n",
         "knowledge/agents/prompts/contract-ingestion.md": "# Role\n",
+        "knowledge/authorities/source-index.json": "[]\n",
+        "knowledge/authorities/rules.json": "[]\n",
+        "knowledge/authorities/conflicts.json": "{}\n",
+        "knowledge/clauses/playbook.json": "{\"entries\": []}\n",
+        "knowledge/clauses/fallback-positions.json": "{}\n",
+        "knowledge/workflows/profiles.json": "[]\n",
+        "knowledge/workflows/stages.json": "[]\n",
         "schemas/handoff.schema.json": '{"type": "object"}\n',
     }
     for rel, text in files.items():

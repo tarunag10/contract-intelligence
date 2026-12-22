@@ -25,6 +25,7 @@ from .eval_mutations import generate_noise_variants, run_mutation_checks
 from .extract import extract_document
 from .fallback_positions import fallback_summary, lookup_fallback
 from .issue_precedence import resolve_issues
+from .knowledge_paths import knowledge_path
 from .package_validation import validate_package, validate_reference_bundle
 from .providers import provider_config_summary, resolve_provider
 from .quote_verifier import verify_quotes
@@ -95,8 +96,8 @@ def _cmd_validate(args: Any) -> int:
 
 
 def _cmd_workflow(args: Any) -> int:
-    profiles = _load(ROOT / "knowledge/workflows/profiles.json")
-    stages = _load(ROOT / "knowledge/workflows/stages.json")
+    profiles = _load(knowledge_path("knowledge/workflows/profiles.json"))
+    stages = _load(knowledge_path("knowledge/workflows/stages.json"))
     if not isinstance(profiles, list) or not isinstance(stages, list):
         raise CliError("workflow knowledge files are invalid")
     if args.list or not args.profile:
@@ -306,7 +307,7 @@ def _cmd_fill_docx(args: Any) -> int:
 
 def _cmd_source_watch(args: Any) -> int:
     result = watch_sources(
-        ROOT / "knowledge/authorities/source-index.json",
+        knowledge_path("knowledge/authorities/source-index.json"),
         allow_network=args.allow_network,
         cache_dir=args.cache_dir,
     )
@@ -498,7 +499,7 @@ def _cmd_check_currentness(args: Any) -> int:
 
 
 def _cmd_validate_conflicts(args: Any) -> int:
-    target = args.conflict_map or (ROOT / "knowledge/authorities/conflicts.json")
+    target = args.conflict_map or knowledge_path("knowledge/authorities/conflicts.json")
     result = validate_conflict_map(target)
     print(json.dumps(result, indent=2))
     return 0 if result.get("status") in ("ok", "valid") else 1

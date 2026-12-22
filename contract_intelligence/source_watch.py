@@ -8,6 +8,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
+from .knowledge_paths import knowledge_path
 from .validation import load_json_file_strict
 
 ALLOWED_HOST_SUFFIXES = (
@@ -24,6 +25,9 @@ DEFAULT_TIMEOUT = 15
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RULES_PATH = ROOT / "knowledge/authorities/rules.json"
 DEFAULT_PLAYBOOK_PATH = ROOT / "knowledge/clauses/playbook.json"
+RULES_REL = "knowledge/authorities/rules.json"
+PLAYBOOK_REL = "knowledge/clauses/playbook.json"
+SOURCE_INDEX_REL = "knowledge/authorities/source-index.json"
 
 # Deterministic keyword links used only to point a reviewer at entries that may
 # need checking. This is not a statement of legal dependency or legal effect.
@@ -189,7 +193,7 @@ def _load_change_list(changes_or_report: Any) -> list[dict[str, Any]]:
 
 
 def _load_rules(rules_path: str | Path | None) -> list[dict[str, Any]]:
-    data = load_json_file_strict(Path(rules_path) if rules_path else DEFAULT_RULES_PATH)
+    data = load_json_file_strict(Path(rules_path) if rules_path else knowledge_path(RULES_REL))
     rules = data if isinstance(data, list) else data.get("rules", []) if isinstance(data, dict) else []
     if not isinstance(rules, list):
         raise ValueError("rules file must be a list or contain a rules list")
@@ -197,7 +201,7 @@ def _load_rules(rules_path: str | Path | None) -> list[dict[str, Any]]:
 
 
 def _load_playbook(playbook_path: str | Path | None) -> list[dict[str, Any]]:
-    data = load_json_file_strict(Path(playbook_path) if playbook_path else DEFAULT_PLAYBOOK_PATH)
+    data = load_json_file_strict(Path(playbook_path) if playbook_path else knowledge_path(PLAYBOOK_REL))
     entries = data if isinstance(data, list) else data.get("entries", []) if isinstance(data, dict) else []
     if not isinstance(entries, list):
         raise ValueError("playbook file must be a list or contain an entries list")

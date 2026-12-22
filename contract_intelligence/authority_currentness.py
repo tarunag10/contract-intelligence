@@ -10,11 +10,14 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from .knowledge_paths import knowledge_path
 from .validation import load_json_file_strict
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SOURCE_INDEX_PATH = ROOT / "knowledge/authorities/source-index.json"
 DEFAULT_RULES_PATH = ROOT / "knowledge/authorities/rules.json"
+SOURCE_INDEX_REL = "knowledge/authorities/source-index.json"
+RULES_REL = "knowledge/authorities/rules.json"
 ISO_DATE_PATTERN = __import__("re").compile(r"^\d{4}-\d{2}-\d{2}$")
 
 ACCEPTED_ENGLAND_WALES = {
@@ -275,12 +278,12 @@ def validate_conflict_map(
         conflicts = []
     if known_source_ids is None:
         try:
-            known_source_ids = _load_known_ids(DEFAULT_SOURCE_INDEX_PATH)
+            known_source_ids = _load_known_ids(knowledge_path(SOURCE_INDEX_REL))
         except (OSError, ValueError):
             known_source_ids = set()
     if known_rule_ids is None:
         try:
-            known_rule_ids = _load_known_ids(DEFAULT_RULES_PATH)
+            known_rule_ids = _load_known_ids(knowledge_path(RULES_REL))
         except (OSError, ValueError):
             known_rule_ids = set()
     known_sources = {str(v) for v in known_source_ids}

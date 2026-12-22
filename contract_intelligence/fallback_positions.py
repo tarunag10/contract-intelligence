@@ -11,11 +11,14 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .knowledge_paths import knowledge_path
 from .validation import load_json_file_strict
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_FALLBACK_PATH = ROOT / "knowledge" / "clauses" / "fallback-positions.json"
 DEFAULT_PLAYBOOK_PATH = ROOT / "knowledge" / "clauses" / "playbook.json"
+FALLBACK_REL = "knowledge/clauses/fallback-positions.json"
+PLAYBOOK_REL = "knowledge/clauses/playbook.json"
 
 REQUIRED_FIELDS = (
     "clause_id",
@@ -37,7 +40,7 @@ DRAFT_FLAGS = {
 
 
 def _playbook_clause_ids(playbook_path: str | Path | None = None) -> list[str]:
-    path = Path(playbook_path) if playbook_path is not None else DEFAULT_PLAYBOOK_PATH
+    path = Path(playbook_path) if playbook_path is not None else knowledge_path(PLAYBOOK_REL)
     data = load_json_file_strict(path)
     if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
         raise ValueError("playbook must be an object with an entries list")
@@ -109,7 +112,7 @@ def load_fallback_positions(
     playbook_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Load and validate ranked fallback positions."""
-    target = Path(path) if path is not None else DEFAULT_FALLBACK_PATH
+    target = Path(path) if path is not None else knowledge_path(FALLBACK_REL)
     data = load_json_file_strict(target)
     errors = validate_fallback_positions(data, playbook_path)
     if errors:
@@ -144,7 +147,7 @@ def fallback_summary(
     playbook_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Return a CLI-ready summary of all fallback positions."""
-    target = Path(path) if path is not None else DEFAULT_FALLBACK_PATH
+    target = Path(path) if path is not None else knowledge_path(FALLBACK_REL)
     try:
         data = load_fallback_positions(target, playbook_path)
     except (OSError, ValueError) as exc:

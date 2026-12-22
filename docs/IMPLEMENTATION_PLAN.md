@@ -124,7 +124,7 @@ Added 22 December 2026. These items complement 01–23. They target three outcom
 ### F verification record · 22 December 2026
 
 - Items 24–34 are implemented and locally tested through new module tests and `tests/test_quality_cli.py`; CLI commands are documented in [QUALITY_TOOLS.md](QUALITY_TOOLS.md).
-- Item 31 adds adversarial cases `CI-59` to `CI-64` (public cases now 64) and 5 release-only holdout cases (`HO-01` to `HO-05`). The reference bundle has 24 canonical files (including `provider-config.schema.json`, holdout cases and the human rubric) and passes `tools/sync_reference_bundle.py --check`.
+- Item 31 adds adversarial cases `CI-59` to `CI-64` (public cases now 64) and 5 release-only holdout cases (`HO-01` to `HO-05`). The reference bundle has 31 canonical files (including `provider-config.schema.json`, holdout cases, the human rubric, playbook, fallback positions, authority files and workflows so these commands also work in a clean wheel) and passes `tools/sync_reference_bundle.py --check`.
 - Item 35 adds CI jobs for Lean 4.19.0 build plus axiom audit, real OCR dependencies and OCR tests, clean wheel `validate --reference-bundle`, bundle sync and release packaging tests. Local packaging against `HEAD` passed. The CI workflows themselves, local Lean compilation, real OCR binaries, live model runs, Microsoft Word/LibreOffice interoperability and qualified solicitor review remain unverified external gates.
 - Update: all seeded authorities, rules, playbook entries, fallback positions, precedence rules and conflict-map entries remain unverified research starting points. Software checks and synthetic evals are not legal approval.
 

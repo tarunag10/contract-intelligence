@@ -14,7 +14,7 @@ from typing import Any
 
 from .validation import ROLES, load_json_strict
 
-SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schemas" / "provider-config.schema.json"
+SCHEMA_PATH = Path(__file__).resolve().parent / "reference" / "schemas" / "provider-config.schema.json"
 MODES = ("offline", "openai", "anthropic", "gemini")
 LIVE_MODES = ("openai", "anthropic", "gemini")
 TOP_LEVEL_KEYS = {"schema_version", "mode", "approval", "providers", "roles"}
