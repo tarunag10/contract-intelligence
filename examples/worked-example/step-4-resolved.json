@@ -1,0 +1,59 @@
+{
+  "matter_id": "SYN-WE-001-RES",
+  "status": "DRAFT_FOR_SOLICITOR_REVIEW",
+  "human_approval_required": true,
+  "external_action_authorised": false,
+  "summary": {
+    "verified_facts": [
+      "D1 clause 9.2 as amended states a £250,000 aggregate cap.",
+      "D2 is a deed executed with a witness and records the amendment effective 1 March 2026.",
+      "D3 clause 1.4 states the Agreement prevails over any conflicting Order terms."
+    ],
+    "red_blockers": [],
+    "open_issues": [
+      "The reviewer must confirm the two notified claims total and any recoverable amount.",
+      "The cap arithmetic is an illustration, not an admission or approval."
+    ],
+    "decisions_needed": [
+      "Reviewer to decide next steps on the two claims.",
+      "Reviewer to check limitation and notice dates against the executed documents."
+    ]
+  },
+  "handoffs": [
+    {
+      "agent_id": "risk-allocation",
+      "matter_id": "SYN-WE-001-RES",
+      "state": "draft",
+      "findings": [
+        {
+          "key": "risk.liability_cap",
+          "kind": "finding",
+          "status": "evidenced",
+          "value": "The amended aggregate cap is £250,000. Notified claims of £150,000 are below that cap; recoverability is for the lawyer to decide.",
+          "risk_levels": ["R2"],
+          "evidence": [
+            {"document_id": "D1", "locator": "quote:The Supplier's aggregate liability under this Agreement in respect of all claims shall not exceed £250,000."},
+            {"document_id": "D2", "locator": "quote:Executed as a deed by A. Example in the presence of: C. Witness"},
+            {"document_id": "D3", "locator": "quote:In the event of conflict between the Agreement and any Order, the Agreement shall prevail."}
+          ],
+          "authorities": []
+        }
+      ],
+      "checks": [
+        {"id": "liability_caps", "status": "pass", "basis": "Fresh evidence reconciles the amended aggregate cap and the precedence clause. Calculation is illustrative only.", "evidence": [{"document_id": "D1", "locator": "quote:shall not exceed £250,000."}], "authorities": []},
+        {"id": "indemnities", "status": "not-applicable", "basis": "No indemnity clause in supplied excerpt.", "evidence": [], "authorities": []},
+        {"id": "exclusions", "status": "not-applicable", "basis": "No exclusion clause in supplied excerpt.", "evidence": [], "authorities": []},
+        {"id": "insurance_guarantees", "status": "not-applicable", "basis": "No insurance or guarantee clause in supplied excerpt.", "evidence": [], "authorities": []},
+        {"id": "remedies", "status": "pass", "basis": "Remedy note is limited to the reconciled cap and claim total for lawyer review.", "evidence": [{"document_id": "D4", "locator": "quote:Claim A: £80,000. Claim B: £70,000."}], "authorities": []}
+      ],
+      "actions": [
+        {"key": "reviewer-decision", "action": "Reviewer to confirm limitation and notice dates and decide next steps.", "owner": null, "deadline": null}
+      ]
+    }
+  ],
+  "trace": [
+    {"role": "contract-ingestion", "outcome": "accepted", "note": "Fresh executed amendment and schedule supplied."},
+    {"role": "risk-allocation", "outcome": "accepted", "note": "Finding re-anchored to fresh evidence."}
+  ],
+  "notes": "Draft for solicitor review with fresh evidence. Not approval to sign, pay, admit or act."
+}

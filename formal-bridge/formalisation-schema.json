@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/contract-intelligence/formalisation-schema.json",
+  "title": "ContractReview formalisation instance (candidate)",
+  "description": "Candidate input shape for the narrow ContractReview evidence-gate model. It records supplied evidence labels only and is not a legal conclusion or approval to act.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "required_clauses",
+    "clause_evidence",
+    "parties_authority",
+    "execution_method",
+    "governing_law_review",
+    "approval_decision"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "required_clauses": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^SYN-[A-Za-z0-9][A-Za-z0-9._:-]{0,59}$"
+      }
+    },
+    "clause_evidence": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 100,
+      "additionalProperties": {
+        "enum": ["confirmed", "missing", "unknown", "contradictory"]
+      }
+    },
+    "parties_authority": {
+      "enum": ["confirmed", "missing", "unknown", "contradictory"]
+    },
+    "execution_method": {
+      "enum": ["confirmed", "missing", "unknown", "contradictory"]
+    },
+    "governing_law_review": {
+      "enum": ["confirmed", "missing", "unknown", "contradictory"]
+    },
+    "approval_decision": {
+      "enum": ["confirmed", "missing", "unknown", "contradictory"]
+    }
+  },
+  "x-contractreview": {
+    "keys-must-equal": {
+      "clause_evidence": "required_clauses"
+    },
+    "note": "The clause_evidence keys must equal the required_clauses array exactly. The bridge validator enforces this rule because JSON Schema cannot express dynamic key equality."
+  }
+}

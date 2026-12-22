@@ -1,0 +1,30 @@
+{
+  "matter_id": "SYN-WE-001-RES",
+  "scope": "risk",
+  "jurisdiction": "England and Wales",
+  "as_of": "2026-03-20",
+  "synthetic": true,
+  "task": "Review the amended cap wording with the fresh executed side letter, precedence clause and claim schedule. Produce a draft for solicitor review. Do not approve payment, a claim, a notice or signing.",
+  "documents": [
+    {
+      "document_id": "D1",
+      "state": "available",
+      "text": "FICTIONAL SUPPLY AGREEMENT (AS AMENDED)\n9.2 The Supplier's aggregate liability under this Agreement in respect of all claims shall not exceed £250,000.\n12.1 This Agreement is governed by the laws of England and Wales."
+    },
+    {
+      "document_id": "D2",
+      "state": "available",
+      "text": "SIDE LETTER (SYNTHETIC)\nThe amended clause 9.2 replaces the original clause 9.2 of the Agreement with effect from 1 March 2026.\nExecuted as a deed by A. Example in the presence of: C. Witness\nWitness signature: C. Witness\nDate: 15 March 2026"
+    },
+    {
+      "document_id": "D3",
+      "state": "available",
+      "text": "ORDER (SYNTHETIC)\nClause 1.4 of the Order takes precedence over the Agreement only to the extent of any conflict.\nIn the event of conflict between the Agreement and any Order, the Agreement shall prevail."
+    },
+    {
+      "document_id": "D4",
+      "state": "available",
+      "text": "SCHEDULE 2 - CLAIMS NOTIFICATION (FRESH COPY)\nClaim A: £80,000. Claim B: £70,000.\nTotal notified claims: £150,000."
+    }
+  ]
+}

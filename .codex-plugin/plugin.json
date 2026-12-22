@@ -1,6 +1,6 @@
 {
   "name": "contract-intelligence",
-  "version": "0.3.0",
-  "description": "Supervised contract review, drafting, negotiation and execution workflows",
+  "version": "1.0.0",
+  "description": "Supervised, evidence-gated England and Wales contract intelligence toolkit",
   "skills": "./skills"
 }

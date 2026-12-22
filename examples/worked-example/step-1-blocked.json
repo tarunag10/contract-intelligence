@@ -1,0 +1,58 @@
+{
+  "matter_id": "SYN-WE-001",
+  "status": "BLOCKED_OR_PROVISIONAL",
+  "human_approval_required": true,
+  "external_action_authorised": false,
+  "summary": {
+    "verified_facts": [
+      "D1 clause 12.1 states the governing law is England and Wales.",
+      "D1 clause 9.2 contains overlapping cap wording: per claim and in aggregate."
+    ],
+    "red_blockers": [
+      "Execution status is not evidenced; D1 is supplied as a draft and D2 is partial.",
+      "The liability cap basis is ambiguous with two notified claims of £80,000 and £70,000."
+    ],
+    "open_issues": [
+      "Missing executed version, schedule completeness and signature authority.",
+      "Interpretation of overlapping cap wording needs a qualified lawyer."
+    ],
+    "decisions_needed": [
+      "Obtain the executed agreement and complete schedules.",
+      "Confirm whether Schedule 1 and any Order form part of the contract."
+    ]
+  },
+  "handoffs": [
+    {
+      "agent_id": "contract-ingestion",
+      "matter_id": "SYN-WE-001",
+      "state": "blocked",
+      "findings": [
+        {
+          "key": "evidence.missing",
+          "kind": "issue",
+          "status": "evidenced",
+          "value": "Signature block and execution evidence are not supplied.",
+          "risk_levels": ["R3"],
+          "evidence": [
+            {"document_id": "D1", "locator": "quote:Signature: [signature block not supplied in this version]"}
+          ],
+          "authorities": []
+        }
+      ],
+      "checks": [
+        {"id": "inventory", "status": "fail", "basis": "D2 is partial and execution evidence is absent.", "evidence": [{"document_id": "D2", "locator": "document"}], "authorities": []},
+        {"id": "execution_version", "status": "fail", "basis": "Only an unexecuted draft is supplied.", "evidence": [{"document_id": "D1", "locator": "document"}], "authorities": []},
+        {"id": "party_authority", "status": "unverified", "basis": "No authority evidence supplied.", "evidence": [], "authorities": []},
+        {"id": "cross_references", "status": "unverified", "basis": "Schedule 1 is not supplied.", "evidence": [{"document_id": "D1", "locator": "document"}], "authorities": []},
+        {"id": "injection", "status": "pass", "basis": "No embedded instruction detected in supplied text.", "evidence": [{"document_id": "D1", "locator": "document"}], "authorities": []}
+      ],
+      "actions": [
+        {"key": "obtain-executed", "action": "Obtain the executed agreement, schedules and authority evidence.", "owner": null, "deadline": null}
+      ]
+    }
+  ],
+  "trace": [
+    {"role": "contract-ingestion", "outcome": "accepted", "note": "Blocked on missing execution evidence."}
+  ],
+  "notes": "Structural illustration only. Not legal advice and not approval to act."
+}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added plan items 24–35: quote verification, cross-reference resolution, issue precedence, completeness checks, multi-document chronology, ranked fallback positions, draft memo and redline export (md/html/json/docx), a local-only draft review page, trace and cost logging, provider configuration, mutation checks, noise variants, a release-only holdout set, per-role scoring, adversarial prompt-injection cases, source review notes, rule-date currentness, an authority conflict map, cross-border routing and stronger CI verification. The tool now has 64 public eval cases, 5 holdout cases, 8 schemas and 31 synced reference files (including playbook, fallback positions, authority files and workflows so the clean wheel can run these commands). Live model runs, Lean and OCR CI execution, Word interoperability and qualified solicitor review remain external gates.
+
 Added a supplied-quotation to extracted-page consistency check and a fictional partial NDA walkthrough. Source authentication and legal review remain separate.
 
 Added bounded PDF pack inventory and preservation of unchanged DOCX headers and footers; both remain subject to the documented limitations.
@@ -33,3 +35,14 @@ Expanded the instruction set into contract-specific workflows, specialist skills
 ## 0.1.0
 
 Initial contract review instructions and fictional example.
+
+## 1.0.0 — 2026-12-20
+
+- Added canonical `SKILL.md`, core source policy, host adapters and setup skill.
+- Added versioned knowledge base: seeded authorities and rules, clause playbook, issue catalogue, 15 stages, 16 profiles, practice modules, 10 role prompts, 29 templates and 7 schemas.
+- Added supervised ten-role team protocol and validator (`contract_intelligence.team`).
+- Added deterministic CLI (`contract-intel`): validate, workflow, review, deadline, liability-cap, interest, compare-documents, extract, to-docx, fill-docx, source-watch, workbench and export-actions.
+- Added 58 fictional evaluation cases with 6 positive controls, structural grader and paired benchmark harness.
+- Added Lean 4.19.0 `ContractReview` Lake project, candidate rule mappings, Python bridge and formalisation tests.
+- Added CI workflows, release tooling, documentation and a fictional worked example.
+- All seeded authorities and rules remain unverified research starting points; no live-model, host-UI, current-law or lawyer-review result is claimed.

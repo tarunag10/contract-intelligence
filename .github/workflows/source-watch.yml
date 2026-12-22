@@ -1,0 +1,122 @@
+name: source-watch
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: source-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Read-only source monitoring
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Restore fingerprint cache
+        uses: actions/cache@v4
+        with:
+          path: .source-watch-cache
+          key: source-watch-${{ github.run_id }}
+          restore-keys: |
+            source-watch-
+      - name: Run read-only source watcher
+        id: watch
+        continue-on-error: true
+        env:
+          PYTHONPATH: src
+        run: |
+          mkdir -p .source-watch-cache
+          set +e
+          python -m contract_intelligence.cli source-watch --allow-network > source-watch-report.json
+          status=$?
+          set -e
+          if [ -s source-watch-report.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          raw = Path("source-watch-report.json").read_text().strip()
+          try:
+              report = json.loads(raw)
+          except json.JSONDecodeError:
+              print("Source watcher produced non-JSON output; treating as failed run, no issue created.")
+              raise SystemExit(0)
+          changes = report.get("changes", report.get("candidates", [])) if isinstance(report, dict) else []
+          print(f"change candidates: {len(changes)}")
+          Path("source-watch-summary.json").write_text(json.dumps({"changes": changes}, indent=2))
+          PY
+          else
+            echo "Source watcher produced no report; no legal update inferred."
+          fi
+          exit $status
+      - name: Upload report even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-watch-report
+          path: |
+            source-watch-report.json
+            source-watch-summary.json
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Open deduplicated review issue for change candidates
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          summary = Path("source-watch-summary.json")
+          if not summary.exists():
+              print("No summary; no issue action.")
+              raise SystemExit(0)
+          changes = json.loads(summary.read_text()).get("changes", [])
+          if not changes:
+              print("No change candidates; no issue action.")
+              raise SystemExit(0)
+          lines = []
+          for change in changes:
+              if isinstance(change, dict):
+                  lines.append(f"- {change.get('id') or change.get('source_id') or 'unknown'}: {change.get('reason') or change.get('status') or 'technical change candidate'}")
+              else:
+                  lines.append(f"- {change}")
+          fingerprint = __import__("hashlib").sha256("\n".join(sorted(lines)).encode()).hexdigest()[:16]
+          title = f"Source watch review candidate {fingerprint}"
+          search = subprocess.run(
+              ["gh", "issue", "list", "--state", "all", "--search", f'"{title}" in:title', "--json", "number,title"],
+              capture_output=True, text=True, check=False,
+          )
+          existing = []
+          if search.returncode == 0 and search.stdout.strip().startswith("["):
+              try:
+                  existing = json.loads(search.stdout)
+              except json.JSONDecodeError:
+                  existing = []
+          if any(title == item.get("title") for item in existing):
+              print("Existing issue found; skipped duplicate creation.")
+              raise SystemExit(0)
+          body = (
+              "A scheduled read-only source check reported technical change candidates.\n\n"
+              + "\n".join(lines)
+              + "\n\nThis issue is a review trigger only. It is not a legal update and no canonical rule was changed. "
+              "Follow detect → research → approve → publish with a qualified reviewer."
+          )
+          proc = subprocess.run(["gh", "issue", "create", "--title", title, "--body", body], capture_output=True, text=True, check=False)
+          if proc.returncode != 0:
+              print("Issue creation failed:", proc.stderr)
+              raise SystemExit(1)
+          print("Created issue:", proc.stdout.strip())
+          PY

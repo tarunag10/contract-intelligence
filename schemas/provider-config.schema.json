@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/provider-config.schema.json",
+  "title": "Contract Intelligence provider configuration",
+  "description": "Offline-default provider configuration. Stores environment variable names only, never secret values. Live calls still require explicit runtime approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "mode"],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "mode": {
+      "enum": ["offline", "openai", "anthropic", "gemini"]
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["live_calls_approved"],
+      "properties": {
+        "live_calls_approved": {
+          "type": "boolean"
+        },
+        "max_calls": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        }
+      }
+    },
+    "providers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "openai": { "$ref": "#/$defs/provider" },
+        "anthropic": { "$ref": "#/$defs/provider" },
+        "gemini": { "$ref": "#/$defs/provider" }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract-ingestion": { "$ref": "#/$defs/role" },
+        "clause-analysis": { "$ref": "#/$defs/role" },
+        "legal-research": { "$ref": "#/$defs/role" },
+        "risk-allocation": { "$ref": "#/$defs/role" },
+        "obligations-remedies": { "$ref": "#/$defs/role" },
+        "negotiation-drafting": { "$ref": "#/$defs/role" },
+        "compliance-regulatory": { "$ref": "#/$defs/role" },
+        "dispute-route": { "$ref": "#/$defs/role" },
+        "orchestrator": { "$ref": "#/$defs/role" },
+        "independent-qa": { "$ref": "#/$defs/role" }
+      }
+    }
+  },
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "api_key_env"],
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "api_key_env": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "base_url": {
+          "type": "string",
+          "pattern": "^https?://[^\\s@]+$"
+        }
+      }
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model"],
+      "properties": {
+        "provider": {
+          "enum": ["offline", "openai", "anthropic", "gemini"]
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_output_tokens": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

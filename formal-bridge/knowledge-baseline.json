@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-12-20",
+  "algorithm": "git-blob-sha1",
+  "note": "Technical snapshot of rule IDs and baseline record blob IDs. Not approval, not current-law verification, and not an automatic rule update. The rule_git_blob field is the current canonical rules.json blob; individual records are unchanged baseline copies in rule-mapping.json.",
+  "canonical_rules_path": "knowledge/authorities/rules.json",
+  "canonical_rules_blob": "37a186f060f10784dbd36f80c75fcc22c95a62c7",
+  "rules": [
+    {
+      "rule_id": "r-limitation-simple",
+      "status": "candidate",
+      "rule_git_blob": "37a186f060f10784dbd36f80c75fcc22c95a62c7",
+      "source_id": "src-limitation-act-1980",
+      "source_git_blob": "a94dcf09ef4bb16f6bcf9be841d33d9dd8405ae5",
+      "source_sha256": "d1d718d9d7be1f524a7f20927c469a47b29a0bd19d8459093a426907580fe293",
+      "mapping_blob": "40f25d5430e718d2538bdf2d4a5366d909d92ef7"
+    },
+    {
+      "rule_id": "r-limitation-deed",
+      "status": "candidate",
+      "rule_git_blob": "37a186f060f10784dbd36f80c75fcc22c95a62c7",
+      "source_id": "src-limitation-act-1980",
+      "source_git_blob": "a94dcf09ef4bb16f6bcf9be841d33d9dd8405ae5",
+      "source_sha256": "d1d718d9d7be1f524a7f20927c469a47b29a0bd19d8459093a426907580fe293",
+      "mapping_blob": "40f25d5430e718d2538bdf2d4a5366d909d92ef7"
+    },
+    {
+      "rule_id": "r-third-party-rights",
+      "status": "candidate",
+      "rule_git_blob": "37a186f060f10784dbd36f80c75fcc22c95a62c7",
+      "source_id": "src-crta-1999",
+      "source_git_blob": "57c636681823d84b50f63b0e28023a712bacea60",
+      "source_sha256": "11b9f42693fe074ec7804c312384c8998a42d7058fca4e2516bcca021d1cd013",
+      "mapping_blob": "40f25d5430e718d2538bdf2d4a5366d909d92ef7"
+    },
+    {
+      "rule_id": "r-ucta-reasonableness",
+      "status": "candidate",
+      "rule_git_blob": "37a186f060f10784dbd36f80c75fcc22c95a62c7",
+      "source_id": "src-ucta-1977",
+      "source_git_blob": "1d07df0723b58c66da79d1f25cc3f38208863988",
+      "source_sha256": "e60b263d620d45d52715123a795924bdb3a7b4379a45169514aeb3658c509f06",
+      "mapping_blob": "40f25d5430e718d2538bdf2d4a5366d909d92ef7"
+    },
+    {
+      "rule_id": "r-cra-unfair-terms",
+      "status": "candidate",
+      "rule_git_blob": "37a186f060f10784dbd36f80c75fcc22c95a62c7",
+      "source_id": "src-cra-2015",
+      "source_git_blob": "bb24803c7326d8cdd7e6ed3f678bc85ae625cb75",
+      "source_sha256": "3d49f5c776e1563e6f946bed87a7c1fb42b5a4ec400582ed0256dd283965b798",
+      "mapping_blob": "40f25d5430e718d2538bdf2d4a5366d909d92ef7"
+    },
+    {
+      "rule_id": "r-company-execution",
+      "status": "candidate",
+      "rule_git_blob": "37a186f060f10784dbd36f80c75fcc22c95a62c7",
+      "source_id": "src-companies-act-2006",
+      "source_git_blob": "e8d21e6dead304f82225f1d92f104e7659991ac2",
+      "source_sha256": "e00be4806a66bfcea91e026450893676c8b9c31ee71167759451663b2695582f",
+      "mapping_blob": "40f25d5430e718d2538bdf2d4a5366d909d92ef7"
+    },
+    {
+      "rule_id": "r-part36-costs",
+      "status": "candidate",
+      "rule_git_blob": "37a186f060f10784dbd36f80c75fcc22c95a62c7",
+      "source_id": "src-cpr-1998",
+      "source_git_blob": "b47e1edddfe0d42c21ad689a123c8d88aa39325c",
+      "source_sha256": "c71fa5697785fcf805dbf8aec86551845f719d67c814ad5517d682ab475a8627",
+      "mapping_blob": "40f25d5430e718d2538bdf2d4a5366d909d92ef7"
+    },
+    {
+      "rule_id": "r-cpr-disclosure",
+      "status": "candidate",
+      "rule_git_blob": "37a186f060f10784dbd36f80c75fcc22c95a62c7",
+      "source_id": "src-cpr-1998",
+      "source_git_blob": "b47e1edddfe0d42c21ad689a123c8d88aa39325c",
+      "source_sha256": "c71fa5697785fcf805dbf8aec86551845f719d67c814ad5517d682ab475a8627",
+      "mapping_blob": "40f25d5430e718d2538bdf2d4a5366d909d92ef7"
+    }
+  ],
+  "mapping_blob": "40f25d5430e718d2538bdf2d4a5366d909d92ef7",
+  "approved_legal_interpretations": 0
+}

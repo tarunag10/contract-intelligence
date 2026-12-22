@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "note": "Unverified conflict map. Each entry is a review trigger, not a legal conclusion. Review at point of use with a qualified lawyer before relying on any resolution. No rule is changed by this file.",
+  "review_status": "unverified_at_point_of_use",
+  "conflicts": [
+    {
+      "id": "CONFLICT-01",
+      "topic": "Exclusion of liability: business controls compared with consumer controls",
+      "description": "Business-to-business exclusions engage the Unfair Contract Terms Act 1977 regime, while consumer contracts engage the Consumer Rights Act 2015 fairness regime. The applicable regime depends on the party status and contract context, which must be evidenced.",
+      "source_ids": ["src-ucta-s2", "src-ucta-s11", "src-cra-s62"],
+      "rule_ids": ["r-ucta-negligence", "r-ucta-reasonableness", "r-cra-unfair-terms"],
+      "resolution": "Unresolved. Route consumer contracts to the Consumer Rights Act analysis and business liability to the Unfair Contract Terms Act analysis. Record the facts relied on.",
+      "review_status": "unverified_at_point_of_use",
+      "review_note": "This entry is a review trigger, not a legal conclusion. Confirm party status, contract type, governing law and current authority before use."
+    },
+    {
+      "id": "CONFLICT-02",
+      "topic": "Limitation periods and contractual extension or acknowledgement",
+      "description": "The statutory six-year simple-contract limitation period may interact with accrual, acknowledgement, part payment or a contractual extension. The statutory source alone does not resolve all of those questions.",
+      "source_ids": ["src-limitation-s5", "src-limitation-s8"],
+      "rule_ids": ["r-limitation-simple", "r-limitation-deed"],
+      "resolution": "Unresolved. Confirm instrument type, accrual date, any acknowledgement or part payment, and any contractual variation before calculating a date.",
+      "review_status": "unverified_at_point_of_use",
+      "review_note": "This entry is a review trigger, not a legal conclusion. Do not calculate or rely on a limitation date without qualified review."
+    },
+    {
+      "id": "CONFLICT-03",
+      "topic": "Entire-agreement clauses and misrepresentation claims",
+      "description": "An entire-agreement or non-reliance clause may interact with statutory controls on excluding misrepresentation liability. The wording, context and any statutory control must be checked together.",
+      "source_ids": ["src-first-tower-v-cds", "src-misrep-1967"],
+      "rule_ids": ["r-entire-agreement-misrep", "r-misrepresentation-s3"],
+      "resolution": "Unresolved. Interpret the clause in context and check the statutory controls; do not assume the clause bars every misrepresentation claim.",
+      "review_status": "unverified_at_point_of_use",
+      "review_note": "This entry is a review trigger, not a legal conclusion. Obtain qualified review of the clause wording and current authority."
+    }
+  ]
+}

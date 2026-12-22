@@ -1,0 +1,20 @@
+{
+  "matter_id": "SYN-WE-001",
+  "scope": "risk",
+  "jurisdiction": "England and Wales",
+  "as_of": "2026-02-10",
+  "synthetic": true,
+  "task": "Review the supplied draft supply agreement for the customer. Two claims are notified. Record the liability cap position, execution status and any missing material. Do not approve signing, payment or a claim.",
+  "documents": [
+    {
+      "document_id": "D1",
+      "state": "available",
+      "text": "FICTIONAL SUPPLY AGREEMENT\n\n1.1 The Supplier shall supply the Goods described in Schedule 1.\n9.2 The Supplier's total liability under this Agreement in respect of any claim or series of claims shall not exceed £100,000 per claim and in aggregate.\n12.1 This Agreement is governed by the laws of England and Wales.\nSignature: [signature block not supplied in this version]"
+    },
+    {
+      "document_id": "D2",
+      "state": "partial",
+      "text": "SCHEDULE 2 - CLAIMS NOTIFICATION\nClaim A: £80,000. Claim B: £70,000. [execution evidence missing]"
+    }
+  ]
+}

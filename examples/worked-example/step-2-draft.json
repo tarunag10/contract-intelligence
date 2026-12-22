@@ -1,0 +1,59 @@
+{
+  "matter_id": "SYN-WE-001",
+  "status": "DRAFT_FOR_SOLICITOR_REVIEW",
+  "human_approval_required": true,
+  "external_action_authorised": false,
+  "summary": {
+    "verified_facts": [
+      "D1 clause 12.1 states the governing law is England and Wales.",
+      "D1 clause 9.2 states a cap of £100,000 per claim and in aggregate.",
+      "Schedule 2 records Claim A at £80,000 and Claim B at £70,000."
+    ],
+    "red_blockers": [
+      "The actual executed version and signatory authority remain to be confirmed by the reviewer."
+    ],
+    "open_issues": [
+      "A lawyer must interpret whether the cap is per claim or aggregate on the actual wording.",
+      "An illustration: if the cap is aggregate, £150,000 of notified claims is capped at £100,000."
+    ],
+    "decisions_needed": [
+      "Confirm executed version, delivery date and authority.",
+      "Decide the position on the two claims."
+    ]
+  },
+  "handoffs": [
+    {
+      "agent_id": "risk-allocation",
+      "matter_id": "SYN-WE-001",
+      "state": "draft",
+      "findings": [
+        {
+          "key": "risk.liability_cap",
+          "kind": "issue",
+          "status": "evidenced",
+          "value": "The cap wording is overlapping and needs interpretation before any payment or admission.",
+          "risk_levels": ["R3"],
+          "evidence": [
+            {"document_id": "D1", "locator": "quote:The Supplier's total liability under this Agreement in respect of any claim or series of claims shall not exceed £100,000 per claim and in aggregate."}
+          ],
+          "authorities": []
+        }
+      ],
+      "checks": [
+        {"id": "liability_caps", "status": "unverified", "basis": "Cap arithmetic is an illustration; legal interpretation and executed version are unverified.", "evidence": [{"document_id": "D1", "locator": "quote:shall not exceed £100,000 per claim and in aggregate."}], "authorities": []},
+        {"id": "indemnities", "status": "not-applicable", "basis": "No indemnity clause in supplied excerpt.", "evidence": [], "authorities": []},
+        {"id": "exclusions", "status": "not-applicable", "basis": "No exclusion clause in supplied excerpt.", "evidence": [], "authorities": []},
+        {"id": "insurance_guarantees", "status": "not-applicable", "basis": "No insurance or guarantee clause in supplied excerpt.", "evidence": [], "authorities": []},
+        {"id": "remedies", "status": "pass", "basis": "Remedy analysis limited to the supplied cap wording and claim schedule.", "evidence": [{"document_id": "D2", "locator": "quote:Claim A: £80,000. Claim B: £70,000."}], "authorities": []}
+      ],
+      "actions": [
+        {"key": "confirm-cap", "action": "Reviewer to confirm executed version and cap interpretation.", "owner": null, "deadline": null}
+      ]
+    }
+  ],
+  "trace": [
+    {"role": "contract-ingestion", "outcome": "accepted", "note": "Schedule 2 treated as supplied for this step."},
+    {"role": "risk-allocation", "outcome": "accepted", "note": "Draft finding with exact quote."}
+  ],
+  "notes": "Draft for professional review. The reviewer must confirm execution evidence before relying on this step."
+}

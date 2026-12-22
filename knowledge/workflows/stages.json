@@ -1,0 +1,17 @@
+[
+  {"id":"S01","name":"Intake, scope, and question framing","purpose":"Establish reviewer, role, jurisdiction, governing law, contract type, parties, execution status, transaction date and actual question.","outputs":["intake record","scope statement","open questions"]},
+  {"id":"S02","name":"Party, authority, and version control","purpose":"Identify legal entities, authority evidence and the current version of each document.","outputs":["party register","version map","authority evidence list"]},
+  {"id":"S03","name":"Document inventory and execution status","purpose":"Inventory documents, schedules, annexes and amendments; separate draft, agreed, signed, counterpart, deed, variation and side letter.","outputs":["document register","execution record","missing material list"]},
+  {"id":"S04","name":"Structure, definitions, and precedence","purpose":"Map definitions, cross-references, order of precedence and incorporation of terms.","outputs":["clause map","definitions index","precedence analysis"]},
+  {"id":"S05","name":"Core obligations and performance","purpose":"Identify performance duties, standards, acceptance, dependencies and service levels.","outputs":["obligation schedule","performance findings"]},
+  {"id":"S06","name":"Payment, price, and financial terms","purpose":"Review price, invoicing, payment terms, interest, set-off and financial adjustments.","outputs":["payment summary","interest and set-off findings"]},
+  {"id":"S07","name":"Liability, indemnities, and insurance","purpose":"Review caps, exclusions, indemnities, guarantees, remedies and insurance.","outputs":["liability and indemnity matrix","insurance gap list"]},
+  {"id":"S08","name":"Term, termination, and exit","purpose":"Review term, renewal, termination rights, notice mechanics, exit and transition.","outputs":["termination checklist","notice tracker"]},
+  {"id":"S09","name":"Confidentiality, IP, data, and security","purpose":"Review confidentiality, IP ownership and licence, data protection, security and records.","outputs":["data and IP findings","security requirements"]},
+  {"id":"S10","name":"Regulatory, sanctions, and competition compliance","purpose":"Review sanctions, anti-bribery, competition, consumer, modern slavery and sector rules.","outputs":["compliance findings","screening and approval actions"]},
+  {"id":"S11","name":"Governing law, jurisdiction, and dispute resolution","purpose":"Review governing law, jurisdiction, arbitration, escalation and enforcement route.","outputs":["dispute-route analysis","governing law findings"]},
+  {"id":"S12","name":"Limitation and claim-route analysis","purpose":"Identify cause of action, instrument type, accrual and limitation checkpoints; flag conditions precedent.","outputs":["limitation record","claim-route checklist"]},
+  {"id":"S13","name":"Negotiation strategy and fallback options","purpose":"Set evidence-linked positions, fallbacks, concessions and escalation points.","outputs":["negotiation position paper","fallback matrix"]},
+  {"id":"S14","name":"Drafting, redline, and change log","purpose":"Prepare proposed wording, compare versions and record every change with rationale.","outputs":["redline change log","draft clauses"]},
+  {"id":"S15","name":"Signature readiness and post-signature handover","purpose":"List outstanding conditions, approvals, execution requirements and post-signature obligations without authorising action.","outputs":["signature readiness record","handover memo","obligation schedule"]}
+]

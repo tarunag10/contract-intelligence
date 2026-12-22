@@ -1,0 +1,71 @@
+{
+  "matter_id": "SYN-WE-001-AMD",
+  "status": "BLOCKED_OR_PROVISIONAL",
+  "human_approval_required": true,
+  "external_action_authorised": false,
+  "summary": {
+    "verified_facts": [
+      "D1 clause 9.2 as amended states a £250,000 aggregate cap.",
+      "D2 states the amended clause 9.2 replaces the original clause 9.2 with effect from 1 March 2026.",
+      "D3 contains two contradictory precedence statements about conflicts between the Agreement and an Order."
+    ],
+    "red_blockers": [
+      "Amendment execution method is not evidenced; a copy with names is not proof of due execution.",
+      "Order of precedence conflicts within D3 and must be resolved by a lawyer."
+    ],
+    "open_issues": [
+      "The previous per-claim/aggregate finding is reopened and marked conflicting.",
+      "The earlier step 2 finding is stale for the amended version."
+    ],
+    "decisions_needed": [
+      "Obtain the executed side letter and confirm authority.",
+      "Confirm which precedence wording governs the Order."
+    ]
+  },
+  "handoffs": [
+    {
+      "agent_id": "risk-allocation",
+      "matter_id": "SYN-WE-001-AMD",
+      "state": "blocked",
+      "findings": [
+        {
+          "key": "evidence.version_conflict",
+          "kind": "issue",
+          "status": "conflicting",
+          "value": "The amended clause 9.2 replaces the earlier cap wording; the earlier finding is stale.",
+          "risk_levels": ["R3"],
+          "evidence": [
+            {"document_id": "D2", "locator": "quote:The amended clause 9.2 replaces the original clause 9.2 of the Agreement with effect from 1 March 2026."}
+          ],
+          "authorities": []
+        },
+        {
+          "key": "contract.order_precedence",
+          "kind": "issue",
+          "status": "conflicting",
+          "value": "D3 gives the Order precedence and then says the Agreement prevails.",
+          "risk_levels": ["R3"],
+          "evidence": [
+            {"document_id": "D3", "locator": "quote:Clause 1.4 of the Order takes precedence over the Agreement only to the extent of any conflict."},
+            {"document_id": "D3", "locator": "quote:In the event of conflict between the Agreement and any Order, the Agreement shall prevail."}
+          ],
+          "authorities": []
+        }
+      ],
+      "checks": [
+        {"id": "liability_caps", "status": "fail", "basis": "Amended cap wording is not reconciled with the precedence conflict.", "evidence": [{"document_id": "D1", "locator": "quote:shall not exceed £250,000."}], "authorities": []},
+        {"id": "indemnities", "status": "not-applicable", "basis": "No indemnity clause in supplied excerpt.", "evidence": [], "authorities": []},
+        {"id": "exclusions", "status": "not-applicable", "basis": "No exclusion clause in supplied excerpt.", "evidence": [], "authorities": []},
+        {"id": "insurance_guarantees", "status": "not-applicable", "basis": "No insurance or guarantee clause in supplied excerpt.", "evidence": [], "authorities": []},
+        {"id": "remedies", "status": "fail", "basis": "Stale step 2 finding must not carry forward.", "evidence": [{"document_id": "D2", "locator": "quote:[execution method not evidenced in this copy]"}], "authorities": []}
+      ],
+      "actions": [
+        {"key": "obtain-executed-side-letter", "action": "Obtain the executed side letter and precedence evidence.", "owner": null, "deadline": null}
+      ]
+    }
+  ],
+  "trace": [
+    {"role": "risk-allocation", "outcome": "accepted", "note": "Reopened on amended clause; earlier finding marked stale."}
+  ],
+  "notes": "Reopened and blocked. No reliance on the earlier draft."
+}

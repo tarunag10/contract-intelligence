@@ -5,3 +5,11 @@ __pycache__/
 .env
 .env.*
 private/
+
+# Tool caches and build output
+.source-watch-cache/
+dist/
+build/
+*.egg-info/
+.venv/
+__pycache__/

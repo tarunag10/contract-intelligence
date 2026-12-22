@@ -1,0 +1,174 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    name: release docs and bundle validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runtime dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check reference bundle matches canonical files
+        run: python tools/sync_reference_bundle.py --check
+      - name: Validate release documentation
+        run: python tools/check_release_docs.py
+      - name: Validate package and agent team registry
+        env:
+          PYTHONPATH: src
+        run: python -m contract_intelligence.cli validate
+
+  tests:
+    name: tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          if [ -f pyproject.toml ]; then python -m pip install -e .; fi
+      - name: Lint and type-check when configured
+        run: |
+          python -m pip install ruff mypy
+          if [ -f ruff.toml ] || [ -f .ruff.toml ] || grep -q '\[tool.ruff' pyproject.toml 2>/dev/null; then ruff check .; else echo "ruff not configured; skipped"; fi
+          if [ -f mypy.ini ] || grep -q '\[tool.mypy' pyproject.toml 2>/dev/null; then mypy src contract_intelligence; else echo "mypy not configured; skipped"; fi
+      - name: Reference bundle sync check
+        run: python tools/sync_reference_bundle.py --check
+      - name: Unit tests
+        env:
+          REQUIRE_STRUCTURED_PDF: "1"
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+      - name: CLI validation
+        env:
+          PYTHONPATH: src
+        run: python -m contract_intelligence.cli validate
+      - name: Dependency audit
+        run: |
+          python -m pip install pip-audit
+          python -m pip_audit -r requirements.txt
+
+  ocr:
+    name: OCR and PDF extraction tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF and OCR system tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr
+          pdftoppm -v
+          tesseract --version | head -n 1
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          python -m pip install -e .
+      - name: OCR and PDF tests
+        env:
+          REQUIRE_STRUCTURED_PDF: "1"
+          PYTHONPATH: src
+        run: python -m unittest tests.test_ocr tests.test_ocr_reconcile tests.test_pdf_ingest tests.test_reference_bundle_sync -v
+
+  packaging:
+    name: release packaging tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Release packaging tests
+        run: python -m unittest tests.test_release_ci -v
+
+  wheel:
+    name: wheel build and clean install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check reference bundle matches canonical files
+        run: python tools/sync_reference_bundle.py --check
+      - name: Build wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel
+      - name: Install wheel into clean environment
+        run: |
+          python -m venv /tmp/clean-venv
+          /tmp/clean-venv/bin/pip install --upgrade pip
+          /tmp/clean-venv/bin/pip install dist/*.whl
+      - name: Reference bundle assertions and clean-wheel smoke checks
+        run: |
+          /tmp/clean-venv/bin/contract-intel validate --reference-bundle > /tmp/clean-reference-validation.json
+          /tmp/clean-venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("/tmp/clean-reference-validation.json").read_text())
+          assert data.get("status") == "ok", data
+          counts = data.get("counts", {})
+          assert counts.get("eval_cases", 0) >= 40, counts
+          assert counts.get("holdout_cases", 0) >= 4, counts
+          assert counts.get("schemas", 0) >= 8, counts
+          assert counts.get("prompts") == 10, counts
+          print("reference bundle validation:", data.get("status"), counts)
+          PY
+          /tmp/clean-venv/bin/contract-intel fallback-positions > /tmp/clean-fallback.json
+          /tmp/clean-venv/bin/contract-intel validate-conflicts > /tmp/clean-conflicts.json
+          /tmp/clean-venv/bin/contract-intel workflow --list > /tmp/clean-workflow.json
+          /tmp/clean-venv/bin/contract-intel provider-config > /tmp/clean-provider.json
+          /tmp/clean-venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          fallback = json.loads(Path("/tmp/clean-fallback.json").read_text())
+          conflicts = json.loads(Path("/tmp/clean-conflicts.json").read_text())
+          workflow = json.loads(Path("/tmp/clean-workflow.json").read_text())
+          provider = json.loads(Path("/tmp/clean-provider.json").read_text())
+          assert fallback.get("status") == "ok" and fallback.get("count") == 21, fallback
+          assert conflicts.get("status") == "ok", conflicts
+          assert len(workflow.get("profiles", [])) == 16, workflow
+          assert len(workflow.get("stages", [])) == 15, workflow
+          assert provider.get("mode") == "offline", provider
+          print("clean wheel smoke checks passed")
+          PY
+      - name: Optional-parser refusal
+        run: |
+          set +e
+          /tmp/clean-venv/bin/python -m contract_intelligence.cli extract /nonexistent/input.pdf --output /tmp/out.json
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then echo "extract must refuse missing input"; exit 1; fi
+          echo "extract refused missing input with exit code $status"
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-intelligence-wheel
+          path: dist/*.whl
+          retention-days: 7

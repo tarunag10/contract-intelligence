@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "note": "Draft negotiation guidance only. This is not a statement of law, not legal advice and not approval of any wording. Verify the actual clause, governing law, parties and current authority with a qualified solicitor at point of use. Commercial preferences are separated from legal requirements inside each rationale.",
+  "internal_guidance_only": true,
+  "review_status": "unverified_at_point_of_use",
+  "entries": [
+    {
+      "clause_id": "PB-LIAB-CAP",
+      "preferred": "Draft position: cap liability at fees paid in the preceding 12 months, with agreed carve-outs for fraud, death or personal injury, and IP indemnities.",
+      "acceptable": "Draft position: a higher cap (for example 2x fees or the insurance limit) or a super-cap for data, IP and confidentiality, applied mutually where possible.",
+      "fallback": "Draft position: separate caps by claim type with a clear aggregate cap, provided the cap and carve-out interaction is written out.",
+      "walk_away": "Uncapped liability for the supplier or uncapped consequential loss for either party.",
+      "rationale": "Commercial preference: keep exposure insurable and proportionate to fees. Legal requirement to verify at point of use: wording, statutory controls, party status and governing law may limit or override the cap.",
+      "concession_sought": "Ask for mutual application, clearer carve-outs or an insurance certificate in return for accepting a higher cap.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-LIAB-CONSEQUENTIAL",
+      "preferred": "Draft position: mutual exclusion of indirect and consequential loss, with defined carve-outs for the agreed categories.",
+      "acceptable": "Draft position: carve-outs limited to specified categories of loss, with a capped super-limit for those categories.",
+      "fallback": "Draft position: a mutual exclusion of consequential loss with an express definition of direct loss and a short carve-out list.",
+      "walk_away": "An exclusion that also removes direct loss, or that removes liability for death, personal injury or fraud.",
+      "rationale": "Commercial preference: avoid uncertain indirect exposure while keeping the exclusion mutual. Legal requirement to verify at point of use: the exact words used, mandatory statutory controls and the governing law.",
+      "concession_sought": "Ask for mutual wording and a narrower carve-out list in return for accepting a capped super-limit.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-INDEMNITY-IP",
+      "preferred": "Draft position: supplier indemnity for third-party IP infringement claims, subject to prompt notice, control of defence and exclusions for customer modifications and use outside scope.",
+      "acceptable": "Draft position: capped IP indemnity with customer mitigation duties, a right to procure or modify, and clear exclusions.",
+      "fallback": "Draft position: IP indemnity limited to the supplier's software or deliverables, subject to notice, defence control and a stated cap.",
+      "walk_away": "Uncapped indemnity with no notice or control conditions, or a mutual open-ended indemnity.",
+      "rationale": "Commercial preference: allocate IP risk to the party best placed to control it. Legal requirement to verify at point of use: exact scope, conditions, exclusions and interaction with liability caps and insurance.",
+      "concession_sought": "Ask for customer mitigation obligations, a procurement or modification right, and clarity on how the cap applies.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-INDEMNITY-GENERAL",
+      "preferred": "Draft position: specific indemnities tied to identified third-party claims with procedural conditions and a stated cap.",
+      "acceptable": "Draft position: indemnity capped and subject to notice, defence control and mitigation.",
+      "fallback": "Draft position: a narrower indemnity limited to named claim types, with a claims notice period and a cap.",
+      "walk_away": "A broad indemnity for all losses, including the indemnified party's own negligence or losses beyond the stated trigger.",
+      "rationale": "Commercial preference: pay only for identified risks that the other party controls. Legal requirement to verify at point of use: whether the indemnity bypasses caps or exclusions, and whether the trigger is enforceable.",
+      "concession_sought": "Ask for a cap, a notice period and an exclusion for the indemnified party's own acts or omissions in return for the indemnity.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-INSURANCE",
+      "preferred": "Draft position: supplier maintains specified insurance types and limits and provides evidence on request.",
+      "acceptable": "Draft position: reasonable commercial limits with an annual certificate and notice of cancellation.",
+      "fallback": "Draft position: evidence of cover at signing and on reasonable request, with the types and limits listed in a schedule.",
+      "walk_away": "A bare promise to insure with no type, limit or evidence, or reliance on unverified cover.",
+      "rationale": "Commercial preference: insurance supports the risk allocation but does not replace contractual controls. Legal requirement to verify at point of use: the actual policy, exclusions, limits and renewal terms.",
+      "concession_sought": "Ask for an annual certificate and notice of cancellation in return for accepting standard commercial limits.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-GUARANTEE",
+      "preferred": "Draft position: parent guarantee executed as a deed, with clear obligations, cap and enforcement mechanics.",
+      "acceptable": "Draft position: a limited guarantee or letter of credit with an agreed expiry and clear drawdown or claim mechanics.",
+      "fallback": "Draft position: a guarantee limited to stated obligations and duration, subject to execution and authority evidence.",
+      "walk_away": "A guarantee signed by one director without witnessing or authority evidence where a deed is required.",
+      "rationale": "Commercial preference: obtain parent support without open-ended exposure. Legal requirement to verify at point of use: execution method, witnessing, signatory authority and capacity.",
+      "concession_sought": "Ask for a cap and expiry date in return for accepting a parent guarantee instead of a letter of credit.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-EXCLUSIVITY",
+      "preferred": "Draft position: narrow exclusivity limited by territory, product and performance targets, with a remedy for missed targets.",
+      "acceptable": "Draft position: non-exclusive with volume commitments or a right of first refusal.",
+      "fallback": "Draft position: exclusivity limited to a defined territory and period, with minimum performance thresholds and a conversion right.",
+      "walk_away": "Unlimited exclusivity with no performance remedy or no competition-law review.",
+      "rationale": "Commercial preference: secure channel focus without losing distribution options. Legal requirement to verify at point of use: competition-law risk, market share, duration and territory.",
+      "concession_sought": "Ask for volume commitments or a right of first refusal in return for any exclusivity period.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-RPM",
+      "preferred": "Draft position: supplier may recommend resale prices without binding minimum prices.",
+      "acceptable": "Draft position: recommended retail prices only, with an express statement that resellers set their own prices.",
+      "fallback": "Draft position: a maximum resale price only where lawful and justified, with competition counsel review.",
+      "walk_away": "A binding minimum resale price or fixed resale price.",
+      "rationale": "Commercial preference: protect brand positioning without controlling resale prices. Legal requirement to verify at point of use: competition-law controls, agency status and any exemption.",
+      "concession_sought": "Ask for recommended pricing and brand support instead of any fixed or minimum resale price.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-TERMINATION-CONVENIENCE",
+      "preferred": "Draft position: either party on 90 days' written notice, with accrued rights and payment for work performed.",
+      "acceptable": "Draft position: 30 to 60 days' written notice with wind-down and transition assistance.",
+      "fallback": "Draft position: termination on 30 days' notice, with payment for committed work and a defined transition period.",
+      "walk_away": "Immediate termination without notice or without payment for committed work.",
+      "rationale": "Commercial preference: keep an exit route with enough time to transition. Legal requirement to verify at point of use: notice mechanics, notice clause, deemed receipt and accrued rights wording.",
+      "concession_sought": "Ask for transition assistance or a longer notice period in return for accepting a shorter exit right.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-TERMINATION-BREACH",
+      "preferred": "Draft position: material breach with a 30-day cure period, plus defined insolvency events.",
+      "acceptable": "Draft position: a shorter cure period for payment breach and a longer cure period for non-payment breach.",
+      "fallback": "Draft position: termination for material breach after written notice and a cure period, with defined insolvency triggers.",
+      "walk_away": "Termination on any breach however trivial with no cure period.",
+      "rationale": "Commercial preference: avoid termination for minor or curable issues. Legal requirement to verify at point of use: materiality wording, cure period, notice wording and insolvency definition.",
+      "concession_sought": "Ask for a cure period and a materiality qualifier in return for accepting a broader list of insolvency events.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-CHANGE-CONTROL",
+      "preferred": "Draft position: termination or consent right on change of control of a party, defined by reference to voting control.",
+      "acceptable": "Draft position: notification obligation only, or consent not unreasonably withheld.",
+      "fallback": "Draft position: notice of a change of control with a limited consent right for named competitors.",
+      "walk_away": "An undefined control test or automatic termination with no notice.",
+      "rationale": "Commercial preference: preserve the bargain without blocking ordinary group reorganisations. Legal requirement to verify at point of use: the exact control definition, group structure and consent wording.",
+      "concession_sought": "Ask for a group reorganisation carve-out or a notification-only right in return for accepting a consent right.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-ASSIGNMENT",
+      "preferred": "Draft position: no assignment without prior written consent, with permitted group assignment and subcontracting on notice.",
+      "acceptable": "Draft position: consent not unreasonably withheld, with novation for transfers of obligations.",
+      "fallback": "Draft position: consent for assignment, permitted group assignment on notice, and subcontracting on notice with liability remaining.",
+      "walk_away": "Unrestricted assignment or unrestricted subcontracting of core obligations.",
+      "rationale": "Commercial preference: keep the contracting party and performance quality stable. Legal requirement to verify at point of use: the different effects of assignment, novation and subcontracting.",
+      "concession_sought": "Ask for consent not unreasonably withheld and permitted group assignment in return for accepting a notice obligation.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-NOTICES",
+      "preferred": "Draft position: written notice by named method to named address, with deemed receipt on a business day and a fallback address.",
+      "acceptable": "Draft position: email plus hard copy for termination notices, with deemed receipt rules.",
+      "fallback": "Draft position: named email and postal addresses, with deemed receipt on the next business day and a fallback address.",
+      "walk_away": "Notices may be given by any means to any address, or only to a stale address.",
+      "rationale": "Commercial preference: make notices easy to send and prove. Legal requirement to verify at point of use: current addresses, permitted methods, deemed receipt and business-day definition.",
+      "concession_sought": "Ask for email notice with a hard-copy follow-up for termination in return for accepting a defined deemed receipt rule.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-FORCE-MAJEURE",
+      "preferred": "Draft position: enumerated event list with a catch-all, notice condition and mitigation duty.",
+      "acceptable": "Draft position: a broader event list with a long-stop termination right.",
+      "fallback": "Draft position: listed events plus a catch-all, notice within a short period, mitigation duty and a long-stop right.",
+      "walk_away": "Silent exclusion of foreseeable events or no long-stop termination right.",
+      "rationale": "Commercial preference: allocate unforeseen disruption fairly without indefinite suspension. Legal requirement to verify at point of use: exact event list, notice condition, long-stop period and event facts.",
+      "concession_sought": "Ask for a long-stop termination right and a mitigation duty in return for accepting a broader event list.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-LIQUIDATED-DAMAGES",
+      "preferred": "Draft position: a genuine pre-estimate of loss linked to service levels, with caps and stated carve-outs from liability caps.",
+      "acceptable": "Draft position: service credits as the sole or exclusive remedy, with a review mechanism and a cap.",
+      "fallback": "Draft position: service credits with a stated cap and a review right, supported by a recorded pre-estimate basis.",
+      "walk_away": "A disproportionate penalty with no legitimate interest or no evidence of pre-estimate.",
+      "rationale": "Commercial preference: tie service failure to a predictable remedy. Legal requirement to verify at point of use: legitimate interest, proportionality, exact wording and contract value.",
+      "concession_sought": "Ask for a cap and a review mechanism in return for accepting service credits as the primary remedy.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-INTEREST",
+      "preferred": "Draft position: contractual interest on late undisputed invoices, without prejudice to statutory interest where applicable.",
+      "acceptable": "Draft position: statutory interest under the 1998 Act or a contractual rate of 8% over base.",
+      "fallback": "Draft position: simple contractual interest on late undisputed invoices at a stated rate, with a clear start date.",
+      "walk_away": "Interest at an uncertain or punitive rate, or a waiver of statutory rights without understanding.",
+      "rationale": "Commercial preference: encourage prompt payment without punitive exposure. Legal requirement to verify at point of use: invoice dates, payment terms, current statutory rate and qualifying debt status.",
+      "concession_sought": "Ask for a clear start date and an exclusion for disputed invoices in return for accepting a stated contractual rate.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-CONFIDENTIALITY",
+      "preferred": "Draft position: mutual obligations with carve-outs for prior knowledge, public domain, legal compulsion and permitted recipients, with a reasonable duration.",
+      "acceptable": "Draft position: 2 to 5 years for general information, with longer protection for trade secrets and personal data.",
+      "fallback": "Draft position: mutual confidentiality with standard carve-outs, a permitted recipient list and a stated term.",
+      "walk_away": "A one-way perpetual obligation with no carve-outs.",
+      "rationale": "Commercial preference: protect information without unnecessary perpetual restrictions. Legal requirement to verify at point of use: scope, carve-outs, duration, return and deletion wording, and data protection duties.",
+      "concession_sought": "Ask for mutual wording and standard carve-outs in return for accepting a longer term for trade secrets.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-DATA-PROCESSING",
+      "preferred": "Draft position: written processor terms meeting UK GDPR Art 28, with defined instructions, security, subprocessor controls, assistance, deletion and audit rights.",
+      "acceptable": "Draft position: customer standard DPA where the controller and processor roles remain accurate.",
+      "fallback": "Draft position: processor terms with a subprocessor list, security schedule, breach notice, deletion duty and a transfer mechanism.",
+      "walk_away": "A processor clause naming the wrong controller, unlimited subprocessor rights, or a transfer with no mechanism.",
+      "rationale": "Commercial preference: use a familiar DPA without losing operational flexibility. Legal requirement to verify at point of use: party roles, processing instructions, subprocessors, transfer mechanism and security measures.",
+      "concession_sought": "Ask for a defined subprocessor approval route and a transfer mechanism in return for accepting the customer's standard DPA.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-SANCTIONS",
+      "preferred": "Draft position: mutual compliance representations, anti-bribery covenants, suspension and termination rights and audit information rights.",
+      "acceptable": "Draft position: supplier compliance representation plus notification of a designation or investigation.",
+      "fallback": "Draft position: compliance representation, notification duty and a suspension right pending investigation.",
+      "walk_away": "A weak compliance clause with unverified party ownership or red-flag payments.",
+      "rationale": "Commercial preference: keep proportionate controls without overburdening operations. Legal requirement to verify at point of use: party and ownership information, sanctions screening and payment or commission facts.",
+      "concession_sought": "Ask for notification of designation and a suspension right in return for accepting a lighter audit-information clause.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-DISPUTE-RESOLUTION",
+      "preferred": "Draft position: England and Wales law, escalation to senior representatives, then courts or arbitration with a named seat and rules.",
+      "acceptable": "Draft position: exclusive jurisdiction of the English courts with a carve-out for urgent relief.",
+      "fallback": "Draft position: England and Wales law and a single named forum, seat and rules, with an escalation step before formal proceedings.",
+      "walk_away": "England law with exclusive foreign court, or two arbitration institutions with no seat.",
+      "rationale": "Commercial preference: keep disputes predictable and local where possible. Legal requirement to verify at point of use: governing law, jurisdiction or arbitration clause, seat, institution and parties' domicile.",
+      "concession_sought": "Ask for a named seat and rules and an urgent-relief carve-out in return for accepting an escalation step.",
+      "review_status": "unverified_at_point_of_use"
+    },
+    {
+      "clause_id": "PB-ENTIRE-AGREEMENT",
+      "preferred": "Draft position: entire agreement clause covering the written terms, with a non-reliance statement that does not attempt to exclude fraud.",
+      "acceptable": "Draft position: entire agreement with an express carve-out for misrepresentation liability.",
+      "fallback": "Draft position: entire agreement clause limited to the written terms, with an express non-reliance carve-out and no exclusion of fraud.",
+      "walk_away": "A clause purporting to exclude all liability for misrepresentation or fraud.",
+      "rationale": "Commercial preference: make the written contract the reliable record of the deal. Legal requirement to verify at point of use: exact wording, any alleged representation, negotiation history and claim type.",
+      "concession_sought": "Ask for an express misrepresentation carve-out in return for accepting a non-reliance statement limited to the written terms.",
+      "review_status": "unverified_at_point_of_use"
+    }
+  ]
+}

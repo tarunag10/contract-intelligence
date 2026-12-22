@@ -1,0 +1,96 @@
+name: contractreview-verification
+
+on:
+  push:
+    paths:
+      - "formal/**"
+      - "formal-bridge/**"
+      - "knowledge/authorities/**"
+      - "knowledge/workflows/**"
+      - "tools/**"
+      - "tests/**"
+      - ".github/workflows/contractreview-verification.yml"
+  pull_request:
+    paths:
+      - "formal/**"
+      - "formal-bridge/**"
+      - "knowledge/authorities/**"
+      - "knowledge/workflows/**"
+      - "tools/**"
+      - "tests/**"
+      - ".github/workflows/contractreview-verification.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    name: Lean build, audit and bridge verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Lean toolchain from formal/lean-toolchain
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install pinned Lean toolchain
+        working-directory: formal
+        run: |
+          elan toolchain install "$(cat lean-toolchain)"
+          lake env lean --version
+      - name: Reject forbidden Lean commands
+        run: |
+          if grep -rnE '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*axiom[[:space:]]' formal --include='*.lean'; then
+            echo "forbidden command found in Lean sources"; exit 1
+          fi
+      - name: Build Lean project
+        working-directory: formal
+        run: |
+          lake build
+          lake env lean ContractReview.lean
+      - name: Axiom audit
+        working-directory: formal
+        run: |
+          lake env lean Audit.lean > /tmp/contract-axioms.txt
+          cat /tmp/contract-axioms.txt
+          cd ..
+          python3 formal-bridge/check_axioms.py /tmp/contract-axioms.txt --formal-dir formal
+      - name: Bridge unit tests
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s formal-bridge/tests -v
+      - name: Bridge real-binary tests
+        env:
+          CONTRACTREVIEW_REQUIRE_REAL_BINARY: "1"
+        run: python -m unittest discover -s formal-bridge/tests -v
+      - name: Bridge inventory and example verify
+        run: |
+          python formal-bridge/contractreview_bridge.py inventory
+          python formal-bridge/contractreview_bridge.py verify formal-bridge/examples/two-clauses.json
+      - name: Knowledge baseline drift report
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          baseline = json.loads(Path("formal-bridge/knowledge-baseline.json").read_text())
+          rules = json.loads(Path("knowledge/authorities/rules.json").read_text())
+          entries = rules if isinstance(rules, list) else rules.get("rules", [])
+          live = {r["id"]: r for r in entries if isinstance(r, dict) and "id" in r}
+          baseline_ids = set(baseline.get("rules", {}).keys() if isinstance(baseline.get("rules"), dict) else [])
+          print("baseline rules:", sorted(baseline_ids))
+          print("live rules:", sorted(live))
+          print("added:", sorted(set(live) - baseline_ids))
+          print("removed:", sorted(baseline_ids - set(live)))
+          PY
+      - name: Upload axiom and drift artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contractreview-verification
+          path: /tmp/contract-axioms.txt
+          retention-days: 7
+          if-no-files-found: warn

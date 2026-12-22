@@ -1,0 +1,14 @@
+{
+  "name": "contract-intelligence-marketplace",
+  "owner": {
+    "name": "Contract Intelligence"
+  },
+  "plugins": [
+    {
+      "name": "contract-intelligence",
+      "source": ".",
+      "version": "1.0.0",
+      "description": "Supervised, evidence-gated England and Wales contract intelligence toolkit"
+    }
+  ]
+}

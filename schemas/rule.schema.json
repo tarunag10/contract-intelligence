@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/rule.schema.json",
+  "title": "Authority rule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "proposition",
+    "source_id",
+    "authority_url",
+    "reference",
+    "authority_type",
+    "jurisdiction",
+    "effective_date",
+    "applicability",
+    "transitional_or_scope_note",
+    "last_verified_date",
+    "verification_status",
+    "legal_reviewer_approved"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "proposition": {
+      "type": "string"
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "authority_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "reference": {
+      "type": "string"
+    },
+    "authority_type": {
+      "type": "string"
+    },
+    "jurisdiction": {
+      "type": "string"
+    },
+    "effective_date": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "applicability": {
+      "type": "string"
+    },
+    "transitional_or_scope_note": {
+      "type": "string"
+    },
+    "last_verified_date": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "verification_status": {
+      "type": "string"
+    },
+    "legal_reviewer_approved": {
+      "type": "boolean"
+    }
+  }
+}

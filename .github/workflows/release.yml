@@ -1,0 +1,137 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  verify:
+    name: Verify tag, manifests and tests
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check tag matches metadata
+        id: version
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, tomllib
+          from pathlib import Path
+          tag = os.environ["GITHUB_REF_NAME"]
+          if not tag.startswith("v"):
+              raise SystemExit(f"unexpected tag format: {tag}")
+          version = tag[1:]
+          versions = {"pyproject.toml": tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]}
+          for name in (
+              "plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json",
+              ".cursor-plugin/plugin.json", "gemini-extension.json",
+          ):
+              if Path(name).exists():
+                  versions[name] = json.loads(Path(name).read_text()).get("version")
+          bad = {k: v for k, v in versions.items() if v != version}
+          if bad:
+              raise SystemExit(f"version mismatch against tag {tag}: {bad} ({versions})")
+          Path(os.environ["GITHUB_OUTPUT"]).write_text(f"version={version}\n")
+          print("version", version)
+          PY
+      - name: Install dependencies and run tests
+        env:
+          REQUIRE_STRUCTURED_PDF: "1"
+          PYTHONPATH: src
+        run: |
+          python -m pip install -r requirements-dev.txt
+          if [ -d formal-bridge/tests ]; then (cd formal-bridge && python -m unittest discover -s tests -v); fi
+          python -m unittest discover -s tests -v
+      - name: Reference bundle sync check
+        run: python tools/sync_reference_bundle.py --check
+      - name: Release packaging tests
+        run: python -m unittest tests.test_release_ci -v
+      - name: Release documentation check
+        run: python tools/check_release_docs.py
+
+  build:
+    name: Build archive, checksum, SBOM and provenance
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build immutable archive
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          python tools/package_release.py --commit "$GITHUB_SHA" --version "$VERSION" --output-dir dist
+          cat dist/*.sha256
+          (cd dist && sha256sum -c *.sha256)
+      - name: Generate SPDX SBOM
+        uses: anchore/sbom-action@v0.17.8
+        with:
+          path: .
+          format: spdx-json
+          output-file: dist/contract-intelligence-skill.spdx.json
+          artifact-name: contract-intelligence-spdx-sbom
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/*.zip"
+      - name: Upload release artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artefacts
+          path: |
+            dist/*.zip
+            dist/*.sha256
+            dist/*.spdx.json
+          retention-days: 7
+
+  publish:
+    name: Publish GitHub release
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-artefacts
+          path: dist
+      - name: Publish without clobbering existing assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          ls -l dist
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            existing=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+            for file in dist/*; do
+              name=$(basename "$file")
+              if printf '%s\n' "$existing" | grep -qxF "$name"; then
+                echo "Refusing to overwrite existing release asset: $name"
+                exit 1
+              fi
+            done
+          else
+            gh release create "$TAG" --verify-tag --title "Contract Intelligence $VERSION" --notes "See CHANGELOG.md. Software checks and synthetic evals are not legal approval."
+          fi
+          gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY"

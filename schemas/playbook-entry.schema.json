@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/playbook-entry.schema.json",
+  "title": "Clause playbook entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "clause_id",
+    "clause_family",
+    "market_position",
+    "fallback_position",
+    "unacceptable_position",
+    "rationale",
+    "risk_tags",
+    "approval_role",
+    "mandatory_evidence"
+  ],
+  "properties": {
+    "clause_id": {
+      "type": "string"
+    },
+    "clause_family": {
+      "type": "string"
+    },
+    "market_position": {
+      "type": "string"
+    },
+    "fallback_position": {
+      "type": "string"
+    },
+    "unacceptable_position": {
+      "type": "string"
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "risk_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "approval_role": {
+      "type": "string"
+    },
+    "mandatory_evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
