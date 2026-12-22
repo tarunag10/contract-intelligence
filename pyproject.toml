@@ -30,6 +30,7 @@ contract_intelligence = [
   "reference/knowledge/agents/*.json",
   "reference/knowledge/agents/*.md",
   "reference/knowledge/agents/evals/*.json",
+  "reference/knowledge/agents/evals/*.md",
   "reference/knowledge/agents/prompts/*.md",
   "reference/schemas/*.json",
 ]
@@ -37,6 +38,9 @@ contract_intelligence = [
 [tool.ruff]
 line-length = 140
 target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E9", "F"]
 
 [tool.mypy]
 python_version = "3.10"

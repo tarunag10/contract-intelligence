@@ -54,6 +54,10 @@ jobs:
           python -m pip install -r requirements-dev.txt
           if [ -d formal-bridge/tests ]; then (cd formal-bridge && python -m unittest discover -s tests -v); fi
           python -m unittest discover -s tests -v
+      - name: Reference bundle sync check
+        run: python tools/sync_reference_bundle.py --check
+      - name: Release packaging tests
+        run: python -m unittest tests.test_release_ci -v
       - name: Release documentation check
         run: python tools/check_release_docs.py
 
@@ -74,6 +78,7 @@ jobs:
         run: |
           python tools/package_release.py --commit "$GITHUB_SHA" --version "$VERSION" --output-dir dist
           cat dist/*.sha256
+          (cd dist && sha256sum -c *.sha256)
       - name: Generate SPDX SBOM
         uses: anchore/sbom-action@v0.17.8
         with:

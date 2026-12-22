@@ -12,11 +12,11 @@ Counts below are checked against the live validator by `python tools/check_relea
 | profiles | 16 |
 | stages | 15 |
 | authorities | 45 |
-| eval_cases | 58 |
+| eval_cases | 64 |
 | roles | 10 |
 | templates | 29 |
 | prompts | 10 |
-| schemas | 7 |
+| schemas | 8 |
 | workflows | 15 |
 <!-- FEATURE-INVENTORY:END -->
 
@@ -31,6 +31,7 @@ Counts below are checked against the live validator by `python tools/check_relea
 7. Isolated Lean 4 formal layer and Python bridge with an independent oracle.
 8. CI, monitoring, release and documentation checks.
 9. Security and authority boundaries.
+10. Quality tools: quote verification, cross-reference resolution, issue precedence, completeness, chronology, ranked fallback positions, draft memo and redline export, local draft review page, trace and cost log, provider configuration, stronger evaluations, source maintenance and cross-border routing.
 
 ## Boundaries
 

@@ -17,8 +17,9 @@ import json
 import os
 import re
 import sys
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 try:
     from .eval_grader import (
@@ -33,11 +34,16 @@ except ImportError:  # pragma: no cover - module execution fallback
         validate_cases,
     )
 
+_team: Any = None
 try:
-    from . import team as _team
+    from . import team as _team_module
+
+    _team = _team_module
 except Exception:  # pragma: no cover - team module may be built in parallel
     try:
-        from contract_intelligence import team as _team  # type: ignore
+        from contract_intelligence import team as _team_module  # type: ignore
+
+        _team = _team_module
     except Exception:
         _team = None
 

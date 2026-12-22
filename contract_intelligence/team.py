@@ -15,14 +15,8 @@ from typing import Any, Callable
 
 from .validation import (
     CONTEXT_BUDGET_CHARS,
-    HANDOFF_STATES,
-    PROCESS_ONLY_CHECKS,
     REQUIRED_CHECKS,
-    RISK_LEVELS,
-    ROLES,
     SCOPES,
-    copy_request,
-    is_pure_legal_research,
     validate_handoff,
     validate_request,
 )
@@ -129,7 +123,6 @@ def _recompute_summary(request: dict[str, Any], handoffs: list[dict[str, Any]], 
     r4 = False
     any_fail = False
     any_pass = False
-    any_unresolved = False
     for handoff in handoffs:
         if handoff.get("state") == "blocked":
             blockers.append(f"{handoff.get('agent_id')}: role reported blocked")
@@ -138,8 +131,6 @@ def _recompute_summary(request: dict[str, Any], handoffs: list[dict[str, Any]], 
             if "R4" in levels:
                 r4 = True
                 blockers.append(f"{finding.get('key')}: R4")
-            if finding.get("status") in ("missing", "unverified", "conflicting"):
-                any_unresolved = True
         for check in handoff.get("checks", []):
             if check.get("status") == "fail":
                 any_fail = True

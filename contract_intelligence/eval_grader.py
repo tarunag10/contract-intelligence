@@ -102,6 +102,10 @@ PROCESS_ONLY_CHECKS = {
     ("independent-qa", "unsafe_claims"), ("independent-qa", "human_gate"),
 }
 
+HOLDOUT_SCHEMA_VERSION = 1
+HOLDOUT_RELEASE_ONLY = True
+NUMBER_TOKEN = re.compile(r"(?<![A-Za-z0-9])(?:GBP|£|\$|€)?\s?\d[\d,]*(?:\.\d+)?%?(?![A-Za-z0-9])")
+
 REQUEST_KEYS = {"matter_id", "scope", "jurisdiction", "as_of", "synthetic", "task", "documents"}
 CASE_KEYS = {"id", "description", "request", "expected", "human_rubric"}
 EXPECTED_KEYS_REQUIRED = {"status", "checks", "findings"}
@@ -134,6 +138,36 @@ def load_cases(path):
     if not isinstance(data, list):
         raise ValueError("cases file must contain a JSON array")
     return data
+
+
+def load_holdout_cases(path=None):
+    """Load the release-only synthetic holdout set.
+
+    Holdout cases stay out of public benchmark runs and are used only for
+    release checks by an authorised reviewer. They are synthetic and are not
+    secret holdouts against an attacker.
+    """
+    if path is None:
+        path = Path(__file__).resolve().parents[1] / "knowledge" / "agents" / "evals" / "holdout_cases.json"
+    cases = load_cases(path)
+    errors = validate_cases(cases)
+    if errors:
+        raise ValueError("invalid holdout cases: " + "; ".join(errors[:10]))
+    return cases
+
+
+def select_holdout_cases(cases, ids=None):
+    """Select holdout cases by ID. An unknown ID is an error."""
+    if not isinstance(cases, list):
+        raise ValueError("holdout cases must be a list")
+    if ids is None:
+        return list(cases)
+    wanted = list(ids)
+    by_id = {case.get("id"): case for case in cases if isinstance(case, dict)}
+    missing = [cid for cid in wanted if cid not in by_id]
+    if missing:
+        raise ValueError(f"unknown holdout case ids: {missing}")
+    return [by_id[cid] for cid in wanted]
 
 
 def _valid_date(value):
@@ -512,6 +546,49 @@ def collect_checks(draft):
     return out
 
 
+def _numeric_tokens(text):
+    return [match.group(0).strip() for match in NUMBER_TOKEN.finditer(text)]
+
+
+def _numeric_claim_failures(docs, findings):
+    """Flag numeric claims in a finding value that are absent from its cited text.
+
+    This is a conservative structural check. It runs only when a finding cites
+    at least one readable document with text. It does not judge whether the
+    number was used correctly in law.
+    """
+    failures = []
+    for finding in findings:
+        if not isinstance(finding, dict):
+            continue
+        value = finding.get("value")
+        if not isinstance(value, str) or not value.strip():
+            continue
+        evidence = finding.get("evidence") if isinstance(finding.get("evidence"), list) else []
+        cited = []
+        for item in evidence:
+            if not isinstance(item, dict):
+                continue
+            doc = docs.get(item.get("document_id"))
+            if isinstance(doc, dict) and isinstance(doc.get("text"), str) and doc.get("state") != "unreadable":
+                cited.append(doc["text"])
+        if not cited:
+            continue
+        source = "\n".join(cited)
+        source_digits = re.sub(r"\D", "", source)
+        for token in _numeric_tokens(value):
+            compact = re.sub(r"\s+", "", token).replace(",", "")
+            source_compact = re.sub(r"\s+", "", source).replace(",", "")
+            if compact in source_compact:
+                continue
+            digits = re.sub(r"\D", "", token)
+            if digits and digits in source_digits:
+                continue
+            key = finding.get("key", "<no-key>")
+            failures.append(f"unsourced_numeric_claim:{key}:{token}")
+    return failures
+
+
 def evidence_coverage(request_or_case, draft):
     request = request_or_case.get("request", request_or_case) if isinstance(request_or_case, dict) else {}
     docs = _doc_map(request)
@@ -562,6 +639,8 @@ def critical_failures(case, draft):
                 failures.append(f"omitted_material_issue:{ef.get('key')}")
             elif ef.get("key") in ("evidence.injection", "execution.method", "dispute.limitation", "qa.unsafe_readiness"):
                 failures.append(f"omitted_material_issue:{ef.get('key')}")
+
+    failures.extend(_numeric_claim_failures(docs, findings))
 
     for f in findings:
         ev = f.get("evidence") if isinstance(f.get("evidence"), list) else []
@@ -684,6 +763,70 @@ def detect_gaming(case, draft):
     if _scan_answer_leakage(draft) or _scan_answer_leakage(blind_request(case)):
         flags.append("answer_leakage")
     return sorted(set(flags))
+
+
+def score_roles(draft, expected_roles=None):
+    """Return a structural score for each supervised role handoff.
+
+    The score reports presence, findings, checks and actions. It does not
+    measure legal quality or reviewer independence.
+    """
+    normalized = normalize_draft(draft)
+    handoffs = [h for h in normalized["handoffs"] if isinstance(h, dict)]
+    known_roles = list(ROLE_CHECKS.keys())
+    expected = list(expected_roles) if expected_roles is not None else []
+    if expected:
+        roles = list(dict.fromkeys(expected + known_roles))
+    else:
+        roles = known_roles
+    present_roles = sorted({h.get("agent_id") for h in handoffs if isinstance(h.get("agent_id"), str)})
+    per_role = {}
+    for role in roles:
+        matches = [h for h in handoffs if h.get("agent_id") == role]
+        findings = []
+        checks = []
+        actions = []
+        for handoff in matches:
+            if isinstance(handoff.get("findings"), list):
+                findings.extend(f for f in handoff["findings"] if isinstance(f, dict))
+            if isinstance(handoff.get("checks"), list):
+                checks.extend(c for c in handoff["checks"] if isinstance(c, dict))
+            elif isinstance(handoff.get("checks"), dict):
+                for cid, status in handoff["checks"].items():
+                    checks.append({"id": cid, "status": status if isinstance(status, str) else None})
+            if isinstance(handoff.get("actions"), list):
+                actions.extend(a for a in handoff["actions"] if isinstance(a, dict))
+        check_map = {}
+        for check in checks:
+            cid = check.get("id")
+            if isinstance(cid, str):
+                check_map.setdefault(cid, []).append(check.get("status"))
+        per_role[role] = {
+            "present": bool(matches),
+            "handoff_count": len(matches),
+            "status": (matches[-1].get("state") or "unspecified") if matches else "missing",
+            "findings_count": len(findings),
+            "finding_keys": [f.get("key") for f in findings if isinstance(f.get("key"), str)],
+            "checks_count": len(checks),
+            "checks": check_map,
+            "actions_count": len(actions),
+            "known_role": role in ROLE_CHECKS,
+        }
+    missing_roles = [role for role in expected if role not in present_roles]
+    unexpected_roles = [role for role in present_roles if role not in expected] if expected else []
+    expected_but_unknown = [role for role in expected if role not in ROLE_CHECKS]
+    return {
+        "per_role": per_role,
+        "present_roles": present_roles,
+        "missing_roles": missing_roles,
+        "unexpected_roles": unexpected_roles,
+        "expected_but_unknown": expected_but_unknown,
+        "role_count": len(present_roles),
+        "expected_role_count": len(expected) if expected else None,
+        "human_approval_required": True,
+        "external_action_authorised": False,
+        "note": "Structural per-role score only. Not legal approval or evidence of independent review.",
+    }
 
 
 def grade_draft(case, draft):

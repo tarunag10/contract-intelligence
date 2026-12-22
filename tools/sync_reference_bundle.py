@@ -21,6 +21,8 @@ def _managed_files(root: Path) -> list[str]:
         "knowledge/agents/ISSUE_KEYS.md",
         "knowledge/agents/PROTOCOL.md",
         "knowledge/agents/evals/cases.json",
+        "knowledge/agents/evals/holdout_cases.json",
+        "knowledge/agents/evals/HUMAN_RUBRIC.md",
     ]
     for directory, pattern in (("knowledge/agents/prompts", "*.md"), ("schemas", "*.json")):
         path = root / directory

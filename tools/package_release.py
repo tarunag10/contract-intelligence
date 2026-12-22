@@ -9,18 +9,15 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import io
 import json
 import os
-import re
-import stat
 import subprocess
 import sys
-import tarfile
 import tempfile
 import tomllib
 import zipfile
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -60,7 +57,7 @@ REQUIRED_MEMBERS = tuple(m for m in REQUIRED_MEMBERS if m != "knowledge/agent-pl
 BLOCKED_SUFFIXES = {".exe", ".dll", ".so", ".dylib", ".pyc", ".class", ".jar"}
 
 
-def fail(message: str) -> "NoReturn":
+def fail(message: str) -> NoReturn:
     print("Error:", message, file=sys.stderr)
     raise SystemExit(2)
 
@@ -109,9 +106,9 @@ def check_versions(members: dict[str, bytes]) -> str:
     return distinct[0]
 
 
-def load_commit(commit: str) -> tuple[str, dict[str, bytes]]:
-    resolved = git("rev-parse", "--verify", commit).decode().strip()
-    listing = git("ls-tree", "-r", "-z", resolved).split(b"\0")
+def load_commit(commit: str, root: Path = ROOT) -> tuple[str, dict[str, bytes]]:
+    resolved = git("rev-parse", "--verify", commit, cwd=root).decode().strip()
+    listing = git("ls-tree", "-r", "-z", resolved, cwd=root).split(b"\0")
     members: dict[str, bytes] = {}
     for entry in listing:
         if not entry:
@@ -132,7 +129,7 @@ def load_commit(commit: str) -> tuple[str, dict[str, bytes]]:
             fail(f"private or git metadata must not enter release: {name}")
         if any(name.lower().endswith(suffix) for suffix in BLOCKED_SUFFIXES):
             fail(f"unexpected binary file type in release: {name}")
-        blob = git("cat-file", "-p", f"{resolved}:{name}")
+        blob = git("cat-file", "-p", f"{resolved}:{name}", cwd=root)
         members[name] = blob
     return resolved, members
 
@@ -207,17 +204,20 @@ def build_archive(members: dict[str, bytes], version: str, commit: str, output_d
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build an immutable source release archive from a Git commit")
     parser.add_argument("--commit", default="HEAD", help="commit, tag or ref to package (default HEAD)")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "dist", help="directory for the archive")
+    parser.add_argument("--root", type=Path, default=ROOT, help="Git repository root (default: this repository)")
+    parser.add_argument("--output-dir", type=Path, default=None, help="directory for the archive (default: <root>/dist)")
     parser.add_argument("--version", help="expected version; must match metadata")
     parser.add_argument("--sbom", type=Path, help="optional SPDX JSON file to copy and hash next to the archive")
     args = parser.parse_args()
-    if not (ROOT / ".git").exists():
+    root = args.root.resolve()
+    output_dir = args.output_dir.resolve() if args.output_dir is not None else root / "dist"
+    if not (root / ".git").exists():
         fail("not a git checkout")
-    resolved, members = load_commit(args.commit)
+    resolved, members = load_commit(args.commit, root)
     version = validate_members(members)
     if args.version and args.version != version:
         fail(f"--version {args.version} != metadata version {version}")
-    archive, digest_path = build_archive(members, version, resolved, args.output_dir.resolve())
+    archive, digest_path = build_archive(members, version, resolved, output_dir)
     if args.sbom:
         sbom = args.sbom.resolve()
         if not sbom.is_file():

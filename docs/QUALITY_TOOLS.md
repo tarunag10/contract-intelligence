@@ -1,0 +1,40 @@
+# Quality tools and review aids
+
+These tools support supervised review of England and Wales contracts. They are offline by default, create draft output only, and never sign, send, file, terminate, waive, admit, settle, pay or approve anything. Every output carries `human_approval_required: true` and `external_action_authorised: false`. Software checks and synthetic evaluations are not legal approval.
+
+## Evidence checking
+
+- `contract-intel verify-quotes MATTER.json` — checks each quoted citation (maximum 500 characters) against supplied document text. It reports exact, whitespace-normalised, missing, ambiguous, overlong and unsupported citations. It does not authenticate sources or normalise numbers or negation.
+- `contract-intel resolve-references MATTER.json` — builds a clause and schedule reference graph. It reports resolved, broken, ambiguous, circular and self references.
+- `contract-intel check-completeness MATTER.json` — uses keyword patterns to show which standard clause types appear and which were not found. The confidence labels are structural only.
+- `contract-intel build-chronology BUNDLE.json` — sorts dated documents, lists explicit overrides and flags undated or unclear-priority amendments.
+- `contract-intel route-cross-border MATTER.json` — flags foreign law, foreign forum, foreign party addresses and non-GBP currency for specialist review.
+
+## Issue and negotiation support
+
+- `contract-intel resolve-issues FINDINGS.json` — groups overlapping findings and selects one primary finding by fixed rules. The overlap rules are examples, not verified legal rules.
+- `contract-intel fallback-positions [--clause CLAUSE_ID]` — shows the ranked preferred, acceptable, fallback and walk-away positions for the clause playbook. All entries remain `unverified_at_point_of_use`.
+
+## Reports and local review
+
+- `contract-intel export-report MATTER.json OUTPUT --format md|html|json|docx` — writes a draft review memo and redline table. Existing files are never overwritten.
+- `contract-intel review-ui MATTER.json --html` — prints the local review page. Omit `--html` to serve it on loopback only (`127.0.0.1` by default). Non-local binds are refused.
+- `contract-intel apply-review-decision MATTER.json --finding-id ID --decision approve_draft|reject|needs_more_facts --output RECORD.json` — writes a draft review record. It takes no external action.
+
+## Traces, providers and source maintenance
+
+- `contract-intel trace-log-record TRACE.jsonl --role ROLE --check CHECK --runtime-ms MS` — appends a validated trace entry. Cost is reported only when the caller supplies rates; no prices are built in.
+- `contract-intel provider-config [CONFIG.json] [--role ROLE]` — shows the offline default or a validated provider configuration. Secret values are never stored. Live calls still require explicit approval, a model, a key environment variable and a call cap.
+- `contract-intel source-review-note CHANGES.json NOTE.md` — maps changed sources to affected rules and playbook entries. It refuses to write inside `knowledge/` and never edits canonical files.
+- `contract-intel check-currentness RULES.json --as-of YYYY-MM-DD` — checks supplied rule dates. Missing dates stay unverified; expired rules are flagged.
+- `contract-intel validate-conflicts` — validates the unverified conflict map at `knowledge/authorities/conflicts.json`.
+
+## Evaluation tools
+
+- `contract-intel mutation-check CASE.json DRAFT.json` — changes a quote, date, number or citation and checks that the grader catches the change.
+- `contract-intel noise-variants CASE_OR_DOC.json` — generates deterministic reflow, broken-table, hyphenation and OCR-confusion variants.
+- Release-only synthetic holdout cases are in `knowledge/agents/evals/holdout_cases.json`. The reviewer template is in `knowledge/agents/evals/HUMAN_RUBRIC.md`.
+
+## Limits
+
+Pattern checks can miss unusual wording or false-positive on quoted material. Completeness and chronology results depend on supplied text and dates. Cross-border and precedence outputs are routing aids only. Every finding and draft requires qualified solicitor review, and current law must be checked at point of use.

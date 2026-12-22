@@ -7,6 +7,7 @@ on:
       - "formal-bridge/**"
       - "knowledge/authorities/**"
       - "knowledge/workflows/**"
+      - "tools/**"
       - "tests/**"
       - ".github/workflows/contractreview-verification.yml"
   pull_request:
@@ -15,6 +16,7 @@ on:
       - "formal-bridge/**"
       - "knowledge/authorities/**"
       - "knowledge/workflows/**"
+      - "tools/**"
       - "tests/**"
       - ".github/workflows/contractreview-verification.yml"
 
@@ -28,10 +30,18 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Set up Lean toolchain from formal/lean-toolchain
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install pinned Lean toolchain
+        working-directory: formal
+        run: |
+          elan toolchain install "$(cat lean-toolchain)"
+          lake env lean --version
       - name: Reject forbidden Lean commands
         run: |
           if grep -rnE '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*axiom[[:space:]]' formal --include='*.lean'; then
@@ -48,14 +58,15 @@ jobs:
           lake env lean Audit.lean > /tmp/contract-axioms.txt
           cat /tmp/contract-axioms.txt
           cd ..
-          python3 formal-bridge/check_axioms.py /tmp/contract-axioms.txt
+          python3 formal-bridge/check_axioms.py /tmp/contract-axioms.txt --formal-dir formal
       - name: Bridge unit tests
-        run: python -m pip install -r requirements.txt && python -m unittest discover -s formal-bridge/tests -v
-      - name: Bridge real-binary tests
-        working-directory: formal
         run: |
-          cd ..
-          CONTRACTREVIEW_REQUIRE_REAL_BINARY=1 python -m unittest discover -s formal-bridge/tests -v
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s formal-bridge/tests -v
+      - name: Bridge real-binary tests
+        env:
+          CONTRACTREVIEW_REQUIRE_REAL_BINARY: "1"
+        run: python -m unittest discover -s formal-bridge/tests -v
       - name: Bridge inventory and example verify
         run: |
           python formal-bridge/contractreview_bridge.py inventory

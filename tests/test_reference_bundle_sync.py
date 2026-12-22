@@ -1,5 +1,3 @@
-import json
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -22,6 +20,8 @@ def make_mini_tree(base: Path) -> Path:
         "knowledge/agents/ISSUE_KEYS.md": "evidence.missing\n",
         "knowledge/agents/PROTOCOL.md": "# Protocol\n",
         "knowledge/agents/evals/cases.json": "[]\n",
+        "knowledge/agents/evals/holdout_cases.json": "[]\n",
+        "knowledge/agents/evals/HUMAN_RUBRIC.md": "# Human rubric\n",
         "knowledge/agents/prompts/contract-ingestion.md": "# Role\n",
         "schemas/handoff.schema.json": '{"type": "object"}\n',
     }

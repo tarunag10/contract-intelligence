@@ -1,7 +1,6 @@
 """Live package validation used by the CLI and release-document checks."""
 from __future__ import annotations
 
-import json
 import tomllib
 from datetime import date
 from pathlib import Path
@@ -347,12 +346,13 @@ def validate_package(root: str | Path | None = None, today: date | None = None) 
         seen_case_ids: set[str] = set()
         required_ids = {f"CI-{i:02d}" for i in range(1, 37)}
         case_ids: set[str] = set()
+        validate_case: Any = None
         try:
-            from .eval_grader import validate_case
+            from .eval_grader import validate_case as _validate_case
 
+            validate_case = _validate_case
             grader_available = True
         except Exception:  # noqa: BLE001
-            validate_case = None
             grader_available = False
         for i, case in enumerate(cases):
             if not isinstance(case, dict):
@@ -429,6 +429,8 @@ REFERENCE_FIXED_FILES = (
     "knowledge/agents/ISSUE_KEYS.md",
     "knowledge/agents/PROTOCOL.md",
     "knowledge/agents/evals/cases.json",
+    "knowledge/agents/evals/holdout_cases.json",
+    "knowledge/agents/evals/HUMAN_RUBRIC.md",
 )
 
 
@@ -492,6 +494,12 @@ def validate_reference_bundle(bundle_root: str | Path | None = None) -> dict[str
     errors: list[str] = []
     registry = _load(root, "knowledge/agents/registry.json", errors)
     cases = _load(root, "knowledge/agents/evals/cases.json", errors)
+    holdout = _load(root, "knowledge/agents/evals/holdout_cases.json", errors)
+    rubric_path = root / "knowledge/agents/evals/HUMAN_RUBRIC.md"
+    if not rubric_path.is_file():
+        errors.append("bundled human rubric is missing")
+    if isinstance(holdout, list) and len(holdout) < 4:
+        errors.append("bundled holdout cases must number at least 4")
     if isinstance(registry, dict):
         roles = registry.get("roles")
         if not isinstance(roles, list) or len(roles) != 10:
@@ -534,7 +542,13 @@ def validate_reference_bundle(bundle_root: str | Path | None = None) -> dict[str
     return {
         "status": "ok" if not errors else "failed",
         "bundle_root": str(root),
-        "counts": {"roles": len(registry.get("roles", [])) if isinstance(registry, dict) else 0, "eval_cases": len(cases) if isinstance(cases, list) else 0, "schemas": len(schema_paths), "prompts": prompt_count},
+        "counts": {
+            "roles": len(registry.get("roles", [])) if isinstance(registry, dict) else 0,
+            "eval_cases": len(cases) if isinstance(cases, list) else 0,
+            "holdout_cases": len(holdout) if isinstance(holdout, list) else 0,
+            "schemas": len(schema_paths),
+            "prompts": prompt_count,
+        },
         "errors": errors,
         "note": "Reference-bundle structural validation only; not legal approval.",
     }

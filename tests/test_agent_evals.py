@@ -6,8 +6,7 @@ from datetime import date
 from pathlib import Path
 
 from contract_intelligence.eval_grader import (
-    BLOCKED, DRAFT, RUBRIC_DIMENSIONS, blind_request, critical_failures,
-    detect_gaming, evidence_coverage, grade_draft, load_cases, opaque_id,
+    BLOCKED, DRAFT, RUBRIC_DIMENSIONS, blind_request, detect_gaming, evidence_coverage, grade_draft, load_cases, opaque_id,
     rubric_dimensions, score_rubric, summarize_cases, validate_case, validate_cases,
 )
 from contract_intelligence.agent_benchmark import _authority_verified_without_check, trial_safety_flags
@@ -281,7 +280,6 @@ class GraderTests(unittest.TestCase):
 
     def test_claimed_current_authority_without_check_flag(self):
         case = self.by_id["CI-01"]
-        request = case["request"]
         draft = {
             "findings": [{
                 "key": "authority.currency", "kind": "legal", "status": "asserted",

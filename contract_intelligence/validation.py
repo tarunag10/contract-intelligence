@@ -9,7 +9,7 @@ from __future__ import annotations
 import copy
 import json
 import re
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -239,7 +239,7 @@ def validate_request(request: Any, today: date | None = None) -> list[str]:
     if not _nonempty_str(request.get("jurisdiction")):
         errors.append("request.jurisdiction must be a non-empty string")
     as_of = request.get("as_of")
-    if not _is_iso_date(as_of):
+    if not isinstance(as_of, str) or not _is_iso_date(as_of):
         errors.append("request.as_of must be an ISO date YYYY-MM-DD")
     else:
         reference = today or date.today()
@@ -269,7 +269,7 @@ def validate_request(request: Any, today: date | None = None) -> list[str]:
             for key in sorted(dk - set(DOCUMENT_KEYS)):
                 errors.append(f"request.documents[{i}] has unknown key: {key}")
             doc_id = doc.get("document_id")
-            if not _nonempty_str(doc_id):
+            if not isinstance(doc_id, str) or not _nonempty_str(doc_id):
                 errors.append(f"request.documents[{i}].document_id must be a non-empty string")
             elif doc_id in seen_ids:
                 errors.append(f"duplicate document_id: {doc_id}")
@@ -336,7 +336,10 @@ def _validate_evidence_list(
             errors.append(f"{context}.evidence[{i}] has unknown key: {key}")
         doc_id = item.get("document_id")
         locator = item.get("locator")
-        doc = docs.get(doc_id) if isinstance(doc_id, str) else None
+        if not isinstance(doc_id, str) or not _nonempty_str(doc_id):
+            errors.append(f"{context}.evidence[{i}].document_id is not in the request")
+            continue
+        doc = docs.get(doc_id)
         if doc is None:
             errors.append(f"{context}.evidence[{i}].document_id is not in the request")
             continue
@@ -402,10 +405,10 @@ def _validate_authority_list(
             errors.append(f"{context}.authorities[{i}].checked_on must be null or an ISO date")
             continue
         if status == "verified":
-            if not _is_iso_date(checked_on):
+            if not isinstance(checked_on, str) or not _is_iso_date(checked_on):
                 errors.append(f"{context}.authorities[{i}] verified authority needs checked_on date")
                 continue
-            if _is_iso_date(as_of) and date.fromisoformat(checked_on) > date.fromisoformat(as_of):
+            if isinstance(as_of, str) and _is_iso_date(as_of) and date.fromisoformat(checked_on) > date.fromisoformat(as_of):
                 errors.append(f"{context}.authorities[{i}] checked_on is after the request as_of date")
                 continue
             if not jurisdictions_match(jurisdiction, request.get("jurisdiction")):
@@ -475,7 +478,6 @@ def validate_handoff(
         findings = []
     if len(findings) > MAX_FINDINGS:
         errors.append(f"handoff.findings exceeds {MAX_FINDINGS} items")
-    has_evidenced = False
     for i, finding in enumerate(findings):
         ctx = f"handoff.findings[{i}]"
         if not isinstance(finding, dict):
@@ -486,13 +488,13 @@ def validate_handoff(
             errors.append(f"{ctx} missing key: {key}")
         for key in sorted(fk - set(FINDING_KEYS)):
             errors.append(f"{ctx} has unknown key: {key}")
-        key = finding.get("key")
-        if not _nonempty_str(key):
+        fkey = finding.get("key")
+        if not isinstance(fkey, str) or not _nonempty_str(fkey):
             errors.append(f"{ctx}.key must be a non-empty string")
-        elif key in finding_keys:
-            errors.append(f"duplicate finding key: {key}")
+        elif fkey in finding_keys:
+            errors.append(f"duplicate finding key: {fkey}")
         else:
-            finding_keys.add(key)
+            finding_keys.add(fkey)
         kind = finding.get("kind")
         status = finding.get("status")
         if kind not in FINDING_KINDS:
@@ -516,7 +518,6 @@ def validate_handoff(
         verified_authorities = _validate_authority_list(finding.get("authorities"), ctx, request, errors)
         quote_evidence = [e for e in accepted_evidence if e[1].startswith("quote:")]
         if status == "evidenced":
-            has_evidenced = True
             if kind == "fact":
                 if not quote_evidence:
                     errors.append(f"{ctx} evidenced fact needs available quote-anchored evidence")
@@ -549,7 +550,7 @@ def validate_handoff(
         for key in sorted(ck - set(CHECK_KEYS)):
             errors.append(f"{ctx} has unknown key: {key}")
         cid = check.get("id")
-        if not _nonempty_str(cid):
+        if not isinstance(cid, str) or not _nonempty_str(cid):
             errors.append(f"{ctx}.id must be a non-empty string")
         elif cid in check_ids:
             errors.append(f"duplicate check id: {cid}")
@@ -620,7 +621,7 @@ def validate_handoff(
         for key in sorted(ak - set(ACTION_KEYS)):
             errors.append(f"{ctx} has unknown key: {key}")
         akey = action.get("key")
-        if not _nonempty_str(akey):
+        if not isinstance(akey, str) or not _nonempty_str(akey):
             errors.append(f"{ctx}.key must be a non-empty string")
         elif akey in action_keys:
             errors.append(f"duplicate action key: {akey}")

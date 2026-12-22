@@ -26,11 +26,11 @@ These counts are checked against the live validator by `python tools/check_relea
 | profiles | 16 |
 | stages | 15 |
 | authorities | 45 |
-| eval_cases | 58 |
+| eval_cases | 64 |
 | roles | 10 |
 | templates | 29 |
 | prompts | 10 |
-| schemas | 7 |
+| schemas | 8 |
 | workflows | 15 |
 <!-- FEATURE-INVENTORY:END -->
 
@@ -51,7 +51,7 @@ These counts are checked against the live validator by `python tools/check_relea
 ## Documentation
 
 - [Setup](docs/SETUP.md) · [Quick start](docs/QUICKSTART.md) · [Limitations](docs/LIMITATIONS.md)
-- [Feature inventory](docs/FEATURE_INVENTORY.md) · [Source verification](docs/SOURCE_VERIFICATION.md) · [Maintenance](docs/MAINTENANCE.md)
+- [Feature inventory](docs/FEATURE_INVENTORY.md) · [Quality tools](docs/QUALITY_TOOLS.md) · [Source verification](docs/SOURCE_VERIFICATION.md) · [Maintenance](docs/MAINTENANCE.md)
 - [Release runbook](docs/RELEASE_RUNBOOK.md) · [Private sync checklist](docs/PRIVATE_SYNC_CHECKLIST.md) · [Practitioner handover](docs/PRACTITIONER_HANDOVER.md) · [Worked example](docs/WORKED_EXAMPLE.md)
 - [Fictional NDA walkthrough](examples/nda/README.md) · [Worked example files](examples/worked-example/README.md) · [Platform setup](docs/PLATFORMS.md) · [Architecture](docs/ARCHITECTURE.md) · [Validation](docs/VALIDATION.md)
 

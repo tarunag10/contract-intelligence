@@ -1,7 +1,6 @@
 """Exact-decimal bounded calculations for liability caps and interest."""
 from __future__ import annotations
 
-from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Any
 

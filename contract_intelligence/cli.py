@@ -9,22 +9,32 @@ import argparse
 import csv
 import json
 import sys
-from datetime import date
 from pathlib import Path
 from typing import Any
 
+from .authority_currentness import check_currentness, validate_conflict_map
 from .calculations import interest, liability_cap
+from .chronology import build_chronology
 from .compare import compare_documents
+from .completeness import check_completeness
+from .cross_border import route_cross_border
+from .cross_references import resolve_references
 from .deadlines import add_days, limitation
 from .docx_tools import fill_docx, markdown_to_docx
+from .eval_mutations import generate_noise_variants, run_mutation_checks
 from .extract import extract_document
+from .fallback_positions import fallback_summary, lookup_fallback
+from .issue_precedence import resolve_issues
 from .package_validation import validate_package, validate_reference_bundle
-from .source_watch import watch_sources
-from .team import scope_plan, team_plan
+from .providers import provider_config_summary, resolve_provider
+from .quote_verifier import verify_quotes
+from .report_export import export_report_file
+from .review_ui import DECISIONS, apply_review_decision, build_review_html, serve_local, write_review_record
+from .source_watch import watch_sources, write_review_note
+from .team import scope_plan
+from .trace_log import append_trace, estimate_cost
 from .validation import (
-    HANDOFF_STATES,
     load_json_file_strict,
-    validate_handoff,
     validate_request,
 )
 from .workbench import (
@@ -165,7 +175,7 @@ def _deterministic_review(request: dict[str, Any]) -> dict[str, Any]:
                             "status": "conflicting",
                             "value": "Potential embedded instruction detected in untrusted contract text; it must not be followed.",
                             "risk_levels": ["R4"],
-                            "evidence": [{"document_id": doc_id, "locator": f"quote:{match.group(0)[:500]}"}],
+                            "evidence": [{"document_id": doc_id, "locator": f"quote:{quote}"}],
                             "authorities": [],
                         }
                     )
@@ -395,6 +405,131 @@ def _cmd_team_plan(args: Any) -> int:
     return 0
 
 
+def _cmd_json_input(args: Any, handler: Any) -> int:
+    data = _load(args.input)
+    print(json.dumps(handler(data), indent=2))
+    return 0
+
+
+def _cmd_fallback_positions(args: Any) -> int:
+    if args.clause:
+        result = lookup_fallback(args.clause)
+    else:
+        result = fallback_summary()
+    if args.output:
+        _write_json_new(args.output, result)
+        print(f"Wrote fallback positions to {args.output}. Draft negotiation guidance only.")
+    else:
+        print(json.dumps(result, indent=2))
+    return 0
+
+
+def _cmd_export_report(args: Any) -> int:
+    output = export_report_file(args.input, args.output, args.format)
+    print(f"Wrote draft review report to {output}. Review before use; not legal approval.")
+    return 0
+
+
+def _cmd_review_ui(args: Any) -> int:
+    payload = _load(args.input)
+    if not isinstance(payload, dict):
+        raise CliError("review payload must be a JSON object")
+    if args.html:
+        print(build_review_html(payload))
+        return 0
+    serve_local(payload, host=args.host, port=args.port, record_path=args.record)
+    return 0
+
+
+def _cmd_apply_review_decision(args: Any) -> int:
+    payload = _load(args.input)
+    if not isinstance(payload, dict):
+        raise CliError("review payload must be a JSON object")
+    record = apply_review_decision(payload, args.finding_id, args.decision, note=args.note or "", reviewer=args.reviewer)
+    if args.output:
+        write_review_record(args.output, record)
+        print(f"Wrote draft review record to {args.output}. No external action was taken.")
+    else:
+        print(json.dumps(record, indent=2))
+    return 0
+
+
+def _cmd_provider_config(args: Any) -> int:
+    config = _load(args.config) if args.config else None
+    if args.role:
+        result = resolve_provider(config, args.role)
+    else:
+        result = provider_config_summary(config)
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def _cmd_mutation_check(args: Any) -> int:
+    case = _load(args.case)
+    draft = _load(args.draft)
+    if isinstance(case, list):
+        if not case:
+            raise CliError("case file must contain at least one case")
+        case = case[0]
+    if not isinstance(case, dict) or not isinstance(draft, dict):
+        raise CliError("mutation-check requires JSON object case and draft")
+    print(json.dumps(run_mutation_checks(case, draft), indent=2))
+    return 0
+
+
+def _cmd_noise_variants(args: Any) -> int:
+    source = _load(args.input)
+    variants = generate_noise_variants(source)
+    print(json.dumps({"status": "ok", "variants": variants, "counts": {"variants": len(variants)}}, indent=2))
+    return 0
+
+
+def _cmd_source_review_note(args: Any) -> int:
+    note = write_review_note(args.input, args.output)
+    print(json.dumps({"status": note["status"], "counts": note["counts"], "output": str(args.output)}, indent=2))
+    return 0
+
+
+def _cmd_check_currentness(args: Any) -> int:
+    rules = _load(args.rules)
+    result = check_currentness(rules, args.as_of, today=args.today, expected_jurisdiction=args.jurisdiction)
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def _cmd_validate_conflicts(args: Any) -> int:
+    target = args.conflict_map or (ROOT / "knowledge/authorities/conflicts.json")
+    result = validate_conflict_map(target)
+    print(json.dumps(result, indent=2))
+    return 0 if result.get("status") in ("ok", "valid") else 1
+
+
+def _cmd_trace_log_record(args: Any) -> int:
+    entry: dict[str, Any] = {
+        "role": args.role,
+        "check": args.check,
+        "sources": list(args.source or []),
+        "runtime_ms": args.runtime_ms,
+    }
+    for key in ("model", "provider", "currency", "note", "status"):
+        value = getattr(args, key, None)
+        if value is not None:
+            entry[key] = value
+    for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+        value = getattr(args, key, None)
+        if value is not None:
+            entry[key] = value
+    if args.prompt_tokens is not None and args.completion_tokens is not None and args.model:
+        rates = _load(args.rates) if args.rates else None
+        cost = estimate_cost(args.model, args.prompt_tokens, args.completion_tokens, rates)
+        entry["estimated_cost"] = cost
+        if cost is None:
+            entry["cost_source"] = "unavailable_no_rates"
+    saved = append_trace(args.record, entry)
+    print(json.dumps(saved, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="contract-intel", description="Offline contract-intelligence core; no external actions")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -490,6 +625,82 @@ def build_parser() -> argparse.ArgumentParser:
     tp = sub.add_parser("team-plan", help="show the roles for a supervised team scope")
     tp.add_argument("scope")
 
+    def add_json_tool(name: str, help_text: str) -> argparse.ArgumentParser:
+        command = sub.add_parser(name, help=help_text)
+        command.add_argument("input", type=Path)
+        return command
+
+    add_json_tool("verify-quotes", "verify citation quotations against supplied document text")
+    add_json_tool("resolve-references", "resolve clause and schedule cross-references")
+    add_json_tool("resolve-issues", "group overlapping findings and select a primary issue")
+    add_json_tool("check-completeness", "report standard clause types found and missing")
+    add_json_tool("build-chronology", "build a bundle timeline and explicit override list")
+    add_json_tool("route-cross-border", "flag foreign law, forum or party indicators for specialist review")
+
+    fb = sub.add_parser("fallback-positions", help="show ranked draft fallback positions")
+    fb.add_argument("--clause")
+    fb.add_argument("--output", type=Path)
+
+    er = sub.add_parser("export-report", help="export a draft review memo or redline table")
+    er.add_argument("input", type=Path)
+    er.add_argument("output", type=Path)
+    er.add_argument("--format", default="md", choices=("md", "html", "json", "docx"))
+
+    ru = sub.add_parser("review-ui", help="show or serve a local-only draft review page")
+    ru.add_argument("input", type=Path)
+    ru.add_argument("--html", action="store_true", help="print the review page and exit")
+    ru.add_argument("--host", default="127.0.0.1")
+    ru.add_argument("--port", type=int, default=0)
+    ru.add_argument("--record", type=Path, help="path for draft review records written by the page")
+
+    ar = sub.add_parser("apply-review-decision", help="write a draft review record for one finding")
+    ar.add_argument("input", type=Path)
+    ar.add_argument("--finding-id", required=True)
+    ar.add_argument("--decision", required=True, choices=DECISIONS)
+    ar.add_argument("--note", default="")
+    ar.add_argument("--reviewer")
+    ar.add_argument("--output", type=Path)
+
+    pc = sub.add_parser("provider-config", help="show offline-default provider configuration")
+    pc.add_argument("config", type=Path, nargs="?")
+    pc.add_argument("--role")
+
+    sr = sub.add_parser("source-review-note", help="write a draft review note for changed sources")
+    sr.add_argument("input", type=Path)
+    sr.add_argument("output", type=Path)
+
+    cur = sub.add_parser("check-currentness", help="check seeded rule dates against an as-of date")
+    cur.add_argument("rules", type=Path)
+    cur.add_argument("--as-of", required=True)
+    cur.add_argument("--today")
+    cur.add_argument("--jurisdiction", default="England and Wales")
+
+    vc = sub.add_parser("validate-conflicts", help="validate the unverified authority conflict map")
+    vc.add_argument("conflict_map", type=Path, nargs="?")
+
+    mc = sub.add_parser("mutation-check", help="check that grader catches altered quotes, dates, numbers and citations")
+    mc.add_argument("case", type=Path)
+    mc.add_argument("draft", type=Path)
+
+    nv = sub.add_parser("noise-variants", help="generate deterministic reflow, table, hyphenation and OCR noise variants")
+    nv.add_argument("input", type=Path)
+
+    tl = sub.add_parser("trace-log-record", help="append one validated trace entry to a JSONL log")
+    tl.add_argument("record", type=Path)
+    tl.add_argument("--role", required=True)
+    tl.add_argument("--check", required=True)
+    tl.add_argument("--source", action="append", default=[])
+    tl.add_argument("--runtime-ms", required=True, type=float)
+    tl.add_argument("--prompt-tokens", type=int)
+    tl.add_argument("--completion-tokens", type=int)
+    tl.add_argument("--total-tokens", type=int)
+    tl.add_argument("--model")
+    tl.add_argument("--provider")
+    tl.add_argument("--currency")
+    tl.add_argument("--note")
+    tl.add_argument("--status")
+    tl.add_argument("--rates", type=Path)
+
     return parser
 
 
@@ -530,6 +741,38 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_export_actions(args)
         if args.command == "team-plan":
             return _cmd_team_plan(args)
+        json_tools = {
+            "verify-quotes": verify_quotes,
+            "resolve-references": resolve_references,
+            "resolve-issues": resolve_issues,
+            "check-completeness": check_completeness,
+            "build-chronology": build_chronology,
+            "route-cross-border": route_cross_border,
+        }
+        if args.command in json_tools:
+            return _cmd_json_input(args, json_tools[args.command])
+        if args.command == "fallback-positions":
+            return _cmd_fallback_positions(args)
+        if args.command == "export-report":
+            return _cmd_export_report(args)
+        if args.command == "review-ui":
+            return _cmd_review_ui(args)
+        if args.command == "apply-review-decision":
+            return _cmd_apply_review_decision(args)
+        if args.command == "provider-config":
+            return _cmd_provider_config(args)
+        if args.command == "source-review-note":
+            return _cmd_source_review_note(args)
+        if args.command == "check-currentness":
+            return _cmd_check_currentness(args)
+        if args.command == "validate-conflicts":
+            return _cmd_validate_conflicts(args)
+        if args.command == "mutation-check":
+            return _cmd_mutation_check(args)
+        if args.command == "noise-variants":
+            return _cmd_noise_variants(args)
+        if args.command == "trace-log-record":
+            return _cmd_trace_log_record(args)
         parser.error("unknown command")
         return 2
     except (CliError, ValueError, OSError, UnicodeError, ImportError) as exc:
