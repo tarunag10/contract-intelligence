@@ -202,18 +202,18 @@ def build_report_json(payload: Any) -> dict[str, Any]:
 
 
 def _md_cell(value: Any) -> str:
-    text = _text(value).replace("|", "\\|").replace("\n", "<br>")
+    text = html.escape(_text(value), quote=False).replace("|", "\\|").replace("\n", "<br>")
     return text if text else " "
 
 
 def render_report_markdown(payload: Any) -> str:
     normalised = _normalise_payload(payload)
     lines: list[str] = ["# Draft contract review memo", ""]
-    lines.append(f"- **Status:** {normalised['status']}")
+    lines.append(f"- **Status:** {_md_cell(normalised['status'])}")
     if normalised["matter_id"]:
-        lines.append(f"- **Matter:** {normalised['matter_id']}")
+        lines.append(f"- **Matter:** {_md_cell(normalised['matter_id'])}")
     if normalised["scope"]:
-        lines.append(f"- **Scope:** {normalised['scope']}")
+        lines.append(f"- **Scope:** {_md_cell(normalised['scope'])}")
     for flag in _flag_lines():
         lines.append(f"- **{flag.split(':')[0]}:** {flag.split(':', 1)[1].strip()}")
     lines += ["", f"> {NOTE}", "", "## Findings", ""]
@@ -261,17 +261,20 @@ def render_report_markdown(payload: Any) -> str:
     lines += ["", "## Missing evidence and unresolved items", ""]
     if normalised["missing"]:
         for finding in normalised["missing"]:
-            lines.append(f"- **{_text(finding.get('key')) or 'unresolved'}** ({_text(finding.get('status'))}): {_text(finding.get('value'))}")
+            lines.append(
+                f"- **{_md_cell(finding.get('key')) or 'unresolved'}** "
+                f"({_md_cell(finding.get('status'))}): {_md_cell(finding.get('value'))}"
+            )
     else:
         lines.append("None recorded in the supplied payload. This does not prove completeness.")
     lines += ["", "## Actions", ""]
     if normalised["actions"]:
         for action in normalised["actions"]:
-            owner = _text(action.get("owner")) or "unassigned"
-            deadline = _text(action.get("deadline")) or "no deadline supplied"
-            role = _text(action.get("_role"))
+            owner = _md_cell(action.get("owner")) or "unassigned"
+            deadline = _md_cell(action.get("deadline")) or "no deadline supplied"
+            role = _md_cell(action.get("_role"))
             suffix = f" [{role}]" if role else ""
-            lines.append(f"- {_text(action.get('action'))}{suffix} (owner: {owner}; deadline: {deadline})")
+            lines.append(f"- {_md_cell(action.get('action'))}{suffix} (owner: {owner}; deadline: {deadline})")
     else:
         lines.append("No actions were supplied.")
     lines += ["", "## Draft flags", ""]

@@ -58,6 +58,8 @@ def validate_trace_entry(entry: Any) -> list[str]:
     for field in REQUIRED_FIELDS:
         if field not in entry:
             errors.append(f"trace entry missing key: {field}")
+    for field in sorted(set(entry) - ALLOWED_FIELDS):
+        errors.append(f"trace entry has unknown key: {field}")
     if not _is_nonempty_str(entry.get("role")):
         errors.append("trace entry role must be a non-empty string")
     if not _is_nonempty_str(entry.get("check")):

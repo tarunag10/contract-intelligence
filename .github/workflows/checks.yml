@@ -125,7 +125,7 @@ jobs:
           python -m venv /tmp/clean-venv
           /tmp/clean-venv/bin/pip install --upgrade pip
           /tmp/clean-venv/bin/pip install dist/*.whl
-      - name: Reference bundle assertions and agent-team validation
+      - name: Reference bundle assertions and clean-wheel smoke checks
         run: |
           /tmp/clean-venv/bin/contract-intel validate --reference-bundle > /tmp/clean-reference-validation.json
           /tmp/clean-venv/bin/python - <<'PY'
@@ -135,25 +135,28 @@ jobs:
           assert data.get("status") == "ok", data
           counts = data.get("counts", {})
           assert counts.get("eval_cases", 0) >= 40, counts
-          assert counts.get("schemas", 0) >= 7, counts
+          assert counts.get("holdout_cases", 0) >= 4, counts
+          assert counts.get("schemas", 0) >= 8, counts
           assert counts.get("prompts") == 10, counts
           print("reference bundle validation:", data.get("status"), counts)
           PY
+          /tmp/clean-venv/bin/contract-intel fallback-positions > /tmp/clean-fallback.json
+          /tmp/clean-venv/bin/contract-intel validate-conflicts > /tmp/clean-conflicts.json
+          /tmp/clean-venv/bin/contract-intel workflow --list > /tmp/clean-workflow.json
+          /tmp/clean-venv/bin/contract-intel provider-config > /tmp/clean-provider.json
           /tmp/clean-venv/bin/python - <<'PY'
-          import json, subprocess, sys
+          import json
           from pathlib import Path
-          import contract_intelligence
-          package_dir = Path(contract_intelligence.__file__).resolve().parent
-          print("package:", package_dir)
-          proc = subprocess.run([sys.executable, "-m", "contract_intelligence.cli", "validate"], capture_output=True, text=True)
-          if proc.returncode != 0:
-              raise SystemExit(f"validate failed: {proc.stdout}\n{proc.stderr}")
-          data = json.loads(proc.stdout)
-          counts = data.get("counts", {})
-          assert counts.get("roles") == 10, counts
-          assert counts.get("eval_cases", 0) >= 40, counts
-          assert counts.get("sources", 0) > 0, counts
-          print("validated counts:", counts)
+          fallback = json.loads(Path("/tmp/clean-fallback.json").read_text())
+          conflicts = json.loads(Path("/tmp/clean-conflicts.json").read_text())
+          workflow = json.loads(Path("/tmp/clean-workflow.json").read_text())
+          provider = json.loads(Path("/tmp/clean-provider.json").read_text())
+          assert fallback.get("status") == "ok" and fallback.get("count") == 21, fallback
+          assert conflicts.get("status") == "ok", conflicts
+          assert len(workflow.get("profiles", [])) == 16, workflow
+          assert len(workflow.get("stages", [])) == 15, workflow
+          assert provider.get("mode") == "offline", provider
+          print("clean wheel smoke checks passed")
           PY
       - name: Optional-parser refusal
         run: |

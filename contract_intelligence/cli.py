@@ -406,17 +406,28 @@ def _cmd_team_plan(args: Any) -> int:
     return 0
 
 
+def _result_exit(result: Any) -> int:
+    status = result.get("status") if isinstance(result, dict) else None
+    return 0 if status in ("ok", "no_cross_border_flag", "draft_review_note", "recorded") else 1
+
+
 def _cmd_json_input(args: Any, handler: Any) -> int:
     data = _load(args.input)
-    print(json.dumps(handler(data), indent=2))
-    return 0
+    result = handler(data)
+    print(json.dumps(result, indent=2))
+    return _result_exit(result)
 
 
 def _cmd_fallback_positions(args: Any) -> int:
     if args.clause:
         result = lookup_fallback(args.clause)
+        ok = isinstance(result, dict) and bool(result.get("clause_id"))
     else:
         result = fallback_summary()
+        ok = isinstance(result, dict) and result.get("status") == "ok"
+    if not ok:
+        print(json.dumps(result, indent=2))
+        return 1
     if args.output:
         _write_json_new(args.output, result)
         print(f"Wrote fallback positions to {args.output}. Draft negotiation guidance only.")
@@ -459,10 +470,11 @@ def _cmd_provider_config(args: Any) -> int:
     config = _load(args.config) if args.config else None
     if args.role:
         result = resolve_provider(config, args.role)
-    else:
-        result = provider_config_summary(config)
+        print(json.dumps(result, indent=2))
+        return 0
+    result = provider_config_summary(config)
     print(json.dumps(result, indent=2))
-    return 0
+    return _result_exit(result)
 
 
 def _cmd_mutation_check(args: Any) -> int:
@@ -474,28 +486,39 @@ def _cmd_mutation_check(args: Any) -> int:
         case = case[0]
     if not isinstance(case, dict) or not isinstance(draft, dict):
         raise CliError("mutation-check requires JSON object case and draft")
-    print(json.dumps(run_mutation_checks(case, draft), indent=2))
-    return 0
+    result = run_mutation_checks(case, draft)
+    print(json.dumps(result, indent=2))
+    clean = bool(result.get("baseline_passed")) and result.get("missed") == 0 and result.get("checked", 0) > 0
+    return 0 if clean else 1
 
 
 def _cmd_noise_variants(args: Any) -> int:
     source = _load(args.input)
     variants = generate_noise_variants(source)
-    print(json.dumps({"status": "ok", "variants": variants, "counts": {"variants": len(variants)}}, indent=2))
+    payload = {
+        "status": "ok",
+        "variants": variants,
+        "counts": {"variants": len(variants)},
+        "human_approval_required": True,
+        "external_action_authorised": False,
+        "draft_only": True,
+        "note": "Deterministic test variants only. They do not model real OCR accuracy or give legal advice.",
+    }
+    print(json.dumps(payload, indent=2))
     return 0
 
 
 def _cmd_source_review_note(args: Any) -> int:
     note = write_review_note(args.input, args.output)
     print(json.dumps({"status": note["status"], "counts": note["counts"], "output": str(args.output)}, indent=2))
-    return 0
+    return _result_exit(note)
 
 
 def _cmd_check_currentness(args: Any) -> int:
     rules = _load(args.rules)
     result = check_currentness(rules, args.as_of, today=args.today, expected_jurisdiction=args.jurisdiction)
     print(json.dumps(result, indent=2))
-    return 0
+    return 0 if result.get("all_in_force") else 1
 
 
 def _cmd_validate_conflicts(args: Any) -> int:

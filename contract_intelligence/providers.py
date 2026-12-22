@@ -117,7 +117,7 @@ def validate_provider_config(data: Any) -> list[str]:
                 errors.append(f"{ctx} must be an object")
                 continue
             ckeys = set(cfg.keys())
-            for key in sorted(ckeys - PROVIDER_KEYS):
+            for key in sorted(ckeys - PROVIDER_KEYS - {"api_key"}):
                 errors.append(f"{ctx} has unknown key: {key}")
             if not _nonempty_str(cfg.get("model")):
                 errors.append(f"{ctx}.model must be a non-empty string")
@@ -148,8 +148,10 @@ def validate_provider_config(data: Any) -> list[str]:
                 errors.append(f"{ctx} must be an object")
                 continue
             rkeys = set(cfg.keys())
-            for key in sorted(rkeys - ROLE_CONFIG_KEYS):
+            for key in sorted(rkeys - ROLE_CONFIG_KEYS - {"api_key"}):
                 errors.append(f"{ctx} has unknown key: {key}")
+            if "api_key" in rkeys:
+                errors.append(f"{ctx} must not store api_key; use api_key_env on the provider configuration")
             provider = cfg.get("provider")
             if provider not in MODES:
                 errors.append(f"{ctx}.provider must be one of: {', '.join(MODES)}")

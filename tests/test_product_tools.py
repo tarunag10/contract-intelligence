@@ -298,7 +298,7 @@ class ReviewUiTests(unittest.TestCase):
                 request = urllib.request.Request(
                     base + "/decision",
                     data=body,
-                    headers={"Content-Type": "application/json"},
+                    headers={"Content-Type": "application/json", "X-Review-Token": server.review_token},
                     method="POST",
                 )
                 with opener.open(request, timeout=5) as response:
@@ -318,7 +318,7 @@ class ReviewUiTests(unittest.TestCase):
                 bad_request = urllib.request.Request(
                     base + "/decision",
                     data=bad_body,
-                    headers={"Content-Type": "application/json"},
+                    headers={"Content-Type": "application/json", "X-Review-Token": server.review_token},
                     method="POST",
                 )
                 with self.assertRaises(urllib.error.HTTPError) as caught:

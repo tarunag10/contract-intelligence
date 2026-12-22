@@ -507,6 +507,30 @@ def validate_reference_bundle(bundle_root: str | Path | None = None) -> dict[str
         errors.append("bundled human rubric is missing")
     if isinstance(holdout, list) and len(holdout) < 4:
         errors.append("bundled holdout cases must number at least 4")
+    playbook = _load(root, "knowledge/clauses/playbook.json", errors)
+    fallback = _load(root, "knowledge/clauses/fallback-positions.json", errors)
+    conflicts = _load(root, "knowledge/authorities/conflicts.json", errors)
+    profiles = _load(root, "knowledge/workflows/profiles.json", errors)
+    stages = _load(root, "knowledge/workflows/stages.json", errors)
+    playbook_entries = playbook.get("entries") if isinstance(playbook, dict) else None
+    fallback_entries = fallback.get("entries") if isinstance(fallback, dict) else None
+    conflict_entries = conflicts.get("conflicts") if isinstance(conflicts, dict) else None
+    if not isinstance(playbook_entries, list) or not playbook_entries:
+        errors.append("bundled playbook must contain a non-empty entries list")
+    if not isinstance(fallback_entries, list) or not fallback_entries:
+        errors.append("bundled fallback positions must contain a non-empty entries list")
+    elif isinstance(playbook_entries, list):
+        playbook_ids = {e.get("clause_id") for e in playbook_entries if isinstance(e, dict)}
+        fallback_ids = {e.get("clause_id") for e in fallback_entries if isinstance(e, dict)}
+        missing_fallback = sorted(str(x) for x in playbook_ids - fallback_ids if x is not None)
+        if missing_fallback:
+            errors.append("bundled fallback positions miss playbook clauses: " + ", ".join(missing_fallback))
+    if not isinstance(conflict_entries, list) or not conflict_entries:
+        errors.append("bundled conflict map must contain a non-empty conflicts list")
+    if not isinstance(profiles, list) or not profiles:
+        errors.append("bundled workflow profiles must be a non-empty list")
+    if not isinstance(stages, list) or not stages:
+        errors.append("bundled workflow stages must be a non-empty list")
     if isinstance(registry, dict):
         roles = registry.get("roles")
         if not isinstance(roles, list) or len(roles) != 10:

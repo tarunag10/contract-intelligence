@@ -260,6 +260,7 @@ def validate_conflict_map(
             "errors": ["conflict map must be a JSON object"],
             "counts": {"conflicts": 0},
             "draft_only": True,
+            "human_approval_required": True,
             "human_review_required": True,
             "external_action_authorised": False,
         }
@@ -339,6 +340,7 @@ def validate_conflict_map(
             "review_status": CONFLICT_REVIEW_STATUS,
         },
         "draft_only": True,
+        "human_approval_required": True,
         "human_review_required": True,
         "external_action_authorised": False,
         "note": "Conflict map validation is structural. Each entry is a review trigger, not a legal conclusion.",

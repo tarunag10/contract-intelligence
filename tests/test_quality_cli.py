@@ -73,15 +73,15 @@ class QualityCliTests(unittest.TestCase):
             self.assertGreaterEqual(json.loads(out)["counts"]["resolved"], 1)
 
             code, out, _ = run_cli(["resolve-issues", str(matter)])
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 1)
             self.assertEqual(json.loads(out)["counts"]["groups"], 1)
 
             code, out, _ = run_cli(["check-completeness", str(matter)])
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 1)
             self.assertGreater(json.loads(out)["counts"]["found"], 0)
 
             code, out, _ = run_cli(["build-chronology", str(matter)])
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 1)
             self.assertEqual(json.loads(out)["counts"]["documents"], 1)
 
             foreign = write_json(base / "foreign.json", {
@@ -89,7 +89,7 @@ class QualityCliTests(unittest.TestCase):
                 "documents": [{"document_id": "D1", "text": "This agreement is governed by the laws of Singapore."}],
             })
             code, out, _ = run_cli(["route-cross-border", str(foreign)])
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 1)
             self.assertEqual(json.loads(out)["status"], "specialist_review_required")
 
     def test_fallback_provider_and_mutation_commands(self):
@@ -121,7 +121,7 @@ class QualityCliTests(unittest.TestCase):
                 "summary": {"human_approval_required": True, "external_action_authorised": False},
             })
             code, out, _ = run_cli(["mutation-check", str(case_path), str(draft_path)])
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 1)
             self.assertIn("checked", json.loads(out))
 
             code, out, _ = run_cli(["noise-variants", str(case_path)])

@@ -16,30 +16,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _managed_files(root: Path) -> list[str]:
-    files = [
-        "knowledge/agents/registry.json",
-        "knowledge/agents/ISSUE_KEYS.md",
-        "knowledge/agents/PROTOCOL.md",
-        "knowledge/agents/evals/cases.json",
-        "knowledge/agents/evals/holdout_cases.json",
-        "knowledge/agents/evals/HUMAN_RUBRIC.md",
-        "knowledge/authorities/source-index.json",
-        "knowledge/authorities/rules.json",
-        "knowledge/authorities/conflicts.json",
-        "knowledge/clauses/playbook.json",
-        "knowledge/clauses/fallback-positions.json",
-        "knowledge/workflows/profiles.json",
-        "knowledge/workflows/stages.json",
-    ]
-    for directory, pattern in (("knowledge/agents/prompts", "*.md"), ("schemas", "*.json")):
-        path = root / directory
-        if not path.is_dir():
+    repo = Path(__file__).resolve().parents[1]
+    if str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    from contract_intelligence.package_validation import reference_bundle_managed_files
+
+    for directory in ("knowledge/agents/prompts", "schemas"):
+        if not (root / directory).is_dir():
             raise SystemExit(f"canonical directory is missing: {directory}")
-        files.extend(
-            str(item.relative_to(root)).replace("\\", "/")
-            for item in sorted(path.glob(pattern))
-        )
-    return sorted(files)
+    return reference_bundle_managed_files(root)
 
 
 def sync(root: Path) -> dict:

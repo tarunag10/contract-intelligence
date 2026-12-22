@@ -7,9 +7,11 @@ sends, files, terminates, waives, admits, settles or pays anything.
 from __future__ import annotations
 
 import copy
+import hmac
 import html
 import json
 import os
+import secrets
 import socket
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -109,7 +111,7 @@ def _evidence_html(finding: dict[str, Any]) -> str:
     return "<ul>" + "".join(items) + "</ul>" if items else "<p>No evidence supplied.</p>"
 
 
-def build_review_html(payload: Any) -> str:
+def build_review_html(payload: Any, session_token: str | None = None) -> str:
     """Build the self-contained local review page. All payload text is escaped."""
     indexed = _indexed_findings(payload)
     summary = payload.get("summary") if isinstance(payload.get("summary"), dict) else {}
@@ -171,10 +173,11 @@ def build_review_html(payload: Any) -> str:
         parts.append("</article>")
     parts.append(
         """<script>
+const reviewToken = __SESSION_TOKEN__;
 async function sendDecision(findingId, decision) {
   const result = await fetch('/decision', {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
+    headers: {'Content-Type': 'application/json', 'X-Review-Token': reviewToken},
     body: JSON.stringify({finding_id: findingId, decision: decision, note: ''})
   });
   return result.json();
@@ -194,7 +197,7 @@ document.querySelectorAll('button[data-decision]').forEach(function (button) {
 </script>"""
     )
     parts.append("</body></html>")
-    return "\n".join(parts) + "\n"
+    return "\n".join(parts).replace("__SESSION_TOKEN__", json.dumps(session_token or "")) + "\n"
 
 
 def apply_review_decision(
@@ -302,12 +305,30 @@ def _make_handler(
     record_path: Path | None,
     on_decision: Callable[[dict[str, Any]], None] | None,
     state: dict[str, Any],
+    session_token: str,
 ):
     class ReviewHandler(BaseHTTPRequestHandler):
         server_version = "ContractIntelligenceReview/1.0"
 
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             return
+
+        def _host_allowed(self) -> bool:
+            raw_host = (self.headers.get("Host") or "").strip()
+            if not raw_host:
+                return False
+            if raw_host.startswith("["):
+                end = raw_host.find("]")
+                hostname = raw_host[1:end] if end != -1 else ""
+            else:
+                hostname = raw_host.rsplit(":", 1)[0] if ":" in raw_host else raw_host
+            if hostname.strip().lower() not in LOOPBACK_HOSTS:
+                return False
+            origin = self.headers.get("Origin")
+            if origin is None:
+                return True
+            parsed = urlparse(origin)
+            return parsed.scheme in ("http", "https") and (parsed.hostname or "").lower() in LOOPBACK_HOSTS
 
         def _send(self, status: int, body: bytes, content_type: str) -> None:
             self.send_response(status)
@@ -323,18 +344,32 @@ def _make_handler(
             self._send(status, body, "application/json; charset=utf-8")
 
         def do_GET(self) -> None:  # noqa: N802
+            if not self._host_allowed():
+                self._send_json(403, {"status": "forbidden", "error": "request must use a loopback host and origin"})
+                return
             path = urlparse(self.path).path
             if path != "/":
                 self._send_json(404, {"status": "not_found", "draft_only": True, "external_action_authorised": False})
                 return
             try:
-                page = build_review_html(payload).encode("utf-8")
+                page = build_review_html(payload, session_token=session_token).encode("utf-8")
             except ValueError as exc:
                 self._send_json(400, {"status": "invalid", "error": str(exc)})
                 return
             self._send(200, page, "text/html; charset=utf-8")
 
         def do_POST(self) -> None:  # noqa: N802
+            if not self._host_allowed():
+                self._send_json(403, {"status": "forbidden", "error": "request must use a loopback host and origin"})
+                return
+            content_type = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+            if content_type != "application/json":
+                self._send_json(415, {"status": "invalid", "error": "Content-Type must be application/json"})
+                return
+            provided_token = self.headers.get("X-Review-Token") or ""
+            if not isinstance(provided_token, str) or not hmac.compare_digest(provided_token, session_token):
+                self._send_json(403, {"status": "forbidden", "error": "missing or invalid review session token"})
+                return
             path = urlparse(self.path).path
             if path != "/decision":
                 self._send_json(404, {"status": "not_found", "draft_only": True, "external_action_authorised": False})
@@ -414,11 +449,13 @@ def create_server(
         raise ValueError("port must be an integer from 0 to 65535")
     resolved_record_path = Path(record_path) if record_path is not None else None
     state: dict[str, Any] = {"records": []}
-    handler = _make_handler(payload, resolved_record_path, on_decision, state)
+    session_token = secrets.token_urlsafe(24)
+    handler = _make_handler(payload, resolved_record_path, on_decision, state, session_token)
     server_cls = _IPv6HTTPServer if ":" in bind_host else HTTPServer
     server = server_cls((bind_host, port), handler)
     server.review_records = state["records"]  # type: ignore[attr-defined]
     server.review_payload = payload  # type: ignore[attr-defined]
+    server.review_token = session_token  # type: ignore[attr-defined]
     return server
 
 

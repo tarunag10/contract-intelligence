@@ -2,6 +2,10 @@
 
 These tools support supervised review of England and Wales contracts. They are offline by default, create draft output only, and never sign, send, file, terminate, waive, admit, settle, pay or approve anything. Every output carries `human_approval_required: true` and `external_action_authorised: false`. Software checks and synthetic evaluations are not legal approval.
 
+## Exit codes and draft flags
+
+For the new quality commands, exit `0` means clean, recorded or no review issue; exit `1` means `review_required`, `invalid`, a flagged item or an unresolved draft; exit `2` means invalid input or a tool error. JSON outputs carry `human_approval_required: true` and `external_action_authorised: false`. The local review server accepts draft decisions only from loopback pages with a JSON content type and a per-run session token shown in the served page.
+
 ## Evidence checking
 
 - `contract-intel verify-quotes MATTER.json` — checks each quoted citation (maximum 500 characters) against supplied document text. It reports exact, whitespace-normalised, missing, ambiguous, overlong and unsupported citations. It does not authenticate sources or normalise numbers or negation.

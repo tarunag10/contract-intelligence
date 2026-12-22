@@ -133,6 +133,7 @@ def build_chronology(payload: Any) -> dict[str, Any]:
     overrides: list[dict[str, Any]] = []
     conflicts: list[dict[str, Any]] = []
     amended_targets: dict[str, list[str]] = {}
+    superseded_ids: set[str] = set()
 
     for doc in parsed:
         for target_id in doc["supersedes"]:
@@ -148,6 +149,7 @@ def build_chronology(payload: Any) -> dict[str, Any]:
                 )
                 continue
             target = docs_by_id[target_id]
+            superseded_ids.add(target_id)
             overrides.append(
                 {
                     "document_id": doc["document_id"],
@@ -191,13 +193,14 @@ def build_chronology(payload: Any) -> dict[str, Any]:
 
     for target_label, doc_ids in sorted(amended_targets.items()):
         unique = sorted(set(doc_ids))
-        if len(unique) > 1:
+        active = [doc_id for doc_id in unique if doc_id not in superseded_ids]
+        if len(active) > 1:
             unresolved.append(
                 {
                     "kind": "unclear_priority",
                     "target_clause": target_label,
-                    "documents": unique,
-                    "reason": "More than one document amends the same clause and no explicit supersedes link settles priority.",
+                    "documents": active,
+                    "reason": "More than one active document amends the same clause and no explicit supersedes link settles priority.",
                     "status": "unresolved",
                 }
             )

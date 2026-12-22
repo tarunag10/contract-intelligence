@@ -78,13 +78,15 @@ def _count_occurrences(haystack: str, needle: str) -> int:
 
 def _page_scope(doc: dict[str, Any], locator: str) -> tuple[str | None, str | None]:
     """Return (text, error_reason) for a page locator when pages are supplied."""
+    if (locator or "").strip().lower().startswith("quote:"):
+        return None, None
     match = _PAGE_RE.search(locator or "")
     if not match:
         return None, None
     page_no = int(match.group(1))
     pages = doc.get("pages")
     if not isinstance(pages, list) or not pages:
-        return None, None
+        return None, f"page locator {page_no} requires page metadata; document has no pages list"
     for page in pages:
         if not isinstance(page, dict):
             continue
@@ -173,6 +175,17 @@ def verify_quotes(payload: Any) -> dict[str, Any]:
             results.append({**base, "status": "missing", "reason": page_error})
             continue
         text = page_text if page_text is not None else doc.get("text")
+        if not isinstance(text, str):
+            pages = doc.get("pages")
+            if isinstance(pages, list):
+                readable: list[str] = []
+                for page in pages:
+                    if isinstance(page, dict):
+                        page_text_value = page.get("text")
+                        if isinstance(page_text_value, str):
+                            readable.append(page_text_value)
+                if readable:
+                    text = "\n".join(readable)
         if not isinstance(text, str):
             counts["missing_document"] += 1
             results.append({**base, "status": "missing_document", "reason": "document has no supplied text"})

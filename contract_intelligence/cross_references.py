@@ -106,12 +106,20 @@ def resolve_references(payload: Any) -> dict[str, Any]:
             heading_kind: str | None = None
             named = _NAMED_HEADING_RE.match(stripped)
             if named:
-                word, label = named.group(1), named.group(2)
+                word, label, rest = named.group(1), named.group(2), named.group(3).strip()
                 heading_kind = _kind_for(word)
                 heading_label = f"{word.lower()} {label}" if heading_kind != "clause" else label
-                # A line that is only a heading definition, not a sentence that
-                # happens to begin with "Schedule 2 applies to...".
-                is_heading = bool(stripped) and len(stripped) <= 140
+                # A named definition normally has no trailing prose, starts with
+                # a separator, or has a title/upper-case heading. Plain sentences
+                # such as "Schedule 2 applies to the services." are references,
+                # not definitions.
+                first_word = rest.split()[0] if rest.split() else ""
+                is_heading = bool(stripped) and len(stripped) <= 140 and (
+                    not rest
+                    or rest[0] in "-–—:.)"
+                    or (rest.isupper() and not rest.endswith((".", ";", "!", "?")))
+                    or (bool(first_word) and first_word[:1].isupper())
+                )
                 if not is_heading:
                     heading_label = None
             else:
@@ -123,7 +131,9 @@ def resolve_references(payload: Any) -> dict[str, Any]:
                     # like a numbered clause; this is the intended form.
                     heading_kind = "clause"
                     heading_label = label
+            is_heading_line = False
             if heading_label is not None and heading_kind is not None:
+                is_heading_line = True
                 node_id = _node_id(doc_id, heading_kind, heading_label)
                 definition = {
                     "node_id": node_id,
@@ -144,7 +154,7 @@ def resolve_references(payload: Any) -> dict[str, Any]:
                 label = match.group(1)
                 kind = "clause"
                 token = match.group(0)
-                if heading_label == label and heading_kind == "clause" and match.start() <= 10:
+                if is_heading_line and heading_label == label and heading_kind == "clause" and match.start() <= 10:
                     continue
                 refs.append(
                     {
@@ -161,7 +171,7 @@ def resolve_references(payload: Any) -> dict[str, Any]:
                 kind = _kind_for(match.group(1))
                 label = f"{match.group(1).lower()} {match.group(2)}"
                 token = match.group(0)
-                if heading_label == label and heading_kind == kind and match.start() <= 10:
+                if is_heading_line and heading_label == label and heading_kind == kind and match.start() <= 10:
                     continue
                 refs.append(
                     {
