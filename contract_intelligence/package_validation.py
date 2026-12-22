@@ -1,10 +1,14 @@
 """Live package validation used by the CLI and release-document checks."""
 from __future__ import annotations
 
-import tomllib
 from datetime import date
 from pathlib import Path
 from typing import Any
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
+    import tomli as tomllib  # type: ignore[no-redef]
 
 from .validation import (
     ISSUE_KEYS,

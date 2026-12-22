@@ -6,3 +6,4 @@
 import ContractReview.Evidence
 import ContractReview.Review
 import ContractReview.Deadlines
+import ContractReview.Tests

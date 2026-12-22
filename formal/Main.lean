@@ -64,6 +64,13 @@ def reportResult (input : String) : IO UInt32 := do
       IO.println "blocked"
     pure 0
 
+partial def readStdinAll (stream : IO.FS.Stream) (acc : String := "") : IO String := do
+  let line ← stream.getLine
+  if line.isEmpty then
+    pure acc
+  else
+    readStdinAll stream (acc ++ line)
+
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["check", path] =>
@@ -74,7 +81,7 @@ def main (args : List String) : IO UInt32 := do
       pure 2
   | ["check-stdin"] =>
     let stdin ← IO.getStdin
-    let input ← stdin.readToEnd
+    let input ← readStdinAll stdin
     reportResult input
   | _ =>
     IO.eprintln "usage: contractreview check <file> | contractreview check-stdin"

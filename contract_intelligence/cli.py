@@ -470,7 +470,13 @@ def _cmd_provider_config(args: Any) -> int:
     config = _load(args.config) if args.config else None
     if args.role:
         result = resolve_provider(config, args.role)
-        print(json.dumps(result, indent=2))
+        public_keys = (
+            "role", "provider", "model", "mode", "live", "live_calls_approved", "max_calls",
+            "base_url", "offline_default", "human_approval_required", "external_action_authorised",
+            "draft_only", "note",
+        )
+        public = {key: result[key] for key in public_keys if key in result}
+        print(json.dumps(public, indent=2))
         return 0
     result = provider_config_summary(config)
     print(json.dumps(result, indent=2))

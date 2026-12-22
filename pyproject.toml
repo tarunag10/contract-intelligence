@@ -9,7 +9,7 @@ description = "Supervised, evidence-gated England and Wales contract intelligenc
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "All rights reserved" }
-dependencies = []
+dependencies = ["tomli>=2; python_version < '3.11'"]
 
 [project.optional-dependencies]
 documents = ["lxml>=5.0,<7", "python-docx>=1.1,<2"]

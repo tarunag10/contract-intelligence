@@ -38,9 +38,12 @@ theorem allConfirmed_head (e : Evidence) (rest : List Evidence) :
   simp [allConfirmed]
 
 theorem allConfirmed_append (xs ys : List Evidence) :
-    allConfirmed (xs ++ ys) = allConfirmed xs && allConfirmed ys := by
+    allConfirmed (xs ++ ys) = (allConfirmed xs && allConfirmed ys) := by
   induction xs with
-  | nil => simp [allConfirmed]
-  | cons x xs ih => simp [allConfirmed, ih, Bool.and_assoc]
+  | nil => rfl
+  | cons x xs ih =>
+      simp only [List.cons_append, allConfirmed]
+      rw [ih]
+      cases x.ok <;> simp [Bool.and_assoc]
 
 end ContractReview

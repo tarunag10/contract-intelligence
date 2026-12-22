@@ -93,4 +93,4 @@ jobs:
           name: contractreview-verification
           path: /tmp/contract-axioms.txt
           retention-days: 7
-          if-no-files-found: warning
+          if-no-files-found: warn
