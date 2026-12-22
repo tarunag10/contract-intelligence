@@ -33,3 +33,14 @@ Expanded the instruction set into contract-specific workflows, specialist skills
 ## 0.1.0
 
 Initial contract review instructions and fictional example.
+
+## 1.0.0 — 2026-12-20
+
+- Added canonical `SKILL.md`, core source policy, host adapters and setup skill.
+- Added versioned knowledge base: seeded authorities and rules, clause playbook, issue catalogue, 15 stages, 16 profiles, practice modules, 10 role prompts, 29 templates and 7 schemas.
+- Added supervised ten-role team protocol and validator (`contract_intelligence.team`).
+- Added deterministic CLI (`contract-intel`): validate, workflow, review, deadline, liability-cap, interest, compare-documents, extract, to-docx, fill-docx, source-watch, workbench and export-actions.
+- Added 58 fictional evaluation cases with 6 positive controls, structural grader and paired benchmark harness.
+- Added Lean 4.19.0 `ContractReview` Lake project, candidate rule mappings, Python bridge and formalisation tests.
+- Added CI workflows, release tooling, documentation and a fictional worked example.
+- All seeded authorities and rules remain unverified research starting points; no live-model, host-UI, current-law or lawyer-review result is claimed.

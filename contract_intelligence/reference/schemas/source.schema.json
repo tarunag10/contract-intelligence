@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/source.schema.json",
+  "title": "Authority source",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "url",
+    "authority_type",
+    "jurisdiction",
+    "last_verified_date",
+    "verification_status",
+    "scope_note",
+    "monitor",
+    "licence",
+    "effective_date"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "authority_type": {
+      "enum": [
+        "legislation",
+        "case_law",
+        "retained_eu_law",
+        "official_guidance",
+        "court_rules",
+        "regulator_guidance",
+        "contract_terms",
+        "internal_policy"
+      ]
+    },
+    "jurisdiction": {
+      "type": "string"
+    },
+    "last_verified_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "verification_status": {
+      "type": "string"
+    },
+    "scope_note": {
+      "type": "string"
+    },
+    "monitor": {
+      "type": "boolean"
+    },
+    "licence": {
+      "type": "string"
+    },
+    "effective_date": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

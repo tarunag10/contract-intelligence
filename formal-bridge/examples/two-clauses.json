@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "required_clauses": ["SYN-CLAUSE-01", "SYN-CLAUSE-02"],
+  "clause_evidence": {
+    "SYN-CLAUSE-01": "confirmed",
+    "SYN-CLAUSE-02": "confirmed"
+  },
+  "parties_authority": "confirmed",
+  "execution_method": "confirmed",
+  "governing_law_review": "confirmed",
+  "approval_decision": "confirmed"
+}

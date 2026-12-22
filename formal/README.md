@@ -1,15 +1,22 @@
-# Formal verification pilot
+# Formal verification layer
 
-LEAN in `core/` is an operating mnemonic. Lean 4 is a separate theorem prover. This pilot models a very narrow arithmetic proposition: if an expressly applicable cap is modelled as `min(claim, cap)`, the result is not greater than that cap. It does not establish that a real cap applies, that the model captures all exceptions, or that a contract is enforceable.
+LEAN in `core/` is an operating mnemonic. Lean 4 is a separate theorem prover. This directory is isolated from the Python package and is not legal approval.
 
-## Evidence chain
+## ContractReview Lake project
 
-Record contract document ID and version, clause locator, relevant wording, currency, claim amount and cap in integer minor units, interpretation, express applicability, exclusions/aggregation assumptions, date, legal reviewer and source-verification state. An unauthorised or missing interpretation remains unresolved. A deterministic calculation is an illustration only, not an opinion on recoverability. No leap from a model proof to legal validity is permitted.
+`formal/` contains a standalone Lake project pinned to `leanprover/lean4:v4.19.0`:
 
-`python3 -m contract_intelligence cap examples/formal/cap.json` evaluates a fictional example. The command rejects missing inputs, negative numbers, booleans and an unconfirmed applicability decision. The actual underlying legal facts, source accuracy and review are not mechanically verified.
+- `ContractReview/Evidence.lean` — enumerated evidence states (`confirmed`, `missing`, `unknown`, `contradictory`), `Evidence.ok`, `Evidence.parse`, `allConfirmed`, and the head/append lemmas.
+- `ContractReview/Review.lean` — `ReviewInputs`, `modeledConditions`, and blocking theorems for empty, missing, unknown, or contradictory clause evidence, and for each non-confirmed gate.
+- `ContractReview/Deadlines.lean` — abstract natural-day offset arithmetic (`dayAfter`, zero offset, never before trigger, shift invariance).
+- `ContractReview/Tests.lean` — compile-time examples for the positive case, blocking states, and calendar arithmetic.
+- `Main.lean` — executable `contractreview` with `check <file>` and `check-stdin`; accepts only enumerated statuses, limits clause evidence to 100 items, prints exactly `conditions_satisfied` or `blocked`, and exits 2 on invalid input.
+- `Audit.lean` — prints axioms for every named theorem.
 
-`lean formal/Cap.lean` is the separate proof-checking step using Lean 4. Lean is not bundled or installed automatically; record the actual version and result when run. The pilot passed Lean 4.36.0 on macOS arm64 using the pinned toolchain. If Lean is not available, state **LEAN PROOF NOT RUN**. The pilot does not encode carve-outs, aggregate or rolling caps, tax, interest, insurance, multiple parties, currency conversion, choice of law or legal exceptions. Use a new reviewed model for those questions.
+Comments in the Lean files state the model limits. The project models supplied evidence labels and approval-decision labels only. It does not prove enforceability, legality, authority, evidence truth, or permission to sign, send, waive, terminate, or pay. It contains no `sorry`, `admit`, `axiom`, or `native_decide`. Build with `lake build`, then run `lake env lean Audit.lean`. The Python bridge checks only the narrow model and its fixed executable boundary; see `formal-bridge/`.
 
-A future constraint solver may check mutually inconsistent modelled conditions. Introduce it only for a clear use case and report the distinction between unsatisfiable assumptions, translation error and legal inconsistency. Any automated agent workflow may create candidate models but a qualified human must review the source-to-model mapping.
+**Status note:** Lean/lake were not installed in the build VM used for this change. The Lean files were written but not compiled there. Do not claim a Lean build or axiom-audit pass until CI or a local run produces the output.
 
-The cap model also proves bounds by claim and cap, identity when the claim is below the cap, idempotence and monotonicity in the claim. On Lean 4.36.0 the proofs compiled with `propext` reported for four theorems and no `sorryAx`. Lean evaluations for `(0,10)`, `(10,10)` and `(12345678901234567890,100)` returned 0, 10 and 100, matching the Python model on the same inputs. This small differential check does not prove the implementations equivalent.
+## Earlier cap pilot
+
+The earlier `Cap.lean` pilot remains a narrow research model: if an expressly applicable cap is modelled as `min(claim, cap)`, the result is not greater than that cap. It does not establish that a real cap applies, that the model captures all exceptions, or that a contract is enforceable. It used Lean 4.36.0 in an earlier environment; it is not part of the ContractReview Lake build. If Lean is not available, state **LEAN PROOF NOT RUN**.

@@ -1,0 +1,88 @@
+name: formalisation-sync
+
+on:
+  pull_request:
+    paths:
+      - "knowledge/authorities/**"
+      - "knowledge/clauses/**"
+      - "knowledge/workflows/stages.json"
+      - "knowledge/workflows/profiles.json"
+      - "formal-bridge/rule-mapping.json"
+      - "formal-bridge/formalisation-schema.json"
+  push:
+    branches: [main]
+    paths:
+      - "knowledge/authorities/**"
+      - "knowledge/clauses/**"
+      - "formal-bridge/rule-mapping.json"
+
+permissions:
+  contents: read
+
+jobs:
+  queue:
+    name: Knowledge-change formalisation review queue
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compute changed paths and review queue
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          event = os.environ["EVENT_NAME"]
+          head = os.environ["HEAD_SHA"]
+          if event == "pull_request" and os.environ.get("BASE_REF"):
+              base = f"origin/{os.environ['BASE_REF']}"
+              subprocess.run(["git", "fetch", "origin", os.environ["BASE_REF"]], check=False)
+              diff = ["git", "diff", "--name-only", f"{base}...{head}"]
+          else:
+              before = os.environ.get("BEFORE_SHA", "")
+              if before and set(before) != {"0"}:
+                  diff = ["git", "diff", "--name-only", before, head]
+              else:
+                  diff = ["git", "diff", "--name-only", "HEAD~1", head]
+          changed = subprocess.run(diff, capture_output=True, text=True, check=False).stdout.splitlines()
+          watch = (
+              "knowledge/authorities/", "knowledge/clauses/",
+              "knowledge/workflows/stages.json", "knowledge/workflows/profiles.json",
+              "formal-bridge/rule-mapping.json", "formal-bridge/formalisation-schema.json",
+          )
+          affected = [p for p in changed if p.startswith(watch) or p in watch]
+          rules_path = Path("knowledge/authorities/rules.json")
+          rules = json.loads(rules_path.read_text()) if rules_path.exists() else []
+          if isinstance(rules, dict):
+              rules = rules.get("rules", [])
+          mapping_path = Path("formal-bridge/rule-mapping.json")
+          mapping = json.loads(mapping_path.read_text()) if mapping_path.exists() else {}
+          mapped = mapping.get("mappings", mapping) if isinstance(mapping, dict) else mapping
+          mapped_ids = set()
+          if isinstance(mapped, list):
+              mapped_ids = {m.get("rule_id") for m in mapped if isinstance(m, dict)}
+          queue = {
+              "changed_paths": changed,
+              "formalisation_relevant": affected,
+              "candidate_rules": sorted(r.get("id") for r in rules if isinstance(r, dict) and r.get("id") in mapped_ids),
+              "note": "Review trigger only. This workflow does not approve, compile or update canonical rules or formal mappings.",
+          }
+          Path("formalisation-review-queue.json").write_text(json.dumps(queue, indent=2))
+          print(json.dumps(queue, indent=2))
+          if not affected:
+              print("No formalisation-relevant paths changed.")
+          PY
+      - name: Upload short-lived review queue
+        uses: actions/upload-artifact@v4
+        with:
+          name: formalisation-review-queue
+          path: formalisation-review-queue.json
+          retention-days: 14

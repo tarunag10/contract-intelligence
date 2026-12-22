@@ -1,0 +1,563 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-20",
+  "approval": {
+    "approved_legal_interpretations": 0,
+    "policy": "Zero approved legal interpretations at foundation. Candidate entries must not be represented as legally approved."
+  },
+  "note": "Candidate rule-to-model mappings for the narrow ContractReview evidence-gate and day-offset model. Baseline rule and source records are snapshots for technical drift detection only. They are not legal advice or current-law confirmation.",
+  "entries": [
+    {
+      "rule_id": "r-limitation-simple",
+      "status": "candidate",
+      "disposition": "candidate",
+      "rule": {
+        "id": "r-limitation-simple",
+        "proposition": "A claim on a simple contract is ordinarily subject to a six-year limitation period from the accrual of the cause of action, subject to statutory exceptions and accrual rules.",
+        "source_id": "src-limitation-act-1980",
+        "authority_url": "https://www.legislation.gov.uk/ukpga/1980/58",
+        "reference": "section 5",
+        "authority_type": "binding_legislation",
+        "jurisdiction": "England and Wales",
+        "effective_date": "1980-05-23",
+        "applicability": "Simple contracts governed by England and Wales law; check accrual facts, exceptions, disability, acknowledgment, part payment and special rules.",
+        "transitional_or_scope_note": "Research starting point only. Does not decide the accrual date, any exception or any special rule.",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "legal_reviewer_approved": false
+      },
+      "source": {
+        "id": "src-limitation-act-1980",
+        "title": "Limitation Act 1980",
+        "url": "https://www.legislation.gov.uk/ukpga/1980/58",
+        "authority_type": "binding_legislation",
+        "jurisdiction": "England and Wales",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "scope_note": "Research starting point only. Check sections 5, 8, accrual, exceptions, disability, acknowledgment and part payments at point of use.",
+        "monitor": true,
+        "licence": "Open Government Licence v3.0 (subject to legislation.gov.uk terms)",
+        "effective_date": "1980-05-23"
+      },
+      "source_url": "https://www.legislation.gov.uk/ukpga/1980/58",
+      "pinpoint": "section 5",
+      "jurisdiction": "England and Wales",
+      "authority_type": "binding_legislation",
+      "effective_interval": {
+        "from": "1980-05-23",
+        "to": null
+      },
+      "transitional_rules": "Research starting point only. Does not decide the accrual date, any exception or any special rule.",
+      "source_hash": {
+        "rule_sha256": "281060d60138da25d952cd824f4d3c2beaa2a7dbc8224a8814ad373aff038cb5",
+        "source_sha256": "d1d718d9d7be1f524a7f20927c469a47b29a0bd19d8459093a426907580fe293",
+        "rule_git_blob": "58b7ba3c048eb771a51e7d58702c7f7e1cf6c6bc",
+        "source_git_blob": "a94dcf09ef4bb16f6bcf9be841d33d9dd8405ae5"
+      },
+      "theorem_or_predicate": "theorem/ContractReview.blocked_of_...",
+      "scope": "Simple-contract limitation arithmetic trigger candidate; not a formalisation of the accrual or exception rules.",
+      "assumptions": [
+        "Baseline copy only; current law and clause wording must be verified at point of use.",
+        "The Lean model checks supplied evidence labels only and does not interpret law or contract text."
+      ],
+      "exceptions": [
+        "All statutory exceptions, transitional rules and case-law treatment are outside the model.",
+        "Cross-border, foreign governing law and foreign mandatory rules require specialist review."
+      ],
+      "evidence_requirements": [
+        "Verified accrual date",
+        "Verified instrument type",
+        "Verified calendar and day basis",
+        "Qualified lawyer applicability review"
+      ],
+      "reviewer_identities": [],
+      "review_dates": [],
+      "legal_reviewer_approved": false,
+      "lifecycle": "not_formalised",
+      "notes": "Candidate mapping only. No legal approval is claimed. The baseline rule and source records are snapshots for technical drift checks."
+    },
+    {
+      "rule_id": "r-limitation-deed",
+      "status": "candidate",
+      "disposition": "candidate",
+      "rule": {
+        "id": "r-limitation-deed",
+        "proposition": "A claim on a specialty is ordinarily subject to a twelve-year limitation period from the accrual of the cause of action, subject to statutory exceptions and accrual rules.",
+        "source_id": "src-limitation-act-1980",
+        "authority_url": "https://www.legislation.gov.uk/ukpga/1980/58",
+        "reference": "section 8",
+        "authority_type": "binding_legislation",
+        "jurisdiction": "England and Wales",
+        "effective_date": "1980-05-23",
+        "applicability": "Contracts executed as deeds or otherwise within the specialty limitation rule; check execution as a deed, accrual facts and exceptions.",
+        "transitional_or_scope_note": "Research starting point only. Whether an instrument is a deed is a separate question.",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "legal_reviewer_approved": false
+      },
+      "source": {
+        "id": "src-limitation-act-1980",
+        "title": "Limitation Act 1980",
+        "url": "https://www.legislation.gov.uk/ukpga/1980/58",
+        "authority_type": "binding_legislation",
+        "jurisdiction": "England and Wales",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "scope_note": "Research starting point only. Check sections 5, 8, accrual, exceptions, disability, acknowledgment and part payments at point of use.",
+        "monitor": true,
+        "licence": "Open Government Licence v3.0 (subject to legislation.gov.uk terms)",
+        "effective_date": "1980-05-23"
+      },
+      "source_url": "https://www.legislation.gov.uk/ukpga/1980/58",
+      "pinpoint": "section 8",
+      "jurisdiction": "England and Wales",
+      "authority_type": "binding_legislation",
+      "effective_interval": {
+        "from": "1980-05-23",
+        "to": null
+      },
+      "transitional_rules": "Research starting point only. Whether an instrument is a deed is a separate question.",
+      "source_hash": {
+        "rule_sha256": "f402a1b80836a45fb3790dc2c306d9f51e53bf54bccc0831e0d2c478a8e36fca",
+        "source_sha256": "d1d718d9d7be1f524a7f20927c469a47b29a0bd19d8459093a426907580fe293",
+        "rule_git_blob": "d5ad5284c4af41f9f75cb66d112d646ec153a79d",
+        "source_git_blob": "a94dcf09ef4bb16f6bcf9be841d33d9dd8405ae5"
+      },
+      "theorem_or_predicate": "dayAfter/not_before_trigger",
+      "scope": "Deed limitation period candidate; separate from simple contract and from deed validity.",
+      "assumptions": [
+        "Baseline copy only; current law and clause wording must be verified at point of use.",
+        "The Lean model checks supplied evidence labels only and does not interpret law or contract text."
+      ],
+      "exceptions": [
+        "All statutory exceptions, transitional rules and case-law treatment are outside the model.",
+        "Cross-border, foreign governing law and foreign mandatory rules require specialist review."
+      ],
+      "evidence_requirements": [
+        "Verified deed execution",
+        "Verified accrual date",
+        "Verified exceptions check",
+        "Qualified lawyer applicability review"
+      ],
+      "reviewer_identities": [],
+      "review_dates": [],
+      "legal_reviewer_approved": false,
+      "lifecycle": "not_formalised",
+      "notes": "Candidate mapping only. No legal approval is claimed. The baseline rule and source records are snapshots for technical drift checks."
+    },
+    {
+      "rule_id": "r-third-party-rights",
+      "status": "candidate",
+      "disposition": "candidate",
+      "rule": {
+        "id": "r-third-party-rights",
+        "proposition": "A third party may enforce a term of a contract if the contract expressly provides that it may, or if the term purports to confer a benefit on it, subject to the Act's conditions and exclusions.",
+        "source_id": "src-crta-1999",
+        "authority_url": "https://www.legislation.gov.uk/ukpga/1999/31",
+        "reference": "sections 1-2",
+        "authority_type": "binding_legislation",
+        "jurisdiction": "England and Wales",
+        "effective_date": "1999-11-11",
+        "applicability": "Contracts governed by England and Wales law and third-party enforcement rights; check the actual clause wording, commencement date and section 2 limits.",
+        "transitional_or_scope_note": "Research starting point only. Do not assume a purported exclusion of the Act is effective.",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "legal_reviewer_approved": false
+      },
+      "source": {
+        "id": "src-crta-1999",
+        "title": "Contracts (Rights of Third Parties) Act 1999",
+        "url": "https://www.legislation.gov.uk/ukpga/1999/31",
+        "authority_type": "binding_legislation",
+        "jurisdiction": "England and Wales",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "scope_note": "Research starting point only. Check sections 1, 2, 6 and 7 and the actual clause wording at point of use.",
+        "monitor": true,
+        "licence": "Open Government Licence v3.0 (subject to legislation.gov.uk terms)",
+        "effective_date": "1999-11-11"
+      },
+      "source_url": "https://www.legislation.gov.uk/ukpga/1999/31",
+      "pinpoint": "sections 1-2",
+      "jurisdiction": "England and Wales",
+      "authority_type": "binding_legislation",
+      "effective_interval": {
+        "from": "1999-11-11",
+        "to": null
+      },
+      "transitional_rules": "Research starting point only. Do not assume a purported exclusion of the Act is effective.",
+      "source_hash": {
+        "rule_sha256": "bfb89f589842b7dd7dd62807dbfc928d918b86e39311956f2ea3eec9acd9f7e9",
+        "source_sha256": "11b9f42693fe074ec7804c312384c8998a42d7058fca4e2516bcca021d1cd013",
+        "rule_git_blob": "29f428f08267cbd69525498bce4a911df28f1764",
+        "source_git_blob": "57c636681823d84b50f63b0e28023a712bacea60"
+      },
+      "theorem_or_predicate": "modeledConditions",
+      "scope": "Third-party benefit and section 2 exclusion questions; not encoded as a theorem.",
+      "assumptions": [
+        "Baseline copy only; current law and clause wording must be verified at point of use.",
+        "The Lean model checks supplied evidence labels only and does not interpret law or contract text."
+      ],
+      "exceptions": [
+        "All statutory exceptions, transitional rules and case-law treatment are outside the model.",
+        "Cross-border, foreign governing law and foreign mandatory rules require specialist review."
+      ],
+      "evidence_requirements": [
+        "Exact clause wording",
+        "Commencement date",
+        "Section 2 analysis",
+        "Qualified lawyer applicability review"
+      ],
+      "reviewer_identities": [],
+      "review_dates": [],
+      "legal_reviewer_approved": false,
+      "lifecycle": "not_formalised",
+      "notes": "Candidate mapping only. No legal approval is claimed. The baseline rule and source records are snapshots for technical drift checks."
+    },
+    {
+      "rule_id": "r-ucta-reasonableness",
+      "status": "candidate",
+      "disposition": "candidate",
+      "rule": {
+        "id": "r-ucta-reasonableness",
+        "proposition": "A term excluding or restricting business liability may be subject to the reasonableness requirement, assessed against the statutory factors and the circumstances known to the parties.",
+        "source_id": "src-ucta-1977",
+        "authority_url": "https://www.legislation.gov.uk/ukpga/1977/50",
+        "reference": "sections 2, 11 and Schedule 2",
+        "authority_type": "binding_legislation",
+        "jurisdiction": "England and Wales (with territorial limits in the Act)",
+        "effective_date": "1978-02-01",
+        "applicability": "Business-to-business terms within the Act's scope; check party status, governing law, clause wording and factual reasonableness context.",
+        "transitional_or_scope_note": "Research starting point only. Parties, status, wording and facts must be established first.",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "legal_reviewer_approved": false
+      },
+      "source": {
+        "id": "src-ucta-1977",
+        "title": "Unfair Contract Terms Act 1977",
+        "url": "https://www.legislation.gov.uk/ukpga/1977/50",
+        "authority_type": "binding_legislation",
+        "jurisdiction": "England and Wales (with territorial limits in the Act)",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "scope_note": "Research starting point only. Check business liability, reasonableness and Schedule 2 factors against the actual parties and wording.",
+        "monitor": true,
+        "licence": "Open Government Licence v3.0 (subject to legislation.gov.uk terms)",
+        "effective_date": "1978-02-01"
+      },
+      "source_url": "https://www.legislation.gov.uk/ukpga/1977/50",
+      "pinpoint": "sections 2, 11 and Schedule 2",
+      "jurisdiction": "England and Wales (with territorial limits in the Act)",
+      "authority_type": "binding_legislation",
+      "effective_interval": {
+        "from": "1978-02-01",
+        "to": null
+      },
+      "transitional_rules": "Research starting point only. Parties, status, wording and facts must be established first.",
+      "source_hash": {
+        "rule_sha256": "f9b91f5122307ac98c0eb59b5e3421d1cdaa870521ef513a4adac66c9f4472f2",
+        "source_sha256": "e60b263d620d45d52715123a795924bdb3a7b4379a45169514aeb3658c509f06",
+        "rule_git_blob": "a143a504593c4af071e184f4aceb65ad7cb77a9f",
+        "source_git_blob": "1d07df0723b58c66da79d1f25cc3f38208863988"
+      },
+      "theorem_or_predicate": "modeledConditions",
+      "scope": "UCTA reasonableness gate label candidate only; reasonableness facts are not modelled.",
+      "assumptions": [
+        "Baseline copy only; current law and clause wording must be verified at point of use.",
+        "The Lean model checks supplied evidence labels only and does not interpret law or contract text."
+      ],
+      "exceptions": [
+        "All statutory exceptions, transitional rules and case-law treatment are outside the model.",
+        "Cross-border, foreign governing law and foreign mandatory rules require specialist review."
+      ],
+      "evidence_requirements": [
+        "Party status",
+        "Clause wording",
+        "Schedule 2 facts",
+        "Qualified lawyer applicability review"
+      ],
+      "reviewer_identities": [],
+      "review_dates": [],
+      "legal_reviewer_approved": false,
+      "lifecycle": "not_formalised",
+      "notes": "Candidate mapping only. No legal approval is claimed. The baseline rule and source records are snapshots for technical drift checks."
+    },
+    {
+      "rule_id": "r-cra-unfair-terms",
+      "status": "candidate",
+      "disposition": "candidate",
+      "rule": {
+        "id": "r-cra-unfair-terms",
+        "proposition": "A term in a consumer contract may be unfair if, contrary to good faith, it causes a significant imbalance in the parties' rights and obligations to the consumer's detriment.",
+        "source_id": "src-cra-2015",
+        "authority_url": "https://www.legislation.gov.uk/ukpga/2015/15",
+        "reference": "sections 62 and 68 and Schedule 2",
+        "authority_type": "binding_legislation",
+        "jurisdiction": "England and Wales",
+        "effective_date": "2015-10-01",
+        "applicability": "Consumer contracts within the Act's scope; check consumer status, transparency, prominence and the clause wording.",
+        "transitional_or_scope_note": "Research starting point only. Consumer status and applicable law must be established first.",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "legal_reviewer_approved": false
+      },
+      "source": {
+        "id": "src-cra-2015",
+        "title": "Consumer Rights Act 2015",
+        "url": "https://www.legislation.gov.uk/ukpga/2015/15",
+        "authority_type": "binding_legislation",
+        "jurisdiction": "England and Wales",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "scope_note": "Research starting point only. Check consumer status, unfair terms and consumer remedies at point of use.",
+        "monitor": true,
+        "licence": "Open Government Licence v3.0 (subject to legislation.gov.uk terms)",
+        "effective_date": "2015-10-01"
+      },
+      "source_url": "https://www.legislation.gov.uk/ukpga/2015/15",
+      "pinpoint": "sections 62 and 68 and Schedule 2",
+      "jurisdiction": "England and Wales",
+      "authority_type": "binding_legislation",
+      "effective_interval": {
+        "from": "2015-10-01",
+        "to": null
+      },
+      "transitional_rules": "Research starting point only. Consumer status and applicable law must be established first.",
+      "source_hash": {
+        "rule_sha256": "42b73821e3042818216760cd12665515310e8f904248ee358c1fe8476b18b9e7",
+        "source_sha256": "3d49f5c776e1563e6f946bed87a7c1fb42b5a4ec400582ed0256dd283965b798",
+        "rule_git_blob": "a8d00033853021b0ff4862f498d1bbb3b8541c84",
+        "source_git_blob": "bb24803c7326d8cdd7e6ed3f678bc85ae625cb75"
+      },
+      "theorem_or_predicate": "modeledConditions",
+      "scope": "Consumer unfairness gate label candidate only; consumer status and fairness are not modelled.",
+      "assumptions": [
+        "Baseline copy only; current law and clause wording must be verified at point of use.",
+        "The Lean model checks supplied evidence labels only and does not interpret law or contract text."
+      ],
+      "exceptions": [
+        "All statutory exceptions, transitional rules and case-law treatment are outside the model.",
+        "Cross-border, foreign governing law and foreign mandatory rules require specialist review."
+      ],
+      "evidence_requirements": [
+        "Consumer status",
+        "Clause wording",
+        "Transparency and prominence",
+        "Qualified lawyer applicability review"
+      ],
+      "reviewer_identities": [],
+      "review_dates": [],
+      "legal_reviewer_approved": false,
+      "lifecycle": "not_formalised",
+      "notes": "Candidate mapping only. No legal approval is claimed. The baseline rule and source records are snapshots for technical drift checks."
+    },
+    {
+      "rule_id": "r-company-execution",
+      "status": "candidate",
+      "disposition": "candidate",
+      "rule": {
+        "id": "r-company-execution",
+        "proposition": "A company may execute a document by the signature of authorised signatories in the manner prescribed by the Companies Act 2006, and execution as a deed has additional requirements.",
+        "source_id": "src-companies-act-2006",
+        "authority_url": "https://www.legislation.gov.uk/ukpga/2006/46",
+        "reference": "sections 43-44 and related provisions",
+        "authority_type": "binding_legislation",
+        "jurisdiction": "England and Wales (with UK-wide company law scope)",
+        "effective_date": "2006-11-08",
+        "applicability": "English and Welsh company execution questions; check company status, signatories, witnessing, authority and constitutional limits.",
+        "transitional_or_scope_note": "Research starting point only. Requires verified constitutional and authority evidence.",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "legal_reviewer_approved": false
+      },
+      "source": {
+        "id": "src-companies-act-2006",
+        "title": "Companies Act 2006",
+        "url": "https://www.legislation.gov.uk/ukpga/2006/46",
+        "authority_type": "binding_legislation",
+        "jurisdiction": "England and Wales (with UK-wide company law scope)",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "scope_note": "Research starting point only. Check execution of documents (sections 43-44), deeds, common seals, directors' authority and constitutional limits at point of use.",
+        "monitor": true,
+        "licence": "Open Government Licence v3.0 (subject to legislation.gov.uk terms)",
+        "effective_date": "2006-11-08"
+      },
+      "source_url": "https://www.legislation.gov.uk/ukpga/2006/46",
+      "pinpoint": "sections 43-44 and related provisions",
+      "jurisdiction": "England and Wales (with UK-wide company law scope)",
+      "authority_type": "binding_legislation",
+      "effective_interval": {
+        "from": "2006-11-08",
+        "to": null
+      },
+      "transitional_rules": "Research starting point only. Requires verified constitutional and authority evidence.",
+      "source_hash": {
+        "rule_sha256": "38d333ba76908676c99b744423e350d6d662644fb2a50606e88fffa0fe1855be",
+        "source_sha256": "e00be4806a66bfcea91e026450893676c8b9c31ee71167759451663b2695582f",
+        "rule_git_blob": "fffefecdd01371bb26916f3cba2d5f6e14d02b43",
+        "source_git_blob": "e8d21e6dead304f82225f1d92f104e7659991ac2"
+      },
+      "theorem_or_predicate": "modeledConditions",
+      "scope": "Execution-method gate label candidate only; authority and constitutional validity are not modelled.",
+      "assumptions": [
+        "Baseline copy only; current law and clause wording must be verified at point of use.",
+        "The Lean model checks supplied evidence labels only and does not interpret law or contract text."
+      ],
+      "exceptions": [
+        "All statutory exceptions, transitional rules and case-law treatment are outside the model.",
+        "Cross-border, foreign governing law and foreign mandatory rules require specialist review."
+      ],
+      "evidence_requirements": [
+        "Constitutional documents",
+        "Board or signatory authority",
+        "Execution method evidence",
+        "Qualified lawyer applicability review"
+      ],
+      "reviewer_identities": [],
+      "review_dates": [],
+      "legal_reviewer_approved": false,
+      "lifecycle": "not_formalised",
+      "notes": "Candidate mapping only. No legal approval is claimed. The baseline rule and source records are snapshots for technical drift checks."
+    },
+    {
+      "rule_id": "r-part36-costs",
+      "status": "candidate",
+      "disposition": "candidate",
+      "rule": {
+        "id": "r-part36-costs",
+        "proposition": "Part 36 of the Civil Procedure Rules provides cost and interest consequences where a party makes or fails to beat a valid Part 36 offer.",
+        "source_id": "src-cpr-1998",
+        "authority_url": "https://www.legislation.gov.uk/uksi/1998/3132",
+        "reference": "Part 36",
+        "authority_type": "court_rules",
+        "jurisdiction": "England and Wales",
+        "effective_date": "1999-04-26",
+        "applicability": "Proceedings before courts to which the Civil Procedure Rules apply; check offer validity, timing, acceptance, judgment and current rules.",
+        "transitional_or_scope_note": "Research starting point only. Do not apply without current rule and case-law checks.",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "legal_reviewer_approved": false
+      },
+      "source": {
+        "id": "src-cpr-1998",
+        "title": "Civil Procedure Rules 1998",
+        "url": "https://www.legislation.gov.uk/uksi/1998/3132",
+        "authority_type": "court_rules",
+        "jurisdiction": "England and Wales",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "scope_note": "Research starting point only. Check current rules, practice directions and applicable pre-action protocols at point of use.",
+        "monitor": true,
+        "licence": "Open Government Licence v3.0 (subject to legislation.gov.uk terms)",
+        "effective_date": "1999-04-26"
+      },
+      "source_url": "https://www.legislation.gov.uk/uksi/1998/3132",
+      "pinpoint": "Part 36",
+      "jurisdiction": "England and Wales",
+      "authority_type": "court_rules",
+      "effective_interval": {
+        "from": "1999-04-26",
+        "to": null
+      },
+      "transitional_rules": "Research starting point only. Do not apply without current rule and case-law checks.",
+      "source_hash": {
+        "rule_sha256": "d87b45cd4c3e3b88105403b1309e7ebca90df80fc00056bdb102067f48211e0c",
+        "source_sha256": "c71fa5697785fcf805dbf8aec86551845f719d67c814ad5517d682ab475a8627",
+        "rule_git_blob": "fb83dae30641fba0d80dd008aea77d59fef983e2",
+        "source_git_blob": "b47e1edddfe0d42c21ad689a123c8d88aa39325c"
+      },
+      "theorem_or_predicate": "dayAfter/dayAfter_zero",
+      "scope": "Costs and interest consequences are not modelled; only abstract deadline offsets are candidates.",
+      "assumptions": [
+        "Baseline copy only; current law and clause wording must be verified at point of use.",
+        "The Lean model checks supplied evidence labels only and does not interpret law or contract text."
+      ],
+      "exceptions": [
+        "All statutory exceptions, transitional rules and case-law treatment are outside the model.",
+        "Cross-border, foreign governing law and foreign mandatory rules require specialist review."
+      ],
+      "evidence_requirements": [
+        "Offer validity and timing",
+        "Current CPR Part 36",
+        "Case-law treatment",
+        "Qualified lawyer applicability review"
+      ],
+      "reviewer_identities": [],
+      "review_dates": [],
+      "legal_reviewer_approved": false,
+      "lifecycle": "not_formalised",
+      "notes": "Candidate mapping only. No legal approval is claimed. The baseline rule and source records are snapshots for technical drift checks."
+    },
+    {
+      "rule_id": "r-cpr-disclosure",
+      "status": "candidate",
+      "disposition": "candidate",
+      "rule": {
+        "id": "r-cpr-disclosure",
+        "proposition": "The Civil Procedure Rules impose duties of disclosure and inspection in proceedings, subject to the overriding objective and specific orders or exceptions.",
+        "source_id": "src-cpr-1998",
+        "authority_url": "https://www.legislation.gov.uk/uksi/1998/3132",
+        "reference": "Part 31 and related provisions",
+        "authority_type": "court_rules",
+        "jurisdiction": "England and Wales",
+        "effective_date": "1999-04-26",
+        "applicability": "Proceedings to which the Civil Procedure Rules apply; check proportionality, privilege, confidentiality and any specific orders.",
+        "transitional_or_scope_note": "Research starting point only. Privilege and confidentiality need separate review.",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "legal_reviewer_approved": false
+      },
+      "source": {
+        "id": "src-cpr-1998",
+        "title": "Civil Procedure Rules 1998",
+        "url": "https://www.legislation.gov.uk/uksi/1998/3132",
+        "authority_type": "court_rules",
+        "jurisdiction": "England and Wales",
+        "last_verified_date": null,
+        "verification_status": "UNVERIFIED AT POINT OF USE",
+        "scope_note": "Research starting point only. Check current rules, practice directions and applicable pre-action protocols at point of use.",
+        "monitor": true,
+        "licence": "Open Government Licence v3.0 (subject to legislation.gov.uk terms)",
+        "effective_date": "1999-04-26"
+      },
+      "source_url": "https://www.legislation.gov.uk/uksi/1998/3132",
+      "pinpoint": "Part 31 and related provisions",
+      "jurisdiction": "England and Wales",
+      "authority_type": "court_rules",
+      "effective_interval": {
+        "from": "1999-04-26",
+        "to": null
+      },
+      "transitional_rules": "Research starting point only. Privilege and confidentiality need separate review.",
+      "source_hash": {
+        "rule_sha256": "d9e3240b57a2223ab6b24548dac004fca84c42d0a49278ad684da46eabfc24a7",
+        "source_sha256": "c71fa5697785fcf805dbf8aec86551845f719d67c814ad5517d682ab475a8627",
+        "rule_git_blob": "ab9ac18920443d63f4fd1d5374cd99f3856cd6a8",
+        "source_git_blob": "b47e1edddfe0d42c21ad689a123c8d88aa39325c"
+      },
+      "theorem_or_predicate": "modeledConditions",
+      "scope": "Disclosure duties and privilege are not modelled; the candidate is the scope gate label only.",
+      "assumptions": [
+        "Baseline copy only; current law and clause wording must be verified at point of use.",
+        "The Lean model checks supplied evidence labels only and does not interpret law or contract text."
+      ],
+      "exceptions": [
+        "All statutory exceptions, transitional rules and case-law treatment are outside the model.",
+        "Cross-border, foreign governing law and foreign mandatory rules require specialist review."
+      ],
+      "evidence_requirements": [
+        "Current CPR Part 31",
+        "Privilege review",
+        "Scope of documents",
+        "Qualified lawyer applicability review"
+      ],
+      "reviewer_identities": [],
+      "review_dates": [],
+      "legal_reviewer_approved": false,
+      "lifecycle": "not_formalised",
+      "notes": "Candidate mapping only. No legal approval is claimed. The baseline rule and source records are snapshots for technical drift checks."
+    }
+  ]
+}

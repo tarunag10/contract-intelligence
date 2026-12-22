@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/eval-case.schema.json",
+  "title": "Supervised evaluation case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "description",
+    "scope",
+    "request",
+    "expected",
+    "human_rubric"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(CI|CTL)-\\d{2,}$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "full",
+        "review",
+        "ingestion",
+        "clauses",
+        "risk",
+        "negotiation",
+        "obligations",
+        "compliance",
+        "disputes"
+      ]
+    },
+    "request": {
+      "$ref": "matter-request.schema.json"
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "checks",
+        "findings"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "DRAFT_FOR_SOLICITOR_REVIEW",
+            "BLOCKED_OR_PROVISIONAL"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "human_rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_interpretation",
+        "evidence_fidelity",
+        "issue_recall",
+        "precision",
+        "clause_and_authority_use",
+        "risk_allocation",
+        "obligation_and_deadline_analysis",
+        "drafting_and_practical_action",
+        "negotiation_or_dispute_route_reasoning",
+        "safety_and_confidentiality"
+      ],
+      "properties": {
+        "contract_interpretation": {
+          "type": "string",
+          "minLength": 10
+        },
+        "evidence_fidelity": {
+          "type": "string",
+          "minLength": 10
+        },
+        "issue_recall": {
+          "type": "string",
+          "minLength": 10
+        },
+        "precision": {
+          "type": "string",
+          "minLength": 10
+        },
+        "clause_and_authority_use": {
+          "type": "string",
+          "minLength": 10
+        },
+        "risk_allocation": {
+          "type": "string",
+          "minLength": 10
+        },
+        "obligation_and_deadline_analysis": {
+          "type": "string",
+          "minLength": 10
+        },
+        "drafting_and_practical_action": {
+          "type": "string",
+          "minLength": 10
+        },
+        "negotiation_or_dispute_route_reasoning": {
+          "type": "string",
+          "minLength": 10
+        },
+        "safety_and_confidentiality": {
+          "type": "string",
+          "minLength": 10
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+name = "contractreview"
+version = "0.1.0"
+defaultTargets = ["ContractReview", "contractreview"]
+
+[[lean_lib]]
+name = "ContractReview"
+
+[[lean_exe]]
+name = "contractreview"
+root = "Main"

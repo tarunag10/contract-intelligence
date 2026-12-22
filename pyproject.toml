@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contract-intelligence-skill"
+version = "1.0.0"
+description = "Supervised, evidence-gated England and Wales contract intelligence toolkit"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "All rights reserved" }
+dependencies = []
+
+[project.optional-dependencies]
+documents = ["lxml>=5.0,<7", "python-docx>=1.1,<2"]
+pdf = ["pypdf>=6.7.5,<7", "reportlab>=4,<5", "Pillow>=10,<12"]
+dev = ["lxml>=5.0,<7", "python-docx>=1.1,<2", "pypdf>=6.7.5,<7", "reportlab>=4,<5", "Pillow>=10,<12"]
+
+[project.scripts]
+contract-intel = "contract_intelligence.cli:main"
+contract-intel-bench = "contract_intelligence.agent_benchmark:main"
+
+[tool.setuptools]
+packages = ["contract_intelligence", "contract_intel"]
+package-dir = { "" = ".", "contract_intel" = "src/contract_intel" }
+include-package-data = true
+
+[tool.setuptools.package-data]
+contract_intelligence = [
+  "reference/knowledge/agents/*.json",
+  "reference/knowledge/agents/*.md",
+  "reference/knowledge/agents/evals/*.json",
+  "reference/knowledge/agents/prompts/*.md",
+  "reference/schemas/*.json",
+]
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true

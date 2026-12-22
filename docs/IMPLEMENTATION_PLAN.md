@@ -93,6 +93,34 @@ Run generated boundary vectors through Lean evaluation and Python and compare ou
 
 **23 — Repeatable release, after 01 and 10.** Add CI with minimal permissions, synthetic inputs and separate Python, OCR and Lean jobs. Record supported Python versions and tested dependency constraints. Test installation from a clean package, all three manifest versions, skill links, relative paths, example commands and excluded private files. Detect skips, broken links and stale capability counts. Publish a feature-by-host matrix, change log, reproducible demo, known failures and rollback instructions. Keep the existing licence. A missing external result stays unverified.
 
+### F · Quality, verification and product improvements
+
+Added 22 December 2026. These items complement 01–23. They target three outcomes: evidence that current checks work end to end, stronger review output, and safer operation. Every item stays `open` until its acceptance checks have run and the evidence is recorded. Synthetic checks and software tests are not legal approval.
+
+**24 — Quote verifier — open.** Add a checker that confirms each cited quotation (maximum 500 characters) appears in the supplied document text at the cited locator. Support exact and whitespace-normalised matches, and report missing, ambiguous and paraphrased citations separately. Never normalise numbers or negation. Add CLI command `verify-quotes` and tests for changed quotes, repeated quotes and out-of-range locators. This gives the strongest guard against invented citations.
+
+**25 — Cross-reference resolver — open.** Build a clause and schedule reference graph from document text. Resolve references such as `clause 5.2` and `Schedule 2`. Report broken, missing, ambiguous and circular references with source locators. Add CLI command `resolve-references` and tests for resolved references, broken references, cycles and self-references.
+
+**26 — Issue precedence and conflict rules — open.** Define deterministic rules for overlapping findings (for example a liability cap against an indemnity). Produce one primary finding with related findings and a reason. Keep legal rules and seeded knowledge unverified until a qualified reviewer checks them. Add CLI command `resolve-issues` and tests for overlap, ordering and no-overlap cases.
+
+**27 — Ranked fallback positions — open.** Extend the playbook with preferred, acceptable, fallback and walk-away wording for each playbook clause, with a reason and concession sought. Keep commercial preferences separate from legal requirements. Add validation for complete entries and CLI command `fallback-positions`. Start with NDA purpose, exclusions, compelled disclosure, retention and survival.
+
+**28 — Structured memo and redline export — open.** Generate a draft review memo and a clause-by-clause redline table from a matter result, issue register or proposed changes. Support HTML, Markdown, JSON and DOCX (using existing `python-docx` optional support). Keep citation IDs and document locators. Every export carries `human_approval_required: true` and `external_action_authorised: false`. Add CLI command `export-report` and tests for all formats and unchanged source files.
+
+**29 — Confidence and completeness — open.** Add a structural completeness check that reports clause types not found in the supplied documents (for example no governing law, no notices clause, no liability cap), with evidence gaps. Attach explicit confidence levels (`high`, `medium`, `low`, `unverified`) based on evidence status, without claiming legal certainty. Add CLI command `check-completeness` and tests for clean and incomplete sets.
+
+**30 — Multi-document chronology — open.** Build a timeline for bundles with a main contract, amendments, side letters and order forms. Record document dates, apparent version order, clauses overridden by later documents and conflicts where priority is unclear. Unknown dates or priority stay unresolved. Add CLI command `build-chronology` and tests for later amendments, undated documents and unclear priority.
+
+**31 — Stronger evaluation suite — open.** Add mutation checks that alter a quote, date, number or citation in a passing case and confirm the grader fails it. Add adversarial prompt-injection cases covering headers, footnotes, comments, hidden text, track changes and scanned text. Add a noise/OCR variant generator for reflowed text, broken tables and line-break hyphenation. Add a release-only held-out synthetic eval set. Add per-role scoring to the grader and a human-rubric template for a solicitor-reviewed sample. Sync any canonical eval changes to the reference bundle and refresh documented counts.
+
+**32 — Knowledge maintenance and cross-border routing — open.** Extend source watch to write a review note listing changed sources and affected rules and playbook entries; never auto-edit canonical knowledge. Add effective-date and version fields plus validation that a rule is in force on `as_of` when dates are supplied. Add a conflict map for authorities that disagree. Add a cross-border router that flags foreign law, foreign forum and foreign party addresses and emits a specialist-review note. Add tests for changed-source review notes, expired rules, conflicts and foreign-law flags.
+
+**33 — Local review UI — open.** Add a local-only review page that shows each finding beside its quoted clause and draft-only controls (`approve_draft`, `reject`, `needs_more_facts`). It writes a local draft review record and never takes an external action. Bind to localhost and refuse non-local binding by default. Add tests for record creation, rejected inputs and no network or external calls.
+
+**34 — Trace, cost log and provider configuration — open.** Add a JSONL trace log recording role, check, source references, runtime, token counts and estimated cost where supplied. Add a versioned provider configuration schema and offline-default loader. Keep existing live benchmark refusals unless `--approve-live`, model, key and call cap are supplied. Add tests for offline default, invalid config and log content.
+
+**35 — Verification proof jobs and release evidence — open.** Ensure CI has separate jobs for Lean 4.19.0 build plus axiom audit, real OCR dependencies (`pdftoppm` and `tesseract`) with OCR tests, clean wheel install and `validate --reference-bundle`, and committed-tree release archive checks. Add local release packaging tests using a temporary Git repository. Live model benchmark runs, Word/LibreOffice interoperability and independent solicitor review remain external gates and must be recorded as unverified until actually run.
+
 ### Release decisions and resumption
 
 - **First build** runs 01, 22, 02–06 and 07 in dependency order. Start 10 and 23 early. Demonstrate that an incomplete NDA stops, a corrected pack can be reviewed and a changed version reopens affected findings.
