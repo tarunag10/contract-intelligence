@@ -7,7 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
     "__init__", "clause_dependencies", "cross_references", "fallback_positions",
     "knowledge_paths", "negotiation", "services_desk", "services_pack",
-    "services_workflow", "validation", "word_redline",
+    "services_workflow", "validation", "word_redline", "services_rounds", "round_diff",
+    "round_word", "round_decisions", "round_desk", "readiness",
 )
 ENTRY = '''"""Standalone M01 runner. Requires Python 3.10+."""
 import argparse
@@ -23,14 +24,26 @@ parser.add_argument("folder", type=Path)
 actions = parser.add_mutually_exclusive_group()
 actions.add_argument("--check", action="store_true", help="recheck generated text against the request")
 actions.add_argument("--word", action="store_true", help="include Word drafts, requires python-docx and lxml")
+parser.add_argument("--counter", type=Path, help="M01 full counterproposal JSON")
+parser.add_argument("--decisions", type=Path, help="separately recorded draft choices")
 args = parser.parse_args()
+if args.counter and args.check:
+    parser.error("--check applies only to the original services pack")
+if args.decisions and not args.counter:
+    parser.error("--decisions requires --counter")
 try:
     request = load_json_file_strict(args.request)
-    report = check_pack(request, args.folder) if args.check else export_pack(request, args.folder, word=args.word)
+    if args.counter:
+        from contract_intelligence.services_rounds import export_rounds
+        report = export_rounds(request, load_json_file_strict(args.counter),
+                               load_json_file_strict(args.decisions) if args.decisions else [],
+                               args.folder, word=args.word)
+    else:
+        report = check_pack(request, args.folder) if args.check else export_pack(request, args.folder, word=args.word)
 except (OSError, ValueError, ImportError) as exc:
     parser.exit(2, f"Cannot complete the exercise: {exc}\\n")
 print(json.dumps(report, indent=2))
-sys.exit(0 if report["status"] == "ok" else 1)
+sys.exit(0 if report["status"] in ("ok", "DRAFT_FOR_SOLICITOR_REVIEW") else 1)
 '''
 
 
