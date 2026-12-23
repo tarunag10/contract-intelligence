@@ -21,10 +21,12 @@ LIMIT = 1024 * 1024
 
 
 class Server(ThreadingHTTPServer):
-    def __init__(self, root: Path, port: int = 0):
+    def __init__(self, root: Path, port: int = 0, *, password: str | None = None):
         if not 0 <= port <= 65535:
             raise ValueError("Invalid port")
-        self.store = Store(root)
+        from .live_store import open_encrypted
+        self.encrypted = password is not None
+        self.store = Store(root) if password is None else open_encrypted(root, password)
         self.token = secrets.token_urlsafe(32)
         super().__init__(("127.0.0.1", port), Handler)
         self.host = f"127.0.0.1:{self.server_port}"
@@ -96,7 +98,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         user, role = identity
         if not post and self.path == "/api/v1/session":
-            self.reply(200, {"user": user, "role": role})
+            self.reply(200, {"user": user, "role": role, "encrypted": self.server.encrypted})
             return
         tool = self.path.removeprefix("/api/v1/")
         if post and self.path == "/api/v1/" + tool and tool in TOOLS:
@@ -162,11 +164,16 @@ class Handler(BaseHTTPRequestHandler):
 
 def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--data-dir", required=True, type=Path, help="private folder outside Git for fictional matters")
+    parser.add_argument("--encrypted", action="store_true", help="open a SQLCipher database")
     parser.add_argument("--port", type=int, default=0)
 
 
 def run(args: argparse.Namespace) -> int:
-    with Server(args.data_dir, args.port) as server:
+    from .studio_cli import secret
+    password = None
+    if args.encrypted:
+        password = secret("Workspace", not (args.data_dir / "workspace.sqlcipher").exists())
+    with Server(args.data_dir, args.port, password=password) as server:
         print(f"Open http://{server.host}/\nWorkspace token: {server.token}\nFictional data only. Ctrl+C to stop.", flush=True)
         try:
             server.serve_forever()

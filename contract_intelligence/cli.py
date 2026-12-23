@@ -584,6 +584,7 @@ def build_parser() -> argparse.ArgumentParser:
     app = sub.add_parser("app", help="open a local M01 negotiation workspace")
     app.add_argument("--data-dir", type=Path, required=True)
     app.add_argument("--port", type=int, default=0)
+    app.add_argument("--encrypted", action="store_true", help="open a SQLCipher database")
 
     val = sub.add_parser("validate", help="validate the package and print live inventory counts as JSON")
     val.add_argument("--reference-bundle", action="store_true", help="validate the reference bundle shipped in a wheel")

@@ -129,6 +129,33 @@ async function laws(){
   }
   menu.onchange=show;show()
 }
+async function pack(){
+  const example=await api('/pack',{action:'example'});
+  screen('Review a document pack','Check the expected document list, order of precedence, shared terms and clause choices. Only registered forms within one fictional transaction are supported.');
+  const editor=field(work,'Pack request · highest priority first',pretty(example),18);
+  button(work,'Check all documents',async()=>{
+    const out=reset();
+    const res=await fetch('/api/v1/pack',{method:'POST',headers:{'X-Workspace-Token':token,'Content-Type':'application/json'},body:editor.value});
+    if(!res.ok)throw Error('Check form IDs, precedence, answers and JSON syntax.');
+    const result=await res.json();
+    if(!result.snapshot_sha256)throw Error('Supply a pack review request.');
+    add(out,'h2',result.complete?'Draft pack for review':'Consolidation blocked');
+    add(out,'p',result.limitations);
+    add(out,'small','Snapshot · '+result.snapshot_sha256);
+    for(const item of result.findings){
+      const d=details(out,item.severity+' · '+item.message);
+      d.open=item.severity==='blocker';add(d,'p',item.decision);
+      for(const ev of item.evidence)add(d,'p',ev.form_id+' · '+(ev.number||'document')+' · '+(ev.quote||'Missing'))
+    }
+    add(details(out,'Coverage · '+result.coverage.length+' entries'),'pre',pretty(result.coverage));
+    add(details(out,'Dependencies'),'pre',pretty(result.dependencies));
+    if(result.complete)download(out,'Download consolidated draft',result.text,'pack.txt');
+    download(out,'Save pack review',pretty(result),'pack-review.json');
+    download(out,'Save pack request',editor.value,'pack.json')
+  });
+  const reset=reportBox(work);editor.oninput=()=>{work.lastElementChild.hidden=true}
+}
+$('pack').onclick=()=>task(pack);
 function documents(){
   screen('Verify and edit','Use a fictional TXT, DOCX or text PDF up to 700 KiB. Files are processed locally and are not saved in matter history. PDF is read only.');
   const file=field(work,'Source file','');file.type='file';file.accept='.txt,.docx,.pdf';
@@ -152,13 +179,25 @@ function documents(){
     const locator=pick(body,'Limit to one location',[['','Entire document'],...doc.units.map(u=>[u.locator,u.locator])]);
     const quote=field(body,'Exact quotation (up to 500 characters)','',3);
     const replacement=doc.format==='pdf'?null:field(body,'Replacement for one exact occurrence','',3);
-    async function check(edit){
+    const queue=[];
+    let pending;
+    function redraw(){
+      pending.replaceChildren();
+      queue.forEach((item,i)=>{
+        add(pending,'p',item.locator+' · '+item.quote+' → '+item.replacement);
+        button(pending,'Remove edit '+(i+1),()=>{queue.splice(i,1);redraw()})
+      });
+      body.lastElementChild.hidden=true
+    }
+    async function check(edit,batch=false){
       const out=reset();
-      if(!quote.value.trim())throw Error('Supply a quotation.');
+      if(!batch&&!quote.value.trim())throw Error('Supply a quotation.');
+      if(batch&&!queue.length)throw Error('Queue at least one edit first.');
       const req={...source,sha256:doc.sha256,quote:quote.value};
       if(locator.value)req.locator=locator.value;
       if(edit)req.replacement=replacement.value;
-      const result=await api('/document',req);
+      const result=await api('/document',batch?{...source,sha256:doc.sha256,edits:queue}:req);
+      if(batch)add(out,'pre',pretty(result.edit_checks));
       add(out,'h2',result.quote_status.replaceAll('_',' '));
       add(out,'p',result.matches.join(', '));
       for(const blocker of result.blockers)add(out,'p',blocker);
@@ -169,7 +208,18 @@ function documents(){
       download(out,'Save verification record',pretty({...result,clean:undefined,redline:undefined}),'evidence.json')
     }
     button(body,'Verify quotation',()=>check(false));
-    if(replacement)button(body,'Preview replacement',()=>check(true));
+    if(replacement){
+      button(body,'Preview replacement',()=>check(true));
+      add(body,'h2','Batch changes');
+      add(body,'p','Select one location per edit. All quotations refer to the original. Preview the queue separately from a single replacement.');
+      button(body,'Queue current edit',()=>{
+        if(queue.length>=32||!locator.value||!quote.value.trim()||!replacement.value.trim())throw Error('Select a location and supply both texts. Maximum 32 edits.');
+        queue.push({locator:locator.value,quote:quote.value,replacement:replacement.value});
+        quote.value='';replacement.value='';redraw()
+      });
+      pending=add(body,'div');
+      button(body,'Preview queued edits',()=>check(true,true))
+    }
     const reset=reportBox(body);body.oninput=()=>{body.lastElementChild.hidden=true}
   });
   work.append(body)

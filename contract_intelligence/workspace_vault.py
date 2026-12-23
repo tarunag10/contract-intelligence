@@ -36,9 +36,9 @@ def _summary(version: int, matters: int, revisions: int, envelope: bytes) -> dic
             "sha256": hashlib.sha256(envelope).hexdigest()}
 
 
-def seal(root: Path, destination: Path, password: str) -> dict[str, Any]:
+def seal(root: Path | Store, destination: Path, password: str) -> dict[str, Any]:
     """Read verified revisions in one transaction and publish ciphertext only."""
-    store = _existing(root)
+    store = root if isinstance(root, Store) else _existing(root)
     salt, nonce = secrets.token_bytes(_SALT), secrets.token_bytes(_NONCE)
     cipher = _cipher(password, salt)
     header = _MAGIC + salt + nonce
@@ -109,8 +109,8 @@ def _rebuild(db: sqlite3.Connection, data: bytes) -> int:
     return version
 
 
-def unseal(root: Path, destination: Path, password: str) -> dict[str, Any]:
-    """Authenticate and validate before creating a new plaintext workspace."""
+def unseal(root: Path, destination: Path, password: str, *, live_password: str | None = None) -> dict[str, Any]:
+    """Authenticate and validate before creating a fresh workspace in the explicitly requested mode."""
     from cryptography.exceptions import InvalidTag
 
     source = Path(root).absolute()
@@ -125,7 +125,11 @@ def unseal(root: Path, destination: Path, password: str) -> dict[str, Any]:
         with closing(sqlite3.connect(":memory:")) as db:
             version = _rebuild(db, plaintext)
             counts = _audit(db)
-            store = Store(_fresh(source, destination), _create_version=version)
+            if live_password is None:
+                store = Store(_fresh(source, destination), _create_version=version)
+            else:
+                from .live_store import open_encrypted
+                store = open_encrypted(_fresh(source, destination), live_password, _create_version=version)
             with store._db(write=True) as restored:
                 if _copy(db, restored) != counts or _audit(restored) != counts:
                     raise ValueError("Restore verification failed")

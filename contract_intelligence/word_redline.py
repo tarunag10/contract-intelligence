@@ -62,7 +62,31 @@ def read_doc(path):
     return files, root, paragraphs, parsed
 
 
-def redline_word(baseline, revised, output=None, author='Contract Intelligence'):
+def _opcodes(left, right, replacements):
+    if replacements is None:
+        yield from difflib.SequenceMatcher(None, left, right, autojunk=False).get_opcodes()
+        return
+    # Pin the diff to the caller's original text intervals. A whole-paragraph
+    # alignment could otherwise attribute an edit to a repeated neighbouring word.
+    i = k = 0
+    for start, stop, replacement in replacements:
+        if not i <= start < stop <= len(left) or not replacement:
+            raise ValueError('Invalid scoped Word edit')
+        new_start = k + start - i
+        new_stop = new_start + len(replacement)
+        if left[i:start] != right[k:new_start] or right[new_start:new_stop] != replacement:
+            raise ValueError('Unexpected change outside scoped Word edit')
+        yield 'equal', i, start, k, new_start
+        for op, a, b, c, d in difflib.SequenceMatcher(
+                None, left[start:stop], replacement, autojunk=False).get_opcodes():
+            yield op, start + a, start + b, new_start + c, new_start + d
+        i, k = stop, new_stop
+    if left[i:] != right[k:]:
+        raise ValueError('Unexpected change outside scoped Word edit')
+    yield 'equal', i, len(left), k, len(right)
+
+
+def redline_word(baseline, revised, output=None, author='Contract Intelligence', *, _scope=None):
     baseline, revised = map(Path, (baseline, revised))
     if output is not None:
         output = Path(output)
@@ -99,7 +123,7 @@ def redline_word(baseline, revised, output=None, author='Contract Intelligence')
         for text, signature, attrs, props in runs:
             chars.extend(text); styles.extend([(signature, attrs, props)] * len(text))
         return ''.join(chars), styles
-    for para, left_runs, right_runs in zip(paras, old_runs, new_runs):
+    for index, (para, left_runs, right_runs) in enumerate(zip(paras, old_runs, new_runs)):
         left, left_styles = flatten(left_runs); right, right_styles = flatten(right_runs)
         # ponytail: bounded quadratic comparison; replace with a verified scalable diff for longer clauses.
         if max(len(left), len(right)) > 4000: raise ValueError('paragraph exceeds 4000 character comparison limit')
@@ -118,7 +142,8 @@ def redline_word(baseline, revised, output=None, author='Contract Intelligence')
                 node = etree.SubElement(run, w('delText') if tag == 'del' else w('t'))
                 node.set('{%s}space' % XML, 'preserve'); node.text = text[start:end]
                 start = end
-        for op, i, j, k, l in difflib.SequenceMatcher(None, left, right, autojunk=False).get_opcodes():
+        edits = None if _scope is None else _scope.get(index, [])
+        for op, i, j, k, l in _opcodes(left, right, edits):
             if op == 'equal':
                 if [x[0] for x in left_styles[i:j]] != [x[0] for x in right_styles[k:l]]:
                     raise ValueError('formatting changes in unchanged text are unsupported')

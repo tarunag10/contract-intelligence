@@ -83,11 +83,20 @@ def _safe_path(root: Path) -> None:
 
 
 class Store:
+    _filename = "workspace.sqlite3"
+    _other_format = "workspace.sqlcipher"
+    _driver_error: type[Exception] = sqlite3.Error
+
+    def _connect(self) -> sqlite3.Connection:
+        db = sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, isolation_level=None)
+        db.row_factory = sqlite3.Row
+        return db
+
     def __init__(self, root: Path, *, _create_version: int = 2):
         if os.name != "posix":
             raise ValueError("Local workspace requires POSIX permissions")
         self.root = Path(root).absolute()
-        self.path = self.root / "workspace.sqlite3"
+        self.path = self.root / self._filename
         with self._db(init=True, create_version=_create_version):
             pass
 
@@ -104,8 +113,11 @@ class Store:
             try:
                 # Serialise first-open file creation and sidecar checks across processes.
                 fcntl.flock(fd, fcntl.LOCK_EX if init or write else fcntl.LOCK_SH)
-                if any(os.path.lexists(self.root / name) for name in ("snapshot.sqlite3", ".restoring")):
+                if any(os.path.lexists(self.root / name) for name in ("snapshot.sqlite3", "workspace.vault", ".restoring")):
                     raise ValueError("Snapshot or incomplete restore. Open a verified workspace instead")
+                if any(os.path.lexists(self.root / (self._other_format + suffix))
+                       for suffix in ("", "-journal", "-wal", "-shm")):
+                    raise ValueError("Workspace storage format mismatch")
                 new = init and not os.path.lexists(self.path)
                 for suffix in ("-journal", "-shm", "-wal"):
                     sidecar = Path(str(self.path) + suffix)
@@ -116,9 +128,8 @@ class Store:
                 if new:
                     os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600))
                 _private(self.path)
-                db = sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, isolation_level=None)
+                db = self._connect()
                 try:
-                    db.row_factory = sqlite3.Row
                     db.execute("PRAGMA trusted_schema=OFF")
                     db.execute("PRAGMA temp_store=MEMORY")
                     db.execute("BEGIN IMMEDIATE" if init or write else "BEGIN")
@@ -135,8 +146,8 @@ class Store:
                     db.close()  # An exceptional exit rolls back the transaction.
             finally:
                 os.close(fd)
-        except (OSError, sqlite3.Error) as error:
-            raise ValueError("Workspace storage unavailable or damaged") from error
+        except (OSError, self._driver_error):
+            raise ValueError("Workspace storage unavailable or damaged") from None
 
     @staticmethod
     def _read(db: sqlite3.Connection, key: str) -> Iterator[Record]:
