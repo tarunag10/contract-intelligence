@@ -13,3 +13,6 @@ build/
 *.egg-info/
 .venv/
 __pycache__/
+
+# The implementation plan and its progress records are source documents.
+!docs/build/

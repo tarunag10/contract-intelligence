@@ -95,3 +95,19 @@ python3 -m contract_intelligence.cli review-ui /tmp/nda-workflow-output/review-p
 The server binds to loopback only and requires the per-run page token and JSON requests. Recorded decisions are drafts for review, not approvals. No decision was recorded automatically by `nda-workflow`.
 
 For a real matter, use an approved private runtime and replace the plain-text synthetic inputs with the authorised pack. PDF extraction and OCR remain separate explicit steps. Check current law at point of use and obtain qualified solicitor review.
+
+## Offline review desk
+
+From an authorised checkout, choose a new private output directory and run:
+
+```sh
+python -m contract_intelligence.cli nda-workflow examples/nda/workflow-input.json ../fictional-review --desk
+```
+
+Open `desk.html` locally. It embeds the extracted texts, including the supplied proposed version, so keep the file private. No server, model, JavaScript, remote resource or plugin is required. Use the issue links to inspect source texts, compare original and proposed language and expand individual open decisions. This is a read-only snapshot. It does not record decisions, generate advice or edit contracts. A document hash change detected at the final check aborts the run and discards the output directory to avoid conflicting reports. Missing sources still produce a blocked report. Without the flag the output file list stays unchanged.
+
+For an installed wheel use `contract-intel validate --reference-bundle` and supply a separate copy of the fictional input pack. Plain `validate` checks the full repository, including files outside the wheel.
+
+### Download the fictional examples
+
+Use GitHub's **Download raw file** button on [the complete review](../examples/nda-desk/NDA-complete.html) or [the missing-schedule review](../examples/nda-desk/NDA-missing-schedule.html). Open the downloaded HTML locally. Each is a self-contained synthetic snapshot. The second omits the schedule file while retaining its manifest entry.

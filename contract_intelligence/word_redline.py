@@ -26,7 +26,14 @@ def read_doc(path):
     root = etree.fromstring(files[D], etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False))
     body = root.find(w('body'))
     if body is None: raise ValueError('missing document body')
-    forbidden = ('ins','del','moveFrom','moveTo','rPrChange','pPrChange','sectPrChange','tblPrChange','trPrChange','tcPrChange','delText','instrText','fldChar','hyperlink','sdt','drawing','object','altChunk')
+    # Matching XML on both sides can still carry earlier table revisions.
+    # Reject them before assigning new revision IDs or rebuilding body runs.
+    forbidden = (
+        'ins', 'del', 'moveFrom', 'moveTo', 'rPrChange', 'pPrChange', 'sectPrChange',
+        'tblPrChange', 'trPrChange', 'tcPrChange', 'cellIns', 'cellDel', 'cellMerge',
+        'tblGridChange', 'tblPrExChange', 'delText', 'instrText', 'fldChar', 'hyperlink',
+        'sdt', 'drawing', 'object', 'altChunk',
+    )
     # Header and footer parts are preserved byte-for-byte and are not compared for edits.
     for name, content in files.items():
         if name.startswith(('word/header', 'word/footer')) and name.endswith('.xml'):
