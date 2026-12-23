@@ -86,6 +86,14 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(len(r["edit_checks"]), 4)
         self.assertEqual(r["comparison"]["change_count"], 2)
 
+    def test_verification_failure_withholds_both_files(self):
+        with patch("contract_intelligence.word_check.verify",
+                   return_value={"status": "blocked", "blockers": ["control_structure_changed"]}):
+            result = document(request(word(), self.edits, "docx"))
+        self.assertEqual(result["status"], "blocked")
+        self.assertIn("word_check_failed", result["blockers"])
+        self.assertFalse({"clean", "redline", "comparison"} & result.keys())
+
     def test_batch_is_atomic_on_failed_checks(self):
         raw = word()
         for bad in (edit("paragraph 1", "days", "weeks"), self.edits[0],

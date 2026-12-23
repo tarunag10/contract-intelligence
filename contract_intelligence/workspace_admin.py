@@ -10,7 +10,7 @@ from pathlib import Path
 from contextlib import closing
 from typing import Any
 
-from .workspace_store import Store, _MEMBERS, _canonical, _private, _safe_path, _schema_version
+from .workspace_store import Store, _MEMBERS, _identifier, _canonical, _private, _safe_path, _schema_version
 
 ROLES = ("viewer", "editor", "reviewer", "admin")
 
@@ -21,7 +21,18 @@ def _user(user: str) -> None:
         raise ValueError("Use a non-reserved username of 1 to 64 ASCII letters, digits, dots, underscores or hyphens")
 
 
-def grant(store: Store, user: str, role: str) -> str:
+_TOKEN = re.compile(r"(?:([0-9a-f]{32})[.])?[A-Za-z0-9_-]{43}")
+
+
+def authenticated_scope(token: str) -> str | None:
+    """Extract scope only after authenticating this exact token on this request."""
+    match = _TOKEN.fullmatch(token) if isinstance(token, str) else None
+    if not match:
+        raise ValueError("Malformed workspace credential")
+    return match[1]
+
+
+def grant(store: Store, user: str, role: str, *, matter_id: str | None = None) -> str:
     """Create or rotate a workspace-local capability. Only return the token once."""
     _user(user)
     if role not in ROLES:
@@ -30,6 +41,12 @@ def grant(store: Store, user: str, role: str) -> str:
     with store._db(write=True) as db:
         if _schema_version(db) != 2:
             raise ValueError("Migrate this workspace first")
+        if matter_id is not None:
+            _identifier(matter_id)
+            if not db.execute("SELECT 1 FROM heads WHERE id=?", (matter_id,)).fetchone():
+                raise ValueError("Unknown matter")
+            # Bind the scope into the stored digest. Never hash only the random suffix.
+            token = matter_id + "." + token
         db.execute("INSERT INTO members VALUES (?,?,?) ON CONFLICT(username) DO UPDATE SET "
                    "role=excluded.role,token_hash=excluded.token_hash",
                    (user, role, hashlib.sha256(token.encode()).hexdigest()))
@@ -44,7 +61,7 @@ def revoke(store: Store, user: str) -> None:
 
 
 def authenticate(store: Store, token: str) -> tuple[str, str] | None:
-    if not isinstance(token, str) or not re.fullmatch("[A-Za-z0-9_-]{43}", token):
+    if not isinstance(token, str) or not _TOKEN.fullmatch(token):
         return None
     with store._db() as db:
         if _schema_version(db) != 2:
@@ -52,6 +69,9 @@ def authenticate(store: Store, token: str) -> tuple[str, str] | None:
         row = db.execute("SELECT username,role FROM members WHERE token_hash=?",
                          (hashlib.sha256(token.encode()).hexdigest(),)).fetchone()
         if row is None or row[1] not in ROLES:
+            return None
+        scope = authenticated_scope(token)
+        if scope is not None and not db.execute("SELECT 1 FROM heads WHERE id=?", (scope,)).fetchone():
             return None
         _user(row[0])
         return row[0], row[1]

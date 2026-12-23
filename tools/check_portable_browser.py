@@ -38,6 +38,19 @@ def check(html: Path, browser: str | None) -> None:
         with tab.expect_download() as download:
             save.click()
         assert "Fictional Co" in download.value.path().read_text()
+        with tab.expect_download() as saved:
+            tab.get_by_role("button", name="Save studio request").click()
+        data = saved.value.path().read_bytes()
+        target_text = tab.locator("#paper").text_content()
+        tab.get_by_label("Customer legal name").fill("A second example")
+        tab.get_by_text("Reopen a saved request").click()
+        upload = tab.get_by_label("Saved studio request")
+        upload.set_input_files({"name": "bad.json", "mimeType": "application/json", "buffer": b'{"action":"render"}'})
+        tab.get_by_text("Cannot read this request", exact=False).wait_for()
+        upload.set_input_files({"name": "ok.json", "mimeType": "application/json", "buffer": data})
+        tab.get_by_text("1 difference").wait_for()
+        tab.get_by_role("button", name="Load these answers").click()
+        assert tab.locator("#paper").text_content() == target_text
         tab.click("#compare")
         assert tab.locator("option").count() == 45
         tab.click("#research")

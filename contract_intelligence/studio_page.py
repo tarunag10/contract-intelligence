@@ -20,6 +20,53 @@ function reportBox(parent){
   const out=add(parent,'section');out.tabIndex=-1;out.setAttribute('aria-live','polite');out.hidden=true;
   return ()=>{out.replaceChildren();out.hidden=false;out.focus();return out}
 }
+async function fileContent(f){
+  if(!f||f.size>700*1024)throw Error('Choose a supported file up to 700 KiB.');
+  const bytes=new Uint8Array(await f.arrayBuffer());
+  let binary='';
+  for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(binary)
+}
+function checkWord(){
+  screen('Check a redline','Select three matching DOCX files up to 700 KiB each. Check both revision outcomes before handing a draft to a reviewer. This does not run desktop Word.');
+  const files={};
+  for(const [key,label] of [['original','Original document'],['clean','Intended clean draft'],['tracked','Tracked comparison']]){
+    const input=field(work,label,'');input.type='file';input.accept='.docx';files[key]=input;
+    input.onchange=()=>{work.lastElementChild.hidden=true}
+  }
+  button(work,'Compare all three files',async()=>{
+    const out=reset(),payload={},selected=Object.entries(files).map(([key,input])=>[key,input.files[0]]);
+    for(const [key,f] of selected)payload[key]=await fileContent(f);
+    const report=await api('/word-check',payload);
+    if(selected.some(([key,f])=>files[key].files[0]!==f))return;
+    add(out,'h2',report.status==='ok'?'Supported checks matched':'Review blocked');
+    add(out,'p',report.note);
+    for(const reason of report.blockers)add(out,'p',reason);
+    add(out,'pre',pretty(report));
+    download(out,'Save comparison record',pretty(report),'word-check.json')
+  });
+  const reset=reportBox(work)
+}
+async function checkSource(){
+  const sample=await api('/source-review',{action:'example'});
+  screen('Review an authority','Compare supplied evidence with its review record. Start with this fictional example. Changing a source requires a fresh review. The tool never grants legal clearance.');
+  const editor=field(work,'Source and review record',pretty(sample),20);
+  button(work,'Check source record',async()=>{
+    const out=reset(),value=editor.value;
+    const response=await fetch('/api/v1/source-review',{method:'POST',headers:{'X-Workspace-Token':token,'Content-Type':'application/json'},body:value});
+    if(!response.ok)throw Error('Check JSON structure, dates and evidence fields.');
+    const report=await response.json();
+    if(editor.value!==value)return;
+    if(!report.status)throw Error('Supply a review request.');
+    add(out,'h2',report.status.replaceAll('_',' '));
+    for(const reason of report.blockers)add(out,'p',reason);
+    add(out,'pre',pretty(report));
+    download(out,'Save source check',pretty(report),'source-check.json')
+  });
+  const reset=reportBox(work);editor.oninput=()=>{work.lastElementChild.hidden=true}
+}
+$('wordCheck').onclick=()=>task(checkWord);
+$('sourceCheck').onclick=()=>task(checkSource);
 async function templates(){
   const catalogue=await api('/studio',{action:'catalogue'});
   screen('Draft a contract','Start with the fictional values below. Check every field and select the negotiating position for each clause. All output requires review.');
@@ -164,11 +211,8 @@ function documents(){
   button(file.parentElement.parentElement,'Inspect document',async()=>{
     body.replaceChildren();
     const f=file.files[0];
-    if(!f||f.size>700*1024)throw Error('Choose a supported file up to 700 KiB.');
-    const bytes=new Uint8Array(await f.arrayBuffer());
-    let binary='';
-    for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
-    const source={name:f.name,content:btoa(binary)};
+    const content=await fileContent(f);
+    const source={name:f.name,content};
     const doc=await api('/document',source);
     if(file.files[0]!==f)return;
     add(body,'p',doc.note);add(body,'small','SHA-256 · '+doc.sha256);
@@ -201,6 +245,7 @@ function documents(){
       add(out,'h2',result.quote_status.replaceAll('_',' '));
       add(out,'p',result.matches.join(', '));
       for(const blocker of result.blockers)add(out,'p',blocker);
+      if(result.word_check)add(details(out,'Redline verification · '+result.word_check.status),'pre',pretty(result.word_check));
       if(result.comparison)add(out,'pre',pretty(result.comparison.changes));
       const decode=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
       if(result.clean)download(out,'Download clean copy',decode(result.clean),'draft.'+doc.format);

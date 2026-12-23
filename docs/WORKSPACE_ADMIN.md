@@ -41,7 +41,7 @@ Grant returns a random bearer token once. Only its digest is stored. Enter it in
 | reviewer | Yes | No | Yes | Yes |
 | admin | Yes | Yes | Yes | Yes |
 
-Named HTTP permissions are workspace-wide. A viewer can still copy material they can read. Use separate data directories and server instances for separate groups. A token from one does not grant access to another. Stateless tools operate on supplied input. The admin HTTP role cannot grant membership through the browser. Filesystem owners and processes running as them can bypass these controls. This pilot provides neither tenant isolation nor independent identity proof. Keep the service loopback-only and do not use real client data.
+Named HTTP permissions are workspace-wide by default. Adding a matter restriction narrows every role to one existing matter. A viewer can still copy material they can read. Use separate data directories and server instances for separate groups. A token from one does not grant access to another. Stateless tools operate on supplied input. The admin HTTP role cannot grant membership through the browser. Filesystem owners and processes running as them can bypass these controls. This pilot provides neither tenant isolation nor independent identity proof. Keep the service loopback-only and do not use real client data.
 
 ## Optional encrypted backup
 
@@ -58,3 +58,17 @@ Choose a fresh private destination each time. Enter the passphrase interactively
 - Unseal checks authenticity before creating the destination and verifies the history again during recovery. A damaged file or wrong passphrase stops recovery. Use a trusted copy and a new destination after any failure. Check the restored history before reissuing grants.
 - Format M01-VAULT-1 uses the cryptography library's Scrypt (N = 131072, r = 8, p = 1, 16-byte random salt) and AES-256-GCM (12-byte random nonce and 16-byte tag). The format identifier, salt and nonce are authenticated. The plaintext payload limit is 64 MiB, including JSON and revision metadata. Allow memory for the key derivation, multiple in-memory buffers and SQLite verification.
 - Only the vault file is encrypted. The source, restored SQLite database, exported documents, plain migration backup and process memory remain sensitive. Use protected local storage and a trusted device. The file length and returned counts are visible. Backups cannot establish that a snapshot is the newest one. Never direct plain backup commands at a vault directory.
+
+## Restrict a named grant to one matter
+
+Use a matter ID from the current workspace. The following example uses a fictional 32-character ID that must be replaced with an existing one.
+
+```sh
+contract-intel admin --data-dir ~/ci-fictional grant --user example-reviewer --role reviewer --matter-id 0123456789abcdef0123456789abcdef
+```
+
+The token contains the matter ID and a random secret. Protect the entire token. Authentication checks the digest of the full credential, so changing or removing the ID invalidates it. A valid grant limits access to that matter across its revisions. The assigned role still limits actions. For example, a scoped reviewer may record draft choices on the selected matter but cannot create a separate matter. A scoped viewer cannot request archive exports. Even a scoped admin must remain inside that matter.
+
+One named user holds one active grant at a time. Regranting replaces the previous role, scope and secret. **Omitting --matter-id on a subsequent grant widens the new credential to the whole workspace.** Revoke promptly when access ends. Existing unscoped tokens remain workspace-wide until rotated or revoked.
+
+Application integrations must first authenticate the full token against the active workspace and only then call authenticated_scope on that same token. A parsed ID alone proves nothing. Enforce both role and scope on every matter route, including list results, history, prior revisions and exports. Never assume a role implies access to another matter. Local filesystem owners and the launch owner remain trusted.

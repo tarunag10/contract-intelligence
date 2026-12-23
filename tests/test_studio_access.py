@@ -89,6 +89,43 @@ class StudioAccessTests(unittest.TestCase):
         self.assertEqual(len(self.request(viewer, matter + "/history")), 3)
         self.assertEqual(self.request(tokens["admin"], BASE, 201, demo)["actor"], "sample-admin")
 
+    def test_one_matter_only_across_all_roles(self):
+        owner = self.server.token
+        demo = self.request(owner, "/api/v1/demo")
+        first = self.request(owner, BASE, 201, demo)
+        second = self.request(owner, BASE, 201, dict(demo, title="Unrelated matter"))
+        allowed = BASE + "/" + first["id"]
+        denied = BASE + "/" + second["id"]
+        prior = None
+        for role in ("viewer", "editor", "reviewer", "admin"):
+            args = ("grant", "--user", "Limited", "--role", role, "--matter-id", first["id"])
+            token = self.admin(*args)["token"]
+            if prior:
+                self.request(prior, BASE, 403)
+            prior = token
+            self.assertEqual(self.request(token, SESSION)["matter_id"], first["id"])
+            self.assertEqual(self.request(token, BASE), self.request(owner, allowed + "/history"))
+            self.assertEqual(self.request(token, allowed), first)
+            self.assertEqual(self.request(token, allowed + "/revisions/1"), first)
+            self.assertEqual(self.request(token, allowed + "/history"), self.request(owner, allowed + "/history"))
+            self.request(token, BASE, 403, demo)
+            self.request(token, allowed + "/revisions/1/export", 403 if role == "viewer" else 200)
+            for path in ("", "/history", "/revisions/1", "/revisions/1/export", "/revisions/1/word"):
+                self.assertEqual(self.request(token, denied + path, 404),
+                                 self.request(token, BASE + "/" + "0"*32 + path, 404))
+            for path in ("/counter", "/decisions"):
+                self.request(token, denied + path, 404, {})
+            self.request(token.split(".")[1], BASE, 403)
+            self.request(second["id"] + "." + token.split(".")[1], BASE, 403)
+        choice = dict(revision=1, snapshot_sha256=first["data"]["report"]["snapshot_sha256"],
+                      unit="MSA:8.1", action="select_draft", version="v2", reason="Keep minimum")
+        updated = self.request(token, allowed + "/decisions", 201, choice)
+        self.assertEqual(updated["actor"], "Limited")
+        self.assertEqual(self.request(owner, denied), second)
+        self.assertEqual(len(self.request(owner, BASE)), 2)
+        self.admin("revoke", "--user", "Limited")
+        self.request(token, allowed, 403)
+
     def test_revocation_rotation_and_cross_root(self):
         grant_args = ("grant", "--user", "Alice", "--role", "editor")
         token = self.admin(*grant_args)["token"]

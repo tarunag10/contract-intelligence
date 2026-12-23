@@ -12,8 +12,8 @@ from . import workspace_service as service
 from .validation import load_json_strict
 from .workspace_export import export_revision
 from .workspace_page import ASSETS
-from .workspace_admin import authenticate
-from .studio_cli import TOOLS, invoke
+from .workspace_admin import authenticate, authenticated_scope
+from .studio_cli import TOOLS, invoke, limit
 from .workspace_store import ConflictError, Store
 
 BASE = "/api/v1/matters"
@@ -97,8 +97,18 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(403, "Enter a valid workspace token.")
             return
         user, role = identity
+        scope = authenticated_scope(tokens[0]) if user else None
+        if scope and self.path == BASE and post:
+            self.reply(403, "A matter grant cannot create a new matter.")
+            return
+        if scope and self.path.startswith(BASE + "/") and self.path.removeprefix(BASE + "/").partition("/")[0] != scope:
+            self.reply(404, "Matter or revision unavailable.")
+            return
         if not post and self.path == "/api/v1/session":
-            self.reply(200, {"user": user, "role": role, "encrypted": self.server.encrypted})
+            session = {"user": user, "role": role, "encrypted": self.server.encrypted}
+            if scope:
+                session["matter_id"] = scope
+            self.reply(200, session)
             return
         tool = self.path.removeprefix("/api/v1/")
         if post and self.path == "/api/v1/" + tool and tool in TOOLS:
@@ -118,8 +128,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(400, "Use a single JSON body with a byte length.")
                 return
             size = int(sizes[0])
-            if size > LIMIT:
-                self.reply(413, "Request exceeds 1 MiB.")
+            if size > limit(tool):
+                self.reply(413, "Request exceeds the size limit.")
                 return
             raw = self.rfile.read(size)
             if len(raw) != size:
@@ -144,7 +154,8 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, service.demo())
             return
         elif self.path == BASE:
-            self.reply(200, store.list_matters())
+            # Do not even traverse histories outside the grant.
+            self.reply(200, [store.history(scope)[-1]] if scope else store.list_matters())
             return
         else:
             match = re.fullmatch(BASE + "/([a-f0-9]{32})(?:/(history)|/revisions/([1-9][0-9]{0,9})(?:/(export|word))?)?", self.path)
