@@ -1,0 +1,49 @@
+"""Run synthetic requests in the standalone archive without site packages."""
+from base64 import b64encode
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+from contract_intelligence.jurisdiction import assess
+from contract_intelligence.role_library import LIBRARY
+from contract_intelligence.studio_forms import FORMS
+
+
+class Standalone(unittest.TestCase):
+    def test_review_links(self):
+        for row in assess({"action": "catalogue"})["modules"]:
+            result = assess({"id": row["id"], "answer": "unknown", "before": "a", "after": "b"})
+            impact = result["impact"]
+            self.assertLessEqual(set(impact["candidate_clauses"]), set(LIBRARY))
+            self.assertEqual(impact["candidate_forms"], sorted(
+                key for key, form in FORMS.items()
+                if any("PB-" + term in impact["candidate_clauses"] for term in form.optional.split())))
+            self.assertFalse(impact["automatic_updates"])
+            self.assertTrue(result["blockers"])
+
+    def test_standalone(self):
+        repo = Path(__file__).resolve().parents[1]
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            subprocess.run([sys.executable, "-I", str(repo/"tools/build_services_app.py"), "app.pyz"], cwd=root, check=True)
+
+            def check(command, body, code=0):
+                (root/"input.json").write_text(json.dumps(body), encoding="utf-8")
+                p = subprocess.run([sys.executable, "-I", "-S", "app.pyz", command, "input.json"],
+                                   cwd=root, capture_output=True, text=True)
+                self.assertEqual(p.returncode, code, p.stderr)
+                return json.loads(p.stdout)
+
+            self.assertEqual(len(check("studio", {"action": "catalogue"})["forms"]), 16)
+            example = check("custom", {"action": "example"})
+            self.assertTrue(check("custom", example)["complete"])
+            example["answers"].pop("fee")
+            self.assertFalse(check("custom", example, 1)["complete"])
+            self.assertFalse(check("jurisdiction", {"id": "india", "answer": "unknown"}, 1)["current_law_verified"])
+            source = {"name": "sample.txt", "content": b64encode(b"Fee GBP 30").decode()}
+            digest = check("document", source)["sha256"]
+            change = check("document", dict(source, sha256=digest, quote="30", replacement="45"))
+            self.assertEqual(change["clean"], b64encode(b"Fee GBP 45").decode())

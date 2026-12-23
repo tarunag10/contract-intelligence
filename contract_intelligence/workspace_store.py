@@ -21,7 +21,18 @@ _SCHEMA = {
                  "PRIMARY KEY(id, revision)) WITHOUT ROWID",
     "heads": "CREATE TABLE heads (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, sha256 TEXT NOT NULL) WITHOUT ROWID",
 }
+_MEMBERS = ("CREATE TABLE members (username TEXT PRIMARY KEY, role TEXT NOT NULL "
+            "CHECK(role IN ('viewer','editor','reviewer','admin')), token_hash TEXT UNIQUE NOT NULL) WITHOUT ROWID")
+_SCHEMAS = {1: _SCHEMA, 2: {**_SCHEMA, "members": _MEMBERS}}
 Record = dict[str, Any]
+
+
+def _schema_version(db: sqlite3.Connection) -> int:
+    version = db.execute("PRAGMA user_version").fetchone()[0]
+    actual = dict(db.execute("SELECT name,sql FROM sqlite_master WHERE sql IS NOT NULL"))
+    if version not in _SCHEMAS or actual != _SCHEMAS[version]:
+        raise ValueError("Unsupported or damaged workspace schema")
+    return version
 
 
 class ConflictError(Exception):
@@ -72,16 +83,16 @@ def _safe_path(root: Path) -> None:
 
 
 class Store:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, _create_version: int = 2):
         if os.name != "posix":
             raise ValueError("Local workspace requires POSIX permissions")
         self.root = Path(root).absolute()
         self.path = self.root / "workspace.sqlite3"
-        with self._db(init=True):
+        with self._db(init=True, create_version=_create_version):
             pass
 
     @contextmanager
-    def _db(self, init: bool = False, write: bool = False) -> Iterator[sqlite3.Connection]:
+    def _db(self, init: bool = False, write: bool = False, create_version: int = 2) -> Iterator[sqlite3.Connection]:
         import fcntl
 
         try:
@@ -93,6 +104,8 @@ class Store:
             try:
                 # Serialise first-open file creation and sidecar checks across processes.
                 fcntl.flock(fd, fcntl.LOCK_EX if init or write else fcntl.LOCK_SH)
+                if any(os.path.lexists(self.root / name) for name in ("snapshot.sqlite3", ".restoring")):
+                    raise ValueError("Snapshot or incomplete restore. Open a verified workspace instead")
                 new = init and not os.path.lexists(self.path)
                 for suffix in ("-journal", "-shm", "-wal"):
                     sidecar = Path(str(self.path) + suffix)
@@ -110,12 +123,10 @@ class Store:
                     db.execute("PRAGMA temp_store=MEMORY")
                     db.execute("BEGIN IMMEDIATE" if init or write else "BEGIN")
                     if new:
-                        for sql in _SCHEMA.values():
+                        for sql in _SCHEMAS[create_version].values():
                             db.execute(sql)
-                        db.execute("PRAGMA user_version=1")
-                    if (db.execute("PRAGMA user_version").fetchone()[0] != 1
-                            or dict(db.execute("SELECT name,sql FROM sqlite_master")) != _SCHEMA):
-                        raise ValueError("Unsupported or damaged workspace schema")
+                        db.execute(f"PRAGMA user_version={create_version}")
+                    _schema_version(db)
                     if init and db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                         raise ValueError("Workspace integrity check failed")
                     yield db

@@ -579,6 +579,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="contract-intel", description="Offline contract-intelligence core; no external actions")
     sub = parser.add_subparsers(dest="command", required=True)
 
+    from .studio_cli import register
+    register(sub)
     app = sub.add_parser("app", help="open a local M01 negotiation workspace")
     app.add_argument("--data-dir", type=Path, required=True)
     app.add_argument("--port", type=int, default=0)
@@ -830,6 +832,9 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_fallback_positions(args)
         if args.command == "export-report":
             return _cmd_export_report(args)
+        from .studio_cli import execute, TOOLS
+        if args.command in (*TOOLS, "admin"):
+            return execute(args)
         if args.command == "app":
             from .workspace_app import run
             return run(args)

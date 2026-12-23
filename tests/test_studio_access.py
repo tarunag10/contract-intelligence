@@ -1,0 +1,134 @@
+"""Exercise named access over real loopback HTTP and the shared admin parser."""
+import argparse
+from contextlib import closing, redirect_stderr, redirect_stdout
+from http.client import HTTPConnection
+from io import StringIO
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Thread
+import unittest
+
+from contract_intelligence import studio_cli
+from contract_intelligence.workspace_admin import authenticate, grant, revoke
+from contract_intelligence.workspace_app import BASE, Server
+from contract_intelligence.workspace_store import Store
+
+SESSION = "/api/v1/session"
+
+
+@unittest.skipUnless(os.name == "posix", "Local POSIX workspace required")
+class StudioAccessTests(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.parent = Path(temporary.name).resolve()
+        self.root = self.parent / "workspace"
+        self.server = Server(self.root)
+        thread = Thread(target=self.server.serve_forever, args=(0.02,), daemon=True)
+        thread.start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(thread.join, 5)
+        self.addCleanup(self.server.shutdown)
+        self.parser = argparse.ArgumentParser()
+        studio_cli.register(self.parser.add_subparsers(dest="command", required=True))
+
+    def request(self, token, path, status=200, payload=None):
+        headers = {"X-Workspace-Token": token}
+        body = None
+        if payload is not None:
+            headers.update({"Origin": "http://" + self.server.host, "Content-Type": "application/json"})
+            body = json.dumps(payload).encode()
+        with closing(HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)) as conn:
+            conn.request("POST" if body else "GET", path, body=body, headers=headers)
+            response = conn.getresponse()
+            data = response.read()
+            self.assertEqual(response.status, status, data[:150])
+            self.assertNotIn(token.encode(), data)
+            return json.loads(data) if response.getheader("Content-Type") == "application/json" else data
+
+    def admin(self, *args, root=None):
+        parsed = self.parser.parse_args(["admin", "--data-dir", str(root or self.root), *args])
+        with redirect_stdout(StringIO()) as output:
+            self.assertEqual(studio_cli.execute(parsed), 0)
+        return json.loads(output.getvalue())
+
+    def test_real_grants_and_revision_actors(self):
+        tokens = {}
+        for role in ("viewer", "editor", "reviewer", "admin"):
+            user = "sample-" + role
+            tokens[role] = grant(self.server.store, user, role)
+            self.assertEqual(self.request(tokens[role], SESSION), {"user": user, "role": role})
+        self.assertEqual(self.request(self.server.token, SESSION)["role"], "owner")
+        editor, viewer, reviewer = tokens["editor"], tokens["viewer"], tokens["reviewer"]
+        demo = self.request(editor, "/api/v1/demo")
+        demo["actor"] = "Spoofed actor"
+        for token in (viewer, reviewer):
+            self.request(token, BASE, 403, demo)
+        first = self.request(editor, BASE, 201, demo)
+        self.assertEqual(first["actor"], "sample-editor")
+        matter = BASE + "/" + first["id"]
+        self.assertEqual(self.request(viewer, matter), first)
+        for kind in ("export", "word"):
+            self.request(viewer, matter + "/revisions/1/" + kind, 403)
+        for token in (editor, reviewer, tokens["admin"]):
+            self.assertTrue(self.request(token, matter + "/revisions/1/export").startswith(b"PK"))
+        decide = dict(actor="False reviewer", revision=1, snapshot_sha256=first["data"]["report"]["snapshot_sha256"],
+                      unit="MSA:8.1", action="select_draft", version="v2", reason="Keep the illustrative floor.")
+        for token in (viewer, editor):
+            self.request(token, matter + "/decisions", 403, decide)
+        second = self.request(reviewer, matter + "/decisions", 201, decide)
+        self.assertEqual(second["actor"], "sample-reviewer")
+        self.assertEqual(second["data"]["history"][-1]["reviewer"], "sample-reviewer")
+        counter = dict(actor="Spoofed actor", revision=2, counter=first["data"]["report"]["versions"]["v1"])
+        for token in (viewer, reviewer):
+            self.request(token, matter + "/counter", 403, counter)
+        third = self.request(editor, matter + "/counter", 201, counter)
+        self.assertEqual(third["actor"], "sample-editor")
+        self.assertEqual(len(self.request(viewer, matter + "/history")), 3)
+        self.assertEqual(self.request(tokens["admin"], BASE, 201, demo)["actor"], "sample-admin")
+
+    def test_revocation_rotation_and_cross_root(self):
+        grant_args = ("grant", "--user", "Alice", "--role", "editor")
+        token = self.admin(*grant_args)["token"]
+        self.assertEqual(self.request(token, SESSION), {"user": "Alice", "role": "editor"})
+        other = Store(self.parent / "other")
+        outside = grant(other, "Alice", "admin")
+        self.request(outside, SESSION, 403)
+        self.request(outside, BASE, 403)
+        self.assertIsNone(authenticate(other, token))
+        new_token = self.admin(*grant_args)["token"]
+        self.request(token, SESSION, 403)
+        self.request(token, BASE, 403, {})
+        self.assertEqual(self.request(new_token, BASE), [])
+        self.assertEqual(self.admin("revoke", "--user", "Alice"), {"revoked": "Alice"})
+        self.request(new_token, BASE, 403)
+        self.request(new_token, SESSION, 403)
+        self.assertEqual(authenticate(other, outside), ("Alice", "admin"))
+        revoke(other, "Alice")
+
+    def test_backup_restore_and_migration_commands(self):
+        legacy = self.parent / "old"
+        record = Store(legacy, _create_version=1).create("Synthetic", {}, "A")
+        migrated = self.admin("migrate", "--destination", str(self.parent / "rollback"), root=legacy)
+        self.assertEqual(migrated["schema"], 2)
+        snapshot = self.parent / "snapshot"
+        result = self.admin("backup", "--destination", str(snapshot), root=legacy)
+        self.assertEqual(result["matters"], 1)
+        recovered = self.parent / "recovered"
+        self.assertEqual(self.admin("restore", "--destination", str(recovered), root=snapshot), result)
+        self.assertEqual(Store(recovered).get(record["id"]), record)
+
+    def test_admin_rejects_incompatible_arguments(self):
+        for args in [("grant", "--user", "A"), ("grant", "--role", "editor"),
+                     ("revoke", "--user", "A", "--role", "editor"),
+                     ("backup",), ("migrate", "--destination", "dest", "--user", "A"),
+                     ("restore", "--destination", "dest", "--role", "editor")]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                self.admin(*args)
+        with self.assertRaises(ValueError):
+            self.admin("grant", "--user", "A", "--role", "editor", root=self.parent / "missing")
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as failure:
+            self.admin("grant", "--user", "A", "--role", "unknown")
+        self.assertEqual(failure.exception.code, 2)

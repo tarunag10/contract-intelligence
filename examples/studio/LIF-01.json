@@ -1,0 +1,12 @@
+{
+  "action": "render",
+  "form_id": "LIF-01",
+  "answers": {
+    "start": "2027-01-01",
+    "customer": "Northstar Sample Customer",
+    "supplier": "Lantern Sample Supplier",
+    "parent": "Sample services agreement v1 dated 1 January 2027",
+    "request": "add a monthly reconciliation report",
+    "effect": "fees remain unchanged and delivery moves to 1 June 2027"
+  }
+}

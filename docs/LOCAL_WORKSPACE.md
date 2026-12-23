@@ -1,6 +1,6 @@
 # Local services workspace
 
-Use this offline, single-user pilot to rehearse a fictional services negotiation. It compares the ten-document M01 pack, records draft choices and exports internal review material. It needs no model, plugin or API key. It does not assess general contracts, establish legal correctness or authorise sending, signing or accepting anything.
+Use this offline pilot on a trusted local machine to rehearse a fictional services negotiation. It compares the ten-document M01 pack, records draft choices and exports internal review material. It needs no model, plugin or API key. The M01 workflow is separate from the stateless tools below. Every result needs review. No result authorises sending, signing or accepting anything.
 
 ## Quick start
 
@@ -19,6 +19,18 @@ python Services.pyz app --data-dir ~/ci-fictional
 ```
 
 Run one command at a time. Open the exact loopback URL printed in the terminal on the same computer. Keep the launch token private. Use the terminal token for the workspace session and never paste it into URLs, documents, logs or screenshots. Stop the server with Ctrl+C. Relaunch with the same directory to read saved revisions and use the new session token. Word export requires the optional document dependencies available to that Python interpreter.
+
+## Contract studio
+
+After unlocking, choose a tool in the sidebar. These tools use the same Python services as the CLI. Changes outside the M01 matter workflow are not saved to the database. Download any outputs you want to retain before switching tools. The browser, temporary files and download folder are part of your local trust boundary.
+
+- [Draft a contract and negotiation library](DRAFTING_STUDIO.md) includes 16 short forms and 45 clause families. All populated values are examples. Read the review notes and consider related terms before selecting a variant.
+- [Custom template](CUSTOM_FORM.md) uses a declarative JSON blueprint, typed answers, conditional clauses and reference checks.
+- [Verify and edit](DOCUMENT_STUDIO.md) accepts fictional text, PDF and DOCX inputs up to 700 KiB. Choose one exact quotation and inspect its locator. Editing works on copies of supported text and Word files. PDF is read only.
+- [Jurisdiction checks](JURISDICTION.md) helps research a narrow issue in each of 19 regimes. No current-law certification or automatic monitoring.
+- [Local administration](WORKSPACE_ADMIN.md) covers roles, migration, backups, optional encrypted snapshots and restoration. Never give another reviewer the owner token.
+
+For the installed CLI use `contract-intel studio request.json`, replacing studio with custom, jurisdiction or document as needed. For the archive replace contract-intel with `python Services.pyz`. Example requests live in [examples/studio](../examples/studio). The API accepts the same JSON at POST /api/v1/studio, /custom, /jurisdiction and /document under that prefix. GET /api/v1/session returns the active role and label. Missing optional packages do not enable alternate parsing paths. For an installed checkout, `python -m pip install ".[documents,pdf,vault]"` installs optional features.
 
 ## Try the fictional negotiation
 
@@ -49,7 +61,7 @@ Use the returned matter ID and positive integer revision. For a decision copy th
 
 ## Storage and recovery
 
-- Use synthetic material only. The pilot stores readable SQLite data in `workspace.sqlite3`. It supplies no database encryption, account authentication, matter-level access controls or independent audit certification. Actor labels are supplied by the user. Use a private OS account and protected local disk. Avoid network shares, synced folders and shared machines.
+- Use synthetic material only. The pilot stores readable SQLite data in `workspace.sqlite3`. It supplies no database encryption, matter-level access controls or independent audit certification. The owner chooses a reviewer label. Named tokens bind the actor to a workspace username. They do not independently verify identity. Use a private OS account and protected local disk. Avoid network shares, synced folders and shared machines.
 - The owner must control the workspace directory (0700) and database (0600). Symlink paths, hard-linked database files and unexpected permissions are refused. Use a real path with no parent traversal. Do not relax permissions to troubleshoot startup. Treat other processes running as the same user as trusted.
 - Revisions are append-only through the application. The store checks schema version and integrity, and verifies the revision chain while reading. Checksums can detect damage but cannot authenticate a database edited by someone with filesystem access. There is no deletion endpoint. Keep private backups and downloaded archives under the same safeguards as the originals.
 - Before an upgrade, stop all workspace processes and back up the entire directory, including sidecars, while preserving permissions. Record the application version. Test restoration into a separate private directory with the matching build. Compare the matter inventory, revision counts and representative archived outputs.
