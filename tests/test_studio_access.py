@@ -54,6 +54,10 @@ class StudioAccessTests(unittest.TestCase):
             self.assertEqual(studio_cli.execute(parsed), 0)
         return json.loads(output.getvalue())
 
+    def test_private_eval_cli_only(self):
+        for action in ("blind", "import"):
+            self.request(self.server.token, "/api/v1/counsel-eval", 403, {"action": action})
+
     def test_real_grants_and_revision_actors(self):
         tokens = {}
         for role in ("viewer", "editor", "reviewer", "admin"):

@@ -10,6 +10,8 @@ It never signs, seals, varies, novates, assigns, terminates, forfeits, serves no
 
 See [opening instructions and troubleshooting](docs/PORTABLE.md) for the full Python workspace with Word edits, multi-document review and optional live encryption. Use fictional inputs only. The full workspace also supports [matter-specific grants](docs/WORKSPACE_ADMIN.md), [source review](docs/SOURCE_REVIEW.md) and [three-file Word checks](docs/WORD_CHECK.md).
 
+The full workspace includes [commercial review and transaction drafts](docs/COUNSEL.md), [exposure modelling](docs/EXPOSURE.md), [OCR checks](docs/PAGE_CHECK.md) and [offline evaluations](docs/COUNSEL_EVAL.md).
+
 ## Start here
 
 1. Read [the canonical skill](SKILL.md), [operating standard](core/OPERATING_STANDARD.md), [evidence and risk](core/EVIDENCE_AND_RISK.md) and [source policy](core/SOURCE_POLICY.md).

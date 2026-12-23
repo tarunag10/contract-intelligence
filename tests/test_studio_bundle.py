@@ -42,6 +42,10 @@ class Standalone(unittest.TestCase):
                 return json.loads(p.stdout)
 
             self.assertEqual(len(check("studio", {"action": "catalogue"})["forms"]), 16)
+            for tool in ("counsel", "exposure", "transaction", "page-check"):
+                sample = check(tool, {"action": "example"})
+                self.assertIn("status", check(tool, sample, int(tool == "page-check")))
+            self.assertEqual(check("counsel-eval", {"action": "run", "mode": "full"})["passed"], 40)
             record = check("source-review", {"action": "example"})
             self.assertFalse(check("source-review", record)["current_law_verified"])
             record["source"]["extract"] += " changed"

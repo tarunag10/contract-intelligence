@@ -36,3 +36,13 @@ import ContractReview.Tests
 #print axioms ContractReview.dayAfter_zero
 #print axioms ContractReview.not_before_trigger
 #print axioms ContractReview.dayAfter_shift
+#print axioms ContractReview.Exposure.payment_bounds
+#print axioms ContractReview.Exposure.nested_bound
+#print axioms ContractReview.Exposure.excluded_preserves
+#print axioms ContractReview.Exposure.ordinary_preserves_subcap
+#print axioms ContractReview.Exposure.conservation
+#print axioms ContractReview.Exposure.aggregate_bounds
+#print axioms ContractReview.Exposure.fee_start
+#print axioms ContractReview.Exposure.fee_end
+#print axioms ContractReview.Exposure.adjacent_fees
+#print axioms ContractReview.Exposure.notice_boundary

@@ -5,6 +5,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
+    "commercial_review", "commercial_signals", "counsel", "review_files", "exposure", "counsel_eval",
+    "counsel_blind", "counsel_cases", "counsel_scoring", "counsel_page", "page_reconcile", "transaction_drafts",
     "authority_currentness", "source_review", "word_check", "pack_review", "live_store", "custom_form", "workspace_vault", "studio_forms", "workspace_admin", "studio_cli", "studio_page", "jurisdiction", "template_compiler", "role_library",
     "document_studio", "compare", "quote_verifier", "pdf_ingest",
     "workspace_app", "workspace_store", "workspace_service", "workspace_export", "workspace_page",

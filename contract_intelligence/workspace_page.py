@@ -1,4 +1,5 @@
 """Static assets bundled in both the wheel and offline runner."""
+from .counsel_page import JS as COUNSEL
 from .studio_page import JS as STUDIO
 
 HTML = """<!doctype html>
@@ -12,6 +13,7 @@ HTML = """<!doctype html>
 <label>Workspace access token<input id="token" type="password" autocomplete="off"></label>
 <button id="unlock">Open workspace</button></section>
 <div hidden id="desk"><aside><h2>Tools</h2><nav aria-label="Tools">
+<button id="counsel">Commercial review</button><button id="transaction">Transaction drafts</button><button id="pageCheck">Check OCR</button><button id="exposure">Model exposure</button><button id="evaluate">Quality checks</button>
 <button id="templates">Draft a contract</button><button id="custom">Custom template</button><button id="positions">Negotiation library</button>
 <button id="pack">Review a pack</button><button id="sourceCheck">Review an authority</button><button id="wordCheck">Check a redline</button>
 <button id="documents">Verify and edit</button><button id="laws">Jurisdiction checks</button>
@@ -19,7 +21,7 @@ HTML = """<!doctype html>
 <nav id="list" aria-label="Saved matters"></nav>
 <label>Reviewer label<input id="actor" maxlength="128" value="Sample reviewer"></label>
 <small>Fictional records only · Draft choices never authorise external action.</small></aside>
-<article id="work" tabindex="-1"></article></div></main><script src="/app.js"></script><script src="/studio.js"></script></html>"""
+<article id="work" tabindex="-1"></article></div></main><script src="/app.js"></script><script src="/studio.js"></script><script src="/counsel.js"></script></html>"""
 
 CSS = """
 *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
@@ -183,4 +185,4 @@ $('token').onkeydown=e=>{if(e.key==='Enter')$('unlock').click()};
 $('new').onclick=()=>task(create);
 $('lock').onclick=()=>location.reload();
 """
-ASSETS = {"/studio.js": ("text/javascript", STUDIO), "/": ("text/html; charset=utf-8", HTML), "/app.css": ("text/css", CSS), "/app.js": ("text/javascript", JS)}
+ASSETS = {"/counsel.js": ("text/javascript", COUNSEL), "/studio.js": ("text/javascript", STUDIO), "/": ("text/html; charset=utf-8", HTML), "/app.css": ("text/css", CSS), "/app.js": ("text/javascript", JS)}
