@@ -450,6 +450,7 @@ def _cmd_nda_workflow(args: Any) -> int:
         args.output_dir,
         fmt=args.format,
         source_root=args.source_root,
+        desk=args.desk,
     )
     print(json.dumps(result, indent=2))
     return 0 if result["status"] == "DRAFT_FOR_SOLICITOR_REVIEW" else 1
@@ -690,6 +691,12 @@ def build_parser() -> argparse.ArgumentParser:
     er.add_argument("--format", default="md", choices=("md", "html", "json", "docx"))
 
     nw = sub.add_parser("nda-workflow", help="run the one-command fictional NDA proof-of-work workflow")
+    nw.add_argument("--desk", action="store_true", help="include an offline evidence and negotiation workspace")
+    for name, description in (
+        ("verify-draft", "verify an exact scoped text edit against its supplied source"),
+        ("score-benchmark", "score a private matched counsel evaluation"),
+    ):
+        sub.add_parser(name, help=description).add_argument("input", type=Path)
     nw.add_argument("input", type=Path)
     nw.add_argument("output_dir", type=Path)
     nw.add_argument("--format", default="md", choices=tuple(NDA_REPORT_FORMATS), help="draft report format")
@@ -804,6 +811,16 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_fallback_positions(args)
         if args.command == "export-report":
             return _cmd_export_report(args)
+        if args.command == "verify-draft":
+            from .draft_validation import validate_draft
+            draft_result = validate_draft(_load(args.input))
+            print(json.dumps(draft_result, indent=2))
+            return 0 if draft_result["valid"] else 1
+        if args.command == "score-benchmark":
+            from .counsel_scoring import score_benchmark
+            scores = score_benchmark(_load(args.input))
+            print(json.dumps(scores, indent=2))
+            return 0 if scores["passed"] else 1
         if args.command == "nda-workflow":
             return _cmd_nda_workflow(args)
         if args.command == "review-ui":
