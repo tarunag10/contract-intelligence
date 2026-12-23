@@ -1,5 +1,7 @@
 # Feature inventory
 
+For the separately tested local workspace, see [commercial and lifecycle delivery status](build/progress/COUNSEL.md). The validator counts below cover the canonical knowledge registries.
+
 Counts below are checked against the live validator by `python tools/check_release_docs.py`. If a count drifts, update this file and `README.md` together.
 
 <!-- FEATURE-INVENTORY:START -->

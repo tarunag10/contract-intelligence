@@ -6,7 +6,7 @@ from typing import Any
 
 from .validation import load_json_file_strict
 
-TOOLS = ("lifecycle", "lifecycle-preview", "executed", "obligations", "closing", "page-check", "transaction", "commercial", "counsel", "review-files", "exposure", "counsel-eval", "source-review", "word-check", "pack", "custom", "studio", "document", "jurisdiction")
+TOOLS = ("source-monitor", "execution-intake", "lifecycle", "lifecycle-preview", "executed", "obligations", "closing", "page-check", "transaction", "commercial", "counsel", "review-files", "exposure", "counsel-eval", "source-review", "word-check", "pack", "custom", "studio", "document", "jurisdiction")
 
 
 def limit(tool: str) -> int:
@@ -14,6 +14,12 @@ def limit(tool: str) -> int:
 
 
 def invoke(tool: str, body: dict[str, Any]) -> dict[str, Any]:
+    if tool == "source-monitor":
+        from .source_monitor import watch
+        return watch(body)
+    if tool == "execution-intake":
+        from .execution_intake import prepare
+        return prepare(body)
     if tool in ("lifecycle", "lifecycle-preview"):
         from .lifecycle import preview, review as lifecycle_review
         return preview(body) if tool == "lifecycle-preview" else lifecycle_review(body)
