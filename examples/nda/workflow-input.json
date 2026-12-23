@@ -1,0 +1,42 @@
+{
+  "matter_id": "FICTIONAL-NDA-02",
+  "jurisdiction": "England and Wales",
+  "as_of": "2026-12-22",
+  "synthetic": true,
+  "task": "Run the fictional NDA proof-of-work workflow for the recipient. Check the supplied draft, two disclosure versions, notices schedule, recipient brief and discloser counterproposal. Generate draft review materials only. Do not approve, sign, send, waive or terminate anything.",
+  "baseline_document_id": "D1",
+  "proposed_document_id": "D2",
+  "documents": [
+    {
+      "id": "D1",
+      "role": "agreement",
+      "title": "Fictional Mutual Non-Disclosure Agreement (version 1)",
+      "version": "v1",
+      "date": "2026-12-01",
+      "path": "nda-v1.txt",
+      "expected_sha256": "c4f07aa1c845ea9537f9f77a17d2932a18ffe64980e8f5b012fa55562de930a8"
+    },
+    {
+      "id": "D2",
+      "role": "agreement",
+      "title": "Fictional Mutual Non-Disclosure Agreement (proposed version 2)",
+      "version": "v2-proposed",
+      "date": "2026-12-15",
+      "path": "nda-v2.txt",
+      "expected_sha256": "d19ed3c4097564461fa307ab3a127a70ffe06151620e0553bdad4fd8d2f398e9"
+    },
+    {
+      "id": "D3",
+      "role": "notices_schedule",
+      "title": "Schedule 1 - Notices",
+      "version": "v1",
+      "date": "2026-12-01",
+      "path": "schedule-1-notices.txt",
+      "expected_sha256": "cadbc745e5bad7285943ab4c28f1c85e9f9f3ba9a96463b349cee2d151fe4a99"
+    }
+  ],
+  "analysis_files": {
+    "recipient_brief": "recipient-brief.json",
+    "discloser_counterproposal": "discloser-counterproposal.json"
+  }
+}
