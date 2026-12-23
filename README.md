@@ -4,6 +4,12 @@ A supervised, evidence-gated contract intelligence toolkit for England and Wales
 
 It never signs, seals, varies, novates, assigns, terminates, forfeits, serves notices, makes admissions, waives rights, agrees settlements, approves payments, releases security, files documents, instructs counsel or sends correspondence. A qualified lawyer remains responsible for every decision. Outputs are drafts for professional review, never legal approval.
 
+## Open the app
+
+[Download ZIP](https://github.com/tarunag10/contract-intelligence/archive/refs/heads/main.zip), extract it and open **OPEN.html** in your desktop browser. The portable edition includes sample drafting, negotiating positions, plain-text changes and jurisdiction research prompts. No installation is required.
+
+See [opening instructions and troubleshooting](docs/PORTABLE.md) for the full Python workspace with Word edits, multi-document review and optional live encryption. Use fictional inputs only.
+
 ## Start here
 
 1. Read [the canonical skill](SKILL.md), [operating standard](core/OPERATING_STANDARD.md), [evidence and risk](core/EVIDENCE_AND_RISK.md) and [source policy](core/SOURCE_POLICY.md).

@@ -2,6 +2,8 @@
 
 Use this offline pilot on a trusted local machine to rehearse a fictional services negotiation. It compares the ten-document M01 pack, records draft choices and exports internal review material. It needs no model, plugin or API key. The M01 workflow is separate from the stateless tools below. Every result needs review. No result authorises sending, signing or accepting anything.
 
+The [portable browser edition](PORTABLE.md) runs without installation. For encrypted database storage, follow [the SQLCipher instructions](LIVE_STORE.md) before creating the workspace. The default commands below create plaintext storage.
+
 ## Quick start
 
 On a POSIX host with Python 3.10 or later, use an installed build containing the workspace command. Choose a new private directory outside every Git checkout. The application creates that directory.
@@ -26,7 +28,8 @@ After unlocking, choose a tool in the sidebar. These tools use the same Python s
 
 - [Draft a contract and negotiation library](DRAFTING_STUDIO.md) includes 16 short forms and 45 clause families. All populated values are examples. Read the review notes and consider related terms before selecting a variant.
 - [Custom template](CUSTOM_FORM.md) uses a declarative JSON blueprint, typed answers, conditional clauses and reference checks.
-- [Verify and edit](DOCUMENT_STUDIO.md) accepts fictional text, PDF and DOCX inputs up to 700 KiB. Choose one exact quotation and inspect its locator. Editing works on copies of supported text and Word files. PDF is read only.
+- [Review a pack](PACK_REVIEW.md) compares multiple registered forms. Use the pack command or POST /api/v1/pack with the same JSON. Download the internal coverage report and resolve blockers before consolidation.
+- [Verify and edit](DOCUMENT_STUDIO.md) accepts fictional text, PDF and DOCX inputs up to 700 KiB. Choose one exact quotation or queue up to 32 independent replacements with locators. Editing works on copies of supported text and Word files. PDF is read only.
 - [Jurisdiction checks](JURISDICTION.md) helps research a narrow issue in each of 19 regimes. No current-law certification or automatic monitoring.
 - [Local administration](WORKSPACE_ADMIN.md) covers roles, migration, backups, optional encrypted snapshots and restoration. Never give another reviewer the owner token.
 

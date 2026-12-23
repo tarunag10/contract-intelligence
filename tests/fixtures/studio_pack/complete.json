@@ -1,0 +1,83 @@
+{
+  "action": "review",
+  "precedence": [
+    "COM-01",
+    "COM-20",
+    "DAT-01",
+    "DAT-10",
+    "LIF-12"
+  ],
+  "documents": [
+    {
+      "form_id": "COM-01",
+      "answers": {
+        "start": "2027-01-01",
+        "customer": "Northstar Sample Customer",
+        "supplier": "Lantern Sample Supplier",
+        "end": "2027-12-31",
+        "scope": "operation of the sample reporting portal",
+        "price": 120000,
+        "law": "England and Wales",
+        "forum": "the courts of England and Wales"
+      },
+      "variants": {}
+    },
+    {
+      "form_id": "COM-20",
+      "answers": {
+        "start": "2027-01-01",
+        "customer": "Northstar Sample Customer",
+        "supplier": "Lantern Sample Supplier",
+        "parent": "COM-01",
+        "scope": "operation of the sample reporting portal",
+        "output": "validated monthly export in UTF-8 CSV",
+        "delivery": "2027-02-28",
+        "test": "all sample totals match the signed test file",
+        "price": 120000
+      },
+      "variants": {}
+    },
+    {
+      "form_id": "DAT-01",
+      "answers": {
+        "start": "2027-01-01",
+        "customer": "Northstar Sample Customer",
+        "supplier": "Lantern Sample Supplier",
+        "parent": "COM-01",
+        "end": "2027-12-31",
+        "data": "sample event identifiers and timestamps",
+        "subscribers": "authorised portal users",
+        "purpose": "evaluation of the sample hosting proposal",
+        "region": "London and Manchester"
+      },
+      "variants": {}
+    },
+    {
+      "form_id": "DAT-10",
+      "answers": {
+        "start": "2027-01-01",
+        "customer": "Northstar Sample Customer",
+        "supplier": "Lantern Sample Supplier",
+        "parent": "COM-01",
+        "data": "sample event identifiers and timestamps",
+        "region": "London and Manchester",
+        "notice": 8
+      },
+      "variants": {}
+    },
+    {
+      "form_id": "LIF-12",
+      "answers": {
+        "start": "2027-01-01",
+        "customer": "Northstar Sample Customer",
+        "supplier": "Lantern Sample Supplier",
+        "parent": "COM-01",
+        "handover": 30,
+        "data": "sample event identifiers and timestamps",
+        "format": "UTF-8 CSV under sample schema 3",
+        "target": "Customer-controlled sample storage location"
+      },
+      "variants": {}
+    }
+  ]
+}

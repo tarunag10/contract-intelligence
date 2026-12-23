@@ -5,7 +5,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
-    "custom_form", "workspace_vault", "studio_forms", "workspace_admin", "studio_cli", "studio_page", "jurisdiction", "template_compiler", "role_library",
+    "pack_review", "live_store", "custom_form", "workspace_vault", "studio_forms", "workspace_admin", "studio_cli", "studio_page", "jurisdiction", "template_compiler", "role_library",
     "document_studio", "compare", "quote_verifier", "pdf_ingest",
     "workspace_app", "workspace_store", "workspace_service", "workspace_export", "workspace_page",
     "__init__", "clause_dependencies", "cross_references", "fallback_positions",
@@ -34,7 +34,7 @@ if sys.argv[1:2] == ["app"]:
     configure(parser)
     try:
         sys.exit(run(parser.parse_args(sys.argv[2:])))
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, ImportError) as exc:
         parser.exit(2, f"Cannot start workspace: {exc}\\n")
 parser.add_argument("request", type=Path)
 parser.add_argument("folder", type=Path)

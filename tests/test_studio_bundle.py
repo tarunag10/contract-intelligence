@@ -24,6 +24,10 @@ class Standalone(unittest.TestCase):
             self.assertFalse(impact["automatic_updates"])
             self.assertTrue(result["blockers"])
 
+    def test_portable_catalogue_sync(self):
+        repo = Path(__file__).resolve().parents[1]
+        subprocess.run([sys.executable, str(repo/"tools/build_portable.py"), "--check"], check=True)
+
     def test_standalone(self):
         repo = Path(__file__).resolve().parents[1]
         with TemporaryDirectory() as temp:
@@ -38,6 +42,10 @@ class Standalone(unittest.TestCase):
                 return json.loads(p.stdout)
 
             self.assertEqual(len(check("studio", {"action": "catalogue"})["forms"]), 16)
+            pack = check("pack", {"action": "example"})
+            self.assertTrue(check("pack", pack)["complete"])
+            pack["documents"].pop()
+            self.assertNotIn("text", check("pack", pack, 1))
             example = check("custom", {"action": "example"})
             self.assertTrue(check("custom", example)["complete"])
             example["answers"].pop("fee")

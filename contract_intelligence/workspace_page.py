@@ -8,12 +8,12 @@ HTML = """<!doctype html>
 <main><p id="notice" role="status" aria-live="polite"></p>
 <section id="gate"><h1>Contract workspace</h1>
 <p>Draft from examples, compare negotiating positions, verify documents and record decisions on fictional services matters.</p>
-<p>Use fictional inputs only. Local storage is unencrypted. All drafts require human review.</p>
+<p>Use fictional inputs only. Ordinary storage is unencrypted. Protect all downloads. All drafts require human review.</p>
 <label>Workspace access token<input id="token" type="password" autocomplete="off"></label>
 <button id="unlock">Open workspace</button></section>
 <div hidden id="desk"><aside><h2>Tools</h2><nav aria-label="Tools">
 <button id="templates">Draft a contract</button><button id="custom">Custom template</button><button id="positions">Negotiation library</button>
-<button id="documents">Verify and edit</button><button id="laws">Jurisdiction checks</button>
+<button id="pack">Review a pack</button><button id="documents">Verify and edit</button><button id="laws">Jurisdiction checks</button>
 </nav><small id="role"></small><h2>Matters</h2><button id="new">+ New exercise</button>
 <nav id="list" aria-label="Saved matters"></nav>
 <label>Reviewer label<input id="actor" maxlength="128" value="Sample reviewer"></label>
@@ -171,7 +171,7 @@ $('unlock').onclick=()=>task(async()=>{
   canEdit=['owner','admin','editor'].includes(session.role);
   canReview=['owner','admin','reviewer'].includes(session.role);
   canExport=session.role!=='viewer';
-  $('new').hidden=!canEdit;$('role').textContent='Workspace role · '+session.role;
+  $('new').hidden=!canEdit;$('role').textContent='Workspace role · '+session.role+(session.encrypted?' · Encrypted database':' · Plaintext database');
   if(session.user){$('actor').value=session.user;$('actor').readOnly=true}
   const rows=await refresh();$('gate').hidden=true;$('desk').hidden=false;
   if(rows.length)await openRow(rows[0].id);else if(canEdit)await create();else await templates()

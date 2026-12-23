@@ -6,10 +6,13 @@ from typing import Any
 
 from .validation import load_json_file_strict
 
-TOOLS = ("custom", "studio", "document", "jurisdiction")
+TOOLS = ("pack", "custom", "studio", "document", "jurisdiction")
 
 
 def invoke(tool: str, body: dict[str, Any]) -> dict[str, Any]:
+    if tool == "pack":
+        from .pack_review import review
+        return review(body)
     if tool == "custom":
         from .custom_form import compile_custom, example
         return example() if body == {"action": "example"} else compile_custom(body)
@@ -32,35 +35,56 @@ def register(sub: Any) -> None:
     admin.add_argument("--data-dir", required=True, type=Path)
     admin.add_argument("action", choices=["backup", "restore", "migrate", "seal", "unseal", "grant", "revoke"])
     admin.add_argument("--destination", type=Path)
+    admin.add_argument("--encrypted", action="store_true", help="use a SQLCipher workspace with grant, revoke, seal or unseal")
     admin.add_argument("--user")
     admin.add_argument("--role", choices=["editor", "reviewer", "viewer", "admin"])
+
+
+def secret(label: str, confirm: bool = False) -> str:
+    import getpass
+    import sys
+    import warnings
+    if not sys.stdin.isatty():
+        raise ValueError("Use an interactive terminal for passphrases")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", getpass.GetPassWarning)
+        try:
+            value = getpass.getpass(label + " passphrase: ")
+            if confirm and value != getpass.getpass("Confirm passphrase: "):
+                raise ValueError("Passphrases differ")
+            return value
+        except (getpass.GetPassWarning, EOFError) as exc:
+            raise ValueError("A private terminal prompt is required") from exc
 
 
 def manage(args: argparse.Namespace) -> Any:
     from . import workspace_admin as wa
     from .workspace_store import Store
+    from .live_store import open_encrypted
     root = args.data_dir
+    if args.encrypted and args.action in ("backup", "restore", "migrate"):
+        raise ValueError("Use seal and unseal for encrypted workspaces")
+    filename = "workspace.sqlcipher" if args.encrypted else "workspace.sqlite3"
     if args.action in ("backup", "restore", "migrate", "seal", "unseal"):
         if not args.destination or args.user or args.role:
             raise ValueError("Supply --destination alone with --data-dir")
         if args.action in ("seal", "unseal"):
-            import getpass
-            import sys
             from .workspace_vault import seal, unseal
-            if not sys.stdin.isatty():
-                raise ValueError("Use an interactive terminal for passphrases")
-            password = getpass.getpass("Backup passphrase: ")
             if args.action == "seal":
-                if password != getpass.getpass("Confirm passphrase: "):
-                    raise ValueError("Passphrases differ")
-                return seal(root, args.destination, password)
+                if not (root / filename).is_file():
+                    raise ValueError("No matching workspace at source")
+                live = open_encrypted(root, secret("Workspace")) if args.encrypted else root
+                return seal(live, args.destination, secret("Backup", True))
+            password = secret("Backup")
+            if args.encrypted:
+                return unseal(root, args.destination, password, live_password=secret("New workspace", True))
             return unseal(root, args.destination, password)
         return getattr(wa, args.action)(root, args.destination)
     if args.destination or not args.user or bool(args.role) != (args.action == "grant"):
         raise ValueError("Supply --user and, only for grant, --role")
-    if not (root / "workspace.sqlite3").is_file():
+    if not (root / filename).is_file():
         raise ValueError("Start the workspace before managing users")
-    store = Store(root)
+    store = open_encrypted(root, secret("Workspace")) if args.encrypted else Store(root)
     if args.action == "grant":
         return {"user": args.user, "role": args.role, "token": wa.grant(store, args.user, args.role)}
     wa.revoke(store, args.user)

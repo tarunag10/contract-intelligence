@@ -59,7 +59,7 @@ class StudioAccessTests(unittest.TestCase):
         for role in ("viewer", "editor", "reviewer", "admin"):
             user = "sample-" + role
             tokens[role] = grant(self.server.store, user, role)
-            self.assertEqual(self.request(tokens[role], SESSION), {"user": user, "role": role})
+            self.assertEqual(self.request(tokens[role], SESSION), {"user": user, "role": role, "encrypted": False})
         self.assertEqual(self.request(self.server.token, SESSION)["role"], "owner")
         editor, viewer, reviewer = tokens["editor"], tokens["viewer"], tokens["reviewer"]
         demo = self.request(editor, "/api/v1/demo")
@@ -92,7 +92,7 @@ class StudioAccessTests(unittest.TestCase):
     def test_revocation_rotation_and_cross_root(self):
         grant_args = ("grant", "--user", "Alice", "--role", "editor")
         token = self.admin(*grant_args)["token"]
-        self.assertEqual(self.request(token, SESSION), {"user": "Alice", "role": "editor"})
+        self.assertEqual(self.request(token, SESSION), {"user": "Alice", "role": "editor", "encrypted": False})
         other = Store(self.parent / "other")
         outside = grant(other, "Alice", "admin")
         self.request(outside, SESSION, 403)
