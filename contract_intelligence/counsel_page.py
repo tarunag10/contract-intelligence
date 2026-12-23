@@ -23,27 +23,89 @@ function renderReview(out,r,name){
   }else add(out,'pre',pretty(r));
   download(out,'Save evidence record',pretty(r),name+'.json')
 }
-async function exampleTool(name,title,description){
-  const transaction=name==='transaction';
-  const sample=await api('/'+name,{action:transaction?'catalogue':'example'});
-  screen(title,description+' Replace all fictional values before use.');
-  const form=add(work,'div');
-  const menu=transaction?pick(form,'Instrument',sample.forms.map(f=>[f.id,f.title])):null;
-  const body=add(form,'section');
+async function exampleTool(name,title,description,initial=null){
+  const sample=initial||await api('/'+name,{action:'example'});
+  screen(title,description+(initial?'':' Replace all fictional values before use.'));
+  const editor=field(work,'Editable example',pretty(sample),19);
+  button(work,'Run check',async()=>{
+    const value=editor.value,out=reset(),report=await rawReview(name,value);
+    if(value===editor.value){
+      renderReview(out,report,name);
+      if(name==='execution-intake'&&report.request)download(out,'Save replay input',pretty(report.request),'executed-request.json')
+    }
+  });
+  const reset=reportBox(work);
+  editor.oninput=()=>{work.lastElementChild.hidden=true}
+}
+async function transactionScreen(){
+  const {forms}=await api('/transaction',{action:'catalogue'});
+  screen('Transaction drafts','Short teaching drafts only. Check local law, mandate and all supporting documents. Selecting a new instrument resets the exercise.');
+  const menu=pick(work,'Instrument',forms.map(f=>[f.id,f.title]));
+  const mode=pick(work,'Starting values',[['example','Fictional example'],['blank','Empty terms']]);
+  const body=add(work,'div');
   function load(){
     body.replaceChildren();
-    const f=menu&&sample.forms.find(f=>f.id===menu.value);
-    if(f)add(details(body,'Fields, roles and options'),'pre',pretty({roles:f.roles,fields:f.fields,options:f.options}));
-    const editor=field(body,'Editable example',pretty(f?f.example:sample),19);
+    const f=forms.find(x=>x.id===menu.value),sample=mode.value==='example';
+    const label=x=>x.replaceAll('_',' ');
+    const choices=xs=>[...sample?[]:[['','Choose…']],...xs.map(x=>[x,label(x)])];
+    const role=pick(body,'Acting for',choices(f.roles));
+    const options={},fields={};
+    add(body,'h2','Negotiating choices');
+    for(const o of f.options){
+      options[o.id]=pick(body,o.label,choices(o.choices));
+      if(sample)options[o.id].value=f.example.variants[o.id]
+    }
+    add(body,'h2','Terms');
+    for(const item of f.fields){
+      const input=field(body,item.label,sample?item.sample:'');
+      if(item.type==='date')input.type='date';
+      if(item.type==='integer')input.inputMode='numeric';
+      fields[item.id]=input
+    }
+    let generation=0;
+    function update(){
+      generation++;body.lastElementChild.hidden=true;
+      for(const item of f.fields){
+        fields[item.id].parentElement.hidden=!Object.entries(item.required_if).every(([k,v])=>options[k].value===v)
+      }
+    }
     button(body,'Run check',async()=>{
-      const value=editor.value,out=reset(),report=await rawReview(name,value);
-      if(value===editor.value)renderReview(out,report,name)
+      const stamp=generation,out=reset(),answers={},variants={};
+      if(!role.value)throw Error('Choose a party first.');
+      for(const [key,node] of Object.entries(options))variants[key]=node.value;
+      for(const item of f.fields){
+        const node=fields[item.id];
+        if(node.parentElement.hidden)continue;
+        const v=node.value;
+        answers[item.id]=item.type==='integer'&&/^[0-9]{1,13}$/.test(v)?Number(v):v
+      }
+      const req={action:'draft',form_id:f.id,role:role.value,answers,variants};
+      const r=await api('/transaction',req);
+      if(stamp!==generation)return;
+      add(out,'h2',f.title+' · '+r.status);
+      for(const reason of r.blockers)add(out,'p',reason);
+      if(r.status!=='draft')return;
+      add(out,'h3','Negotiation notes · '+label(r.role));
+      for(const n of r.negotiation){
+        add(out,'h3',n.issue);
+        for(const [title,value] of [['Opening position',n.position],['Other party',n.counterparty],['Fallback',n.fallback],['Escalate',n.escalation]]){
+          add(out,'strong',title);add(out,'p',value)
+        }
+      }
+      for(const decision of r.decisions)add(out,'p',decision);
+      add(out,'pre',r.text);
+      download(out,'Save internal draft',r.text,f.id+'.txt');
+      button(out,'Compare with reported execution',()=>exampleTool('execution-intake','Execution intake',
+        'Draft and hash carried forward. Enter the reported executed text, register evidence, dates and declared changes. Nothing has been signed.',
+        {action:'prepare',id:f.id,baseline_version:'proposal',baseline_text:r.text,baseline_sha256:r.sha256,
+         executed_version:'',executed_text:'',executed_on:'',effective_on:'',as_of:'',register_id:'',register_version:'',register_statement:'',changes:[]}));
+      download(out,'Save drafting inputs',pretty(req),f.id+'-request.json');
+      download(out,'Save evidence record',pretty(r),f.id+'-report.json')
     });
     const reset=reportBox(body);
-    editor.oninput=()=>{body.lastElementChild.hidden=true}
+    body.oninput=update;update()
   }
-  if(menu)menu.onchange=load;
-  load()
+  menu.onchange=mode.onchange=load;load()
 }
 async function counselScreen(){
   const sample=await api('/counsel',{action:'example'}),{modules}=await api('/jurisdiction',{action:'catalogue'});
@@ -104,7 +166,9 @@ async function counselScreen(){
 }
 $('counsel').onclick=()=>task(counselScreen);
 $('pageCheck').onclick=()=>task(()=>exampleTool('page-check','Reconcile pages','Compare supplied native and OCR transcripts. Inspect discrepancies against the original.'));
-$('transaction').onclick=()=>task(()=>exampleTool('transaction','Transaction drafts','These working clauses require local legal review and completion.'));
+$('transaction').onclick=()=>task(transactionScreen);
+$('intake').onclick=()=>task(()=>exampleTool('execution-intake','Execution intake','Check supplied execution evidence and declared edits before replay.'));
+$('monitor').onclick=()=>task(()=>exampleTool('source-monitor','Legal source changes','Compare supplied records against independently retained source and review hashes. Offline only. No law is updated.'));
 $('exposure').onclick=()=>task(()=>exampleTool('exposure','Model exposure','Use integer minor units and abstract days. Verify assumptions and actual contract wording.'));
 $('evaluate').onclick=()=>task(()=>{
   screen('Quality checks','Run offline synthetic regressions. Independent professional assessment and matched live comparisons remain separate.');

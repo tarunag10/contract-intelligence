@@ -24,7 +24,7 @@ Run one command at a time. Open the exact loopback URL printed in the terminal o
 
 ## Contract studio
 
-After unlocking, choose a tool in the sidebar. These tools use the same Python services as the CLI. Changes outside the M01 matter workflow are not saved to the database. Download any outputs you want to retain before switching tools. The browser, temporary files and download folder are part of your local trust boundary.
+After unlocking, choose a tool in the sidebar. These tools use the same Python services as the CLI. Only explicitly saved M01 matters and [lifecycle assessments](LIFECYCLE.md) persist in the database. Download any outputs you want to retain before switching tools. The browser, temporary files and download folder are part of your local trust boundary.
 
 - [Draft a contract and negotiation library](DRAFTING_STUDIO.md) includes 16 short forms and 45 clause families. All populated values are examples. Read the review notes and consider related terms before selecting a variant.
 - [Custom template](CUSTOM_FORM.md) uses a declarative JSON blueprint, typed answers, conditional clauses and reference checks.

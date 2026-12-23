@@ -4,6 +4,8 @@ This plan tracks the work needed to extend the contract toolkit. Update statuses
 
 ## Current implementation programme · standalone contracting platform
 
+See [commercial and lifecycle delivery status](build/progress/COUNSEL.md) for the latest local application work and outstanding gates.
+
 **Start with [B00 in the execution queue](build/01-queue.md).** This programme sets the current work order. It incorporates earlier 01–35 specifications and verification records below. Keep their safety requirements, negative controls and technical detail. Earlier status labels apply to their recorded revisions only. If current code already satisfies part of a ticket, preserve it and attach fresh evidence. Do not repeat a historical implementation solely because its earlier label says open.
 
 ### Scope and reading order

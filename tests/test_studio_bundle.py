@@ -42,7 +42,7 @@ class Standalone(unittest.TestCase):
                 return json.loads(p.stdout)
 
             self.assertEqual(len(check("studio", {"action": "catalogue"})["forms"]), 16)
-            for name in ("lifecycle", "obligations", "executed", "closing"):
+            for name in ("execution-intake", "source-monitor", "lifecycle", "obligations", "executed", "closing"):
                 sample = check(name, {"action": "example"})
                 report = check(name, sample, int(name in ("lifecycle", "closing")))
                 self.assertIn("status", report)

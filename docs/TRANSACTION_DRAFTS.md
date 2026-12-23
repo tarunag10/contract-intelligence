@@ -2,6 +2,8 @@
 
 These are five original short-form exercises. They are separate from the services templates. Use synthetic local inputs. A successful result is a working draft for review. It establishes no legal authority, execution readiness or enforceability.
 
+In the full Python workspace choose **Transaction drafts**. Pick an instrument and fictional or empty terms, choose a party, then set the negotiating options. Retention reveals two additional fields in the share purchase exercise. Select **Run check**. Save clean wording and review notes separately before changing screens. **Compare with reported execution** carries only the proposed wording, its hash and identifying fields to [execution intake](EXECUTION_INTAKE.md). Supply the actual comparison evidence separately.
+
 ## Rehearsal
 
 In a private directory, request a catalogue, inspect its fictional examples and render the share purchase sample.
