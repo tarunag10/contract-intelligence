@@ -127,6 +127,9 @@ def evaluate(payload: dict[str, Any]) -> dict[str, Any]:
     if payload.get("action") == "blind":
         return blind(payload)
     suite = cases()
+    if payload.get("action") == "panel":
+        from .panel import panel
+        return panel(payload, {digest(c.request) for c in suite.values()})
     if payload.get("action") == "import":
         return import_scores(payload, {digest(c.request) for c in suite.values()})
     if set(payload) != {"action", "mode"} or payload["action"] != "run" or payload["mode"] not in ("pilot", "full"):

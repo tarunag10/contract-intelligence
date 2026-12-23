@@ -12,6 +12,7 @@ from .negotiation import negotiate_cap
 from .readiness import BLOCKED, DRAFT
 from .role_library import LIBRARY, role_options
 from .services_workflow import FLAGS
+from .term_logic import compare_terms
 
 _CAP = ("The Supplier's total aggregate liability under this Agreement shall not exceed "
         "the Charges actually paid in the twelve months preceding the event giving rise to the claim.")
@@ -264,6 +265,9 @@ def review(payload: dict[str, Any]) -> dict[str, Any]:
         cap = None
     if cap and cap["calculations"]["paid_only"]["prior_excess_gbp"]:
         blockers.append("prior_excess: reconcile prior use against the current pool")
+    timing = compare_terms(sources, coverage, role)
+    for conflict in timing:
+        blockers.append("timing_review: " + conflict["message"])
     interactions = _pairs(index)
     issues.sort(key=lambda i: (not i["objective_match"], i["priority"] != "R3",
                                i["clause_id"] not in {"PB-LIAB-CAP", "PB-CREDIT", "PB-DISPUTE", "PB-INDEMNITY-IP"}))
@@ -309,6 +313,7 @@ def review(payload: dict[str, Any]) -> dict[str, Any]:
     if manual:
         decisions.append(f"Read the {manual} unmatched unit(s) manually. Absence of a signal cannot establish clearance.")
     narrative = [summary, *dict.fromkeys(blockers)]
+    narrative.extend(x["strategy"] for x in timing)
     if issues:
         narrative.append("Issues and consequences")
         narrative.extend(f"{i['unit']} · {i['priority']} · {i['issue']} {i['impact']}" for i in issues[:5])
@@ -319,7 +324,7 @@ def review(payload: dict[str, Any]) -> dict[str, Any]:
     narrative.extend(["Open decisions", *decisions])
     return {"role": role, "objective": objective, "executive_summary": summary, "narrative": "\n\n".join(narrative),
             "status": "blocked" if blockers else "draft", "readiness": BLOCKED if blockers else DRAFT,
-            "coverage": coverage, "issues": issues, "references": references, "interactions": interactions,
+            "coverage": coverage, "issues": issues, "references": references, "interactions": interactions, "timing": timing,
             "key_terms": [{"unit": i["unit"], "title": LIBRARY[i["clause_id"]]["title"],
                            "quote": i["evidence"][0]["quote"]} for i in issues],
             "recommendations": recommendations, "calculations": cap["calculations"] if cap else {},

@@ -34,3 +34,14 @@ Attestations must include five explicit booleans: matched, technical_pass, held_
 The numerical report uses weighted applicable dimensions normalised to percentages. It averages three repeats per case before equally weighting cases and compares paired case scores using the grouped bootstrap in [counsel scoring](COUNSEL_SCORING.md). Failed and missing attempts count as zero and block comparison. The overall status also blocks a pilot, missing attestations, exact public-input reuse or an adverse numerical result. Only exact recognised public digests can be detected. Reworded public material, compromised blinding, changed manifests and reviewer identity still require independent checks.
 
 A clean import is eligible for independent checking only. No result verifies private performance, legal quality, identity, release authority or actual response provenance. Never publish the private key, blind tasks, captures, reviewer records or raw comparisons.
+
+## Two independent assessments per output
+
+For stricter review use the private CLI action panel. Start with the import object, replace ratings with reviews and adjudications, and add metrics. Keep each assessor blind to both the configuration and the other assessment. The coordinator must separately verify independence, professional qualification and absence of identifying metadata.
+
+- Map each reviewed blind ID in reviews to exactly two records. Each record contains reviewer (a distinct alphanumeric pseudonym), output_sha256, scores, critical and evidence_sha256. Scores use the same applicable dimensions and 0–2 scale. Retain the two original evidence files separately and compute their digests independently.
+- If scores or the critical flag differ, record the third independent decision under the same blind ID in adjudications. Use the identical record shape with a third reviewer and separate evidence. Unresolved disagreements remain pending and block the comparison. An agreed pair cannot be overridden.
+- For every capture map the blind ID in metrics to elapsed_ms and cost_microunits, both non-negative integers. Select a single reporting currency before the run. One million microunits equals one unit of that currency. Include failed attempts. The report totals attempts, latency and cost separately per arm and reports the mean absolute gap in normalised percentage points for rated pairs.
+- Keep the original frozen key digest, input and configuration digests and all attestations. The report validates supplied records only. Neither reviewer identity nor score truth can be verified from hashes. The pilot always remains a pilot, even with perfect synthetic marks.
+
+See tests/test_panel.py for a synthetic pilot, an unresolved disagreement and a 360-slot arithmetic control. Synthetic marks are never evidence of comparative quality.

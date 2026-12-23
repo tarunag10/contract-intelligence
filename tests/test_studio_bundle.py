@@ -42,6 +42,12 @@ class Standalone(unittest.TestCase):
                 return json.loads(p.stdout)
 
             self.assertEqual(len(check("studio", {"action": "catalogue"})["forms"]), 16)
+            forms = check("precedents", {"action": "catalogue"})["forms"]
+            self.assertEqual(len(forms), 171)
+            self.assertTrue(check("precedents", forms[-1]["example"])["text"])
+            families = check("clause-bank", {"action": "catalogue"})["families"]
+            self.assertGreaterEqual(len(families), 150)
+            self.assertTrue(check("clause-bank", {"action": "select", "id": families[-1]["id"], "role": "customer"})["wording"])
             for name in ("execution-intake", "source-monitor", "lifecycle", "obligations", "executed", "closing"):
                 sample = check(name, {"action": "example"})
                 report = check(name, sample, int(name in ("lifecycle", "closing")))
