@@ -14,6 +14,10 @@ _HEADING = re.compile(
     r"|((?:schedule|annex|appendix)[ \t]+(?:[0-9]+[A-Za-z]?|[IVXLC]+))(?=[ \t]*(?:[-–—:.]|\r?$)))",
     re.I | re.M,
 )
+_REFERENCE = re.compile(f"(?:{_NUM_REF_RE.pattern})|(?:{_NAMED_REF_RE.pattern})", re.I)
+_OF = re.compile(r"\s+of\b(?:\s+the\b)?\s*", re.I)
+# Stop before punctuation, but never silently truncate an ID such as MSA-2 or MSA/other.
+_QUALIFIER = re.compile(r"[A-Za-z0-9._-]{1,64}(?<!\.)(?=\.?(?:\s|[,;:!?)\]]|$))")
 _ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
 
@@ -28,14 +32,21 @@ def _list(value: Any, name: str, limit: int, allow_empty: bool = False) -> list[
 def _units(doc: dict[str, str]) -> list[dict[str, Any]]:
     text = doc["text"]
     starts = [(m.start(), " ".join((m[1] or m[2]).lower().split()), m.end())
-              for m in _HEADING.finditer(text)]
+              for m in _HEADING.finditer(text)
+              if not (m[1] and m[0].lstrip()[0].isalpha() and _OF.match(text, m.end()))]
     if not starts or starts[0][0]:
         starts.insert(0, (0, "preamble", 0))
     result = []
+    attachment = None
     for i, (start, label, body_start) in enumerate(starts):
         end = starts[i+1][0] if i+1 < len(starts) else len(text)
         kind = "clause" if label[0].isdigit() else label.split()[0]
-        result.append({"id": doc["id"] + ":" + label, "label": label, "kind": kind,
+        prefix = doc["id"]
+        if kind in {"schedule", "annex", "appendix"}:
+            attachment = prefix + ":" + label
+        elif kind == "clause" and attachment:
+            prefix = attachment
+        result.append({"id": prefix + ":" + label, "label": label, "kind": kind, "attachment": attachment,
                        "document_id": doc["id"], "version": doc["version"], "sha256": doc["sha256"],
                        "start": start, "end": end, "body_start": body_start})
     return result
@@ -80,6 +91,10 @@ def clause_impact(payload: Any) -> dict[str, Any]:
     for key, count in counts.items():
         if count != 1:
             findings.append({"code": "duplicate_unit", "unit": key})
+    # A unique-looking child under duplicated headings is still ambiguous.
+    for unit in units:
+        if unit["kind"] == "clause" and unit["attachment"] and counts[unit["attachment"]] > 1:
+            counts[unit["id"]] = 0
     names: dict[str, list[str]] = defaultdict(list)
     definitions: dict[tuple[str, str], list[str]] = defaultdict(list)
     patterns = {t: (re.compile(r'["“]' + re.escape(t) + r'["”]\s+(?:means|shall mean)\b'),
@@ -90,7 +105,8 @@ def clause_impact(payload: Any) -> dict[str, Any]:
 
     definition_count = 0
     for unit in units:
-        names[unit["label"]].append(unit["id"])
+        if unit["kind"] in {"schedule", "annex", "appendix"}:
+            names[unit["label"]].append(unit["id"])
         content = body(unit)
         for term, (definition, _) in patterns.items():
             for _match in definition.finditer(content):
@@ -130,12 +146,46 @@ def clause_impact(payload: Any) -> dict[str, Any]:
             for match in usage.finditer(content):
                 if match.start() not in declared:
                     link(key, definitions[name, term], "uses_term", term, start + match.start())
-        for match in _NUM_REF_RE.finditer(content):
-            target = name + ":" + match[1]
-            link(key, [target] if target in counts else [], "references", match[0], start + match.start())
-        for match in _NAMED_REF_RE.finditer(content):
-            label = f"{match[1]} {match[2]}".lower()
-            link(key, names[label], "references", match[0], start + match.start())
+        # A qualified reference is one token. Consume its suffix exactly once.
+        consumed = 0
+        for match in _REFERENCE.finditer(content):
+            if match.start() < consumed:
+                continue
+            number = _NUM_REF_RE.match(content, match.start())
+            named = None if number else _NAMED_REF_RE.match(content, match.start())
+            end = match.end()
+            qualifier = _OF.match(content, end)
+            if number and qualifier:
+                named = _NAMED_REF_RE.match(content, qualifier.end())
+                if named:
+                    end = named.end()
+                    qualifier = _OF.match(content, end)
+            document = None
+            if qualifier:
+                identifier = _QUALIFIER.match(content, qualifier.end())
+                # An explicit but invalid qualifier must never fall back to local scope.
+                document = identifier[0] if identifier else ""
+                end = identifier.end() if identifier else qualifier.end()
+            consumed = end
+            if named:
+                label = f"{named[1]} {named[2]}".lower()
+                if document is None:
+                    parents = names[label]
+                else:
+                    parent = document + ":" + label
+                    parents = [parent] if parent in counts else []
+                if number and len(parents) == 1:
+                    target = parents[0] + ":" + number[1]
+                    targets = [target] if target in counts else []
+                else:
+                    targets = parents
+            elif number:
+                prefix = document if document is not None else unit["attachment"] or name
+                target = prefix + ":" + number[1]
+                targets = [target] if target in counts else []
+            else:
+                raise AssertionError("Unrecognised reference pattern")
+            link(key, targets, "references", content[match.start():end], start + match.start())
     try:
         graph.prepare()
     except CycleError as exc:

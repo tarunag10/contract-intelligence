@@ -1,0 +1,50 @@
+"""Build a reproducible offline Python application for the synthetic M01 exercise."""
+from pathlib import Path
+import argparse
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULES = (
+    "__init__", "clause_dependencies", "cross_references", "fallback_positions",
+    "knowledge_paths", "negotiation", "services_desk", "services_pack",
+    "services_workflow", "validation", "word_redline",
+)
+ENTRY = '''"""Standalone M01 runner. Requires Python 3.10+."""
+import argparse
+import json
+import sys
+from pathlib import Path
+from contract_intelligence.validation import load_json_file_strict
+from contract_intelligence.services_workflow import check_pack, export_pack
+
+parser = argparse.ArgumentParser(description="Fictional services drafting exercise")
+parser.add_argument("request", type=Path)
+parser.add_argument("folder", type=Path)
+actions = parser.add_mutually_exclusive_group()
+actions.add_argument("--check", action="store_true", help="recheck generated text against the request")
+actions.add_argument("--word", action="store_true", help="include Word drafts, requires python-docx and lxml")
+args = parser.parse_args()
+try:
+    request = load_json_file_strict(args.request)
+    report = check_pack(request, args.folder) if args.check else export_pack(request, args.folder, word=args.word)
+except (OSError, ValueError, ImportError) as exc:
+    parser.exit(2, f"Cannot complete the exercise: {exc}\\n")
+print(json.dumps(report, indent=2))
+sys.exit(0 if report["status"] == "ok" else 1)
+'''
+
+
+def build(output: Path) -> None:
+    files = {"__main__.py": ENTRY.encode(), "LICENSE": (ROOT / "LICENSE").read_bytes()}
+    for module in MODULES:
+        name = f"contract_intelligence/{module}.py"
+        files[name] = (ROOT / name).read_bytes()
+    with ZipFile(output, "x") as archive:
+        for name, data in files.items():
+            archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    build(parser.parse_args().output)

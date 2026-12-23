@@ -1,0 +1,16 @@
+{
+  "answers": {
+    "customer": "Northstar Sample Customer",
+    "supplier": "Lantern Sample Supplier",
+    "start_date": "2027-01-01",
+    "monthly_fee_gbp": 10000,
+    "term_months": 12
+  },
+  "scenario": {
+    "role": "customer",
+    "paid_gbp": 10000,
+    "floor_gbp": 60000,
+    "claim_gbp": 80000,
+    "prior_gbp": 0
+  }
+}
