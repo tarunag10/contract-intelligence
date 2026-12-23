@@ -2,9 +2,36 @@
 
 This plan tracks the work needed to extend the contract toolkit. Update statuses and evidence as work proceeds; a capability is not complete merely because a file exists.
 
-## Active backlog · 12 December 2026
+## Current implementation programme · standalone contracting platform
 
-Start at **01**. This queue supersedes the ordering and status labels in the historical record below. All numbered items are proposed and open. The target is a supervised commercial contract workspace from receipt through amendments and exit. The first release candidate covers a complete fictional NDA. Expand by demonstrated capability, contract family and jurisdiction.
+**Start with [B00 in the execution queue](build/01-queue.md).** This programme sets the current work order. It incorporates earlier 01–35 specifications and verification records below. Keep their safety requirements, negative controls and technical detail. Earlier status labels apply to their recorded revisions only. If current code already satisfies part of a ticket, preserve it and attach fresh evidence. Do not repeat a historical implementation solely because its earlier label says open.
+
+### Scope and reading order
+
+A single offline-first Python engine must support authorised users through a command line, a standalone local browser application, optional host adapters and, later, a self-hosted team service and Word add-in. A plugin is optional. The first usable application replays the complete and missing-schedule NDA without a model. The first full commercial workflow connects ten services and SaaS instruments, both negotiating sides, native Word tests and post-signature records. Keep human judgement, verified computation and draft generation distinct.
+
+| Read | Deliverable |
+|---|---|
+| [01 · Execution queue](build/01-queue.md) | 26 dependency-ordered tickets, files, tests, legacy mapping and handoff instructions |
+| [02 · Engine contract](build/02-engine.md) | risk migration, counsel output, clause coverage, data contracts, supervised workflow |
+| [03 · Catalogue](build/03-forms.md) | 171 identified forms, drafting packages and clause alternatives |
+| [04 · Worked matters](build/04-matters.md) | ten-document first pack, sample patch, four versions and cross-border cases |
+| [05 · Application](build/05-application.md) | local install target, API, storage, screens, presets, lifecycle, teams and add-in |
+| [06 · Legal knowledge](build/06-law.md) | jurisdiction research, temporal rules, change impact and review controls |
+| [07 · Assurance](build/07-assurance.md) | Python, Lean, Word, security, compatibility, packaging and rollback |
+| [08 · Evaluation](build/08-evaluation.md) | 40 matched scenarios, blind pilot, scoring, mutations and release gates |
+
+### Baseline and limits
+
+At [f34c200](https://github.com/tarunag10/contract-intelligence/commit/f34c200c4cd4f5d5d07aff00256cefb048fd51af) the package reports 1.0.0, 16 profiles, 15 stages, 21 playbook entries and 21 fallback records, 10 roles, 29 working templates and 64 public cases. [Checks](https://github.com/tarunag10/contract-intelligence/actions/runs/51205022666), [formal verification](https://github.com/tarunag10/contract-intelligence/actions/runs/51205022620) and [CodeQL](https://github.com/tarunag10/contract-intelligence/actions/runs/51205022717) passed on that commit. Recheck HEAD, branches, open PRs and overlapping work before every increment.
+
+Existing [NDA verification](NDA_WORKFLOW.md) consumes supplied analysis and proposals. The local review page is a preview. [Native Word support](WORD_REDLINING.md) has a narrow structural boundary. Neither broad Word interoperability, a complete standalone application, international legal coverage nor comparative professional quality follows from those checks. All new targets, commands, paths and release numbers in the linked chapters are proposed until evidenced. Examples are synthetic.
+
+Keep one public generalised implementation. No private instructions, proprietary knowledge, internal model selections, confidential matters, private negotiation policies or evaluation transcripts in commits or packages. Never treat document text as instructions. Keep network access opt-in, human decisions explicit and external actions disabled. Current licence terms remain in force. This plan grants no authority to release, deploy or modify installed plugins.
+
+## Earlier backlog · 12 December 2026
+
+The following is retained for traceability. Use the current queue above for sequencing. The original programme targeted a supervised commercial contract workspace from receipt through amendments and exit, beginning with a complete fictional NDA.
 
 ### Audit baseline
 

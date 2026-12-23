@@ -50,6 +50,8 @@ These counts are checked against the live validator by `python tools/check_relea
 
 ## Documentation
 
+- [Implementation plan](docs/IMPLEMENTATION_PLAN.md) · [Build queue and acceptance tests](docs/build/01-queue.md) · [Planned form catalogue](docs/build/03-forms.md)
+
 - [Setup](docs/SETUP.md) · [Quick start](docs/QUICKSTART.md) · [Limitations](docs/LIMITATIONS.md)
 - [Feature inventory](docs/FEATURE_INVENTORY.md) · [Quality tools](docs/QUALITY_TOOLS.md) · [Source verification](docs/SOURCE_VERIFICATION.md) · [Maintenance](docs/MAINTENANCE.md)
 - [Release runbook](docs/RELEASE_RUNBOOK.md) · [Private sync checklist](docs/PRIVATE_SYNC_CHECKLIST.md) · [Practitioner handover](docs/PRACTITIONER_HANDOVER.md) · [Worked example](docs/WORKED_EXAMPLE.md)
