@@ -203,8 +203,13 @@ async function pack(){
   const reset=reportBox(work);editor.oninput=()=>{work.lastElementChild.hidden=true}
 }
 $('pack').onclick=()=>task(pack);
-function documents(){
+function documents(option=null){
   screen('Verify and edit','Use a fictional TXT, DOCX or text PDF up to 700 KiB. Files are processed locally and are not saved in matter history. PDF is read only.');
+  if(option){
+    add(work,'h2',option.title+' · '+option.role);
+    add(work,'p','Inspect the source, select one paragraph or line and stage the alternative. Reconcile all existing duties before previewing.');
+    add(work,'pre',option.wording)
+  }
   const file=field(work,'Source file','');file.type='file';file.accept='.txt,.docx,.pdf';
   const body=add(work,'div');
   file.onchange=()=>body.replaceChildren();
@@ -223,6 +228,15 @@ function documents(){
     const locator=pick(body,'Limit to one location',[['','Entire document'],...doc.units.map(u=>[u.locator,u.locator])]);
     const quote=field(body,'Exact quotation (up to 500 characters)','',3);
     const replacement=doc.format==='pdf'?null:field(body,'Replacement for one exact occurrence','',3);
+    if(option&&replacement){
+      button(body,'Stage clause at selected location',()=>{
+        const u=doc.units.find(x=>x.locator===locator.value);
+        if(!u||!u.text.trim()||u.text.length>500)throw Error('Select one nonblank location up to 500 characters.');
+        const prefix=u.text.match(/^(?:[0-9]+(?:\.[0-9]+)*[.)]? +)/);
+        quote.value=u.text;replacement.value=(prefix?prefix[0]:'')+option.wording;
+        body.lastElementChild.hidden=true
+      })
+    }
     const queue=[];
     let pending;
     function redraw(){

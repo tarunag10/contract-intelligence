@@ -16,6 +16,7 @@ HTML = """<!doctype html>
 <div hidden id="desk"><aside><h2>Tools</h2><nav aria-label="Tools">
 <button id="portfolio">Lifecycle dashboard</button><button id="life" hidden>New lifecycle matter</button>
 <button id="intake">Execution intake</button><button id="monitor">Legal source changes</button><button id="executed">Execution history</button><button id="obligations">Obligation dates</button><button id="closing">Closing conditions</button>
+<button id="precedents">Precedent library</button><button id="bank">Clause bank</button>
 <button id="counsel">Commercial review</button><button id="transaction">Transaction drafts</button><button id="pageCheck">Check OCR</button><button id="exposure">Model exposure</button><button id="evaluate">Quality checks</button>
 <button id="templates">Draft a contract</button><button id="custom">Custom template</button><button id="positions">Negotiation library</button>
 <button id="pack">Review a pack</button><button id="sourceCheck">Review an authority</button><button id="wordCheck">Check a redline</button>

@@ -17,12 +17,33 @@ def w(name): return '{%s}%s' % (W, name)
 def read_doc(path):
     with ZipFile(path) as z:
         info = z.infolist()
-        if len({i.filename for i in info}) != len(info): raise ValueError('duplicate ZIP entries are unsupported')
+        if len(info) > 256 or any(i.flag_bits & 1 or i.compress_type not in (0, 8) for i in info):
+            raise ValueError('unsupported DOCX package size, compression or encryption')
+        if len({i.filename.casefold() for i in info}) != len(info): raise ValueError('duplicate ZIP entries are unsupported')
         if sum(i.file_size for i in info) > 20_000_000: raise ValueError('document exceeds uncompressed size limit')
         files = {i.filename: z.read(i) for i in info if not i.is_dir()}
     if D not in files: raise ValueError('not a supported DOCX package')
     banned = ('word/comments', 'word/footnotes', 'word/endnotes', 'word/embeddings/', 'word/media/', '_xmlsignatures/')
     if any(name.startswith(banned) for name in files): raise ValueError('comments, notes, media, embedded objects and signed files are unsupported')
+    # The direct file API must not copy active content or remote links even
+    # when identical in both controls. These checks also apply outside the UI.
+    for name, content in files.items():
+        if name == 'docProps/thumbnail.jpeg':
+            continue
+        if (not name.endswith(('.xml', '.rels')) or name.startswith('/') or '\\' in name
+                or '..' in name.split('/') or ':' in name):
+            raise ValueError('unsupported package part')
+        part = etree.fromstring(content, etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False))
+        if part.getroottree().docinfo.doctype:
+            raise ValueError('unsupported package document type')
+        if name.endswith('.rels') and any(
+            node.get('TargetMode', 'Internal') != 'Internal' or ':' in node.get('Target', '')
+            or '\\' in node.get('Target', '') or node.get('Target', '').startswith('/')
+            for node in part
+        ):
+            raise ValueError('External relationships are unsupported')
+    if b'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml' not in files.get('[Content_Types].xml', b''):
+        raise ValueError('unsupported package content type')
     root = etree.fromstring(files[D], etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False))
     body = root.find(w('body'))
     if body is None: raise ValueError('missing document body')

@@ -1,5 +1,7 @@
 # Commercial and lifecycle delivery record
 
+For subsequent changes see [guided drafting and verification](../../CRITICAL_WORKFLOWS.md). The entries below describe the initial implementation.
+
 This is a partial implementation of the [programme](../01-queue.md). Use the local Python workspace for the following features. The static HTML edition and installed host integrations have different capabilities. The package version alone does not identify these changes. Record the Git revision and the built archive digest when testing.
 
 | Work | Implemented locally | Remaining before broader use |
@@ -14,7 +16,7 @@ This is a partial implementation of the [programme](../01-queue.md). Use the loc
 
 ## Reproduce
 
-Start with the [workspace runbook](../../LOCAL_WORKSPACE.md) and a private temporary folder. Use only fictional examples. Run the following checks from the checkout in an environment with test dependencies and Playwright Chromium. Use the browser script's optional --browser argument for a local Chromium executable.
+Start with the [workspace runbook](../../LOCAL_WORKSPACE.md) and a private temporary folder. Use only fictional examples. Run the following checks from the checkout in an environment with test dependencies including python-docx, lxml and Playwright Chromium. Use the browser script's optional --browser argument for a local Chromium executable.
 
 ```sh
 python tools/check_release_docs.py

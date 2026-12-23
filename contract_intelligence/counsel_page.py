@@ -17,7 +17,7 @@ function renderReview(out,r,name){
   }
   if(r.negotiation)add(out,'pre',pretty(r.negotiation));
   if(r.commercial){
-    for(const k of ['key_terms','interactions','issues','recommendations','coverage','decisions'])
+    for(const k of ['key_terms','timing','interactions','issues','recommendations','coverage','decisions'])
       add(details(out,k.replace('_',' ')),'pre',pretty(r.commercial[k]));
     add(details(out,'Jurisdiction evidence'),'pre',pretty(r.questions))
   }else add(out,'pre',pretty(r));
@@ -37,10 +37,48 @@ async function exampleTool(name,title,description,initial=null){
   const reset=reportBox(work);
   editor.oninput=()=>{work.lastElementChild.hidden=true}
 }
-async function transactionScreen(){
-  const {forms}=await api('/transaction',{action:'catalogue'});
-  screen('Transaction drafts','Short teaching drafts only. Check local law, mandate and all supporting documents. Selecting a new instrument resets the exercise.');
-  const menu=pick(work,'Instrument',forms.map(f=>[f.id,f.title]));
+async function bankScreen(){
+  const {families}=await api('/clause-bank',{action:'catalogue'});
+  screen('Clause bank',families.length+' illustrative families. Check defined terms, scope and exceptions before use. No automatic edits.');
+  const filter=field(work,'Filter by title, group or identifier','');
+  const menu=pick(work,'Clause family',[]);
+  const role=pick(work,'Position',[['balanced','Balanced'],['customer','Customer'],['supplier','Supplier']]);
+  function hide(){work.lastElementChild.hidden=true}
+  function update(){
+    const query=filter.value.trim().toLowerCase();
+    menu.replaceChildren();
+    for(const f of families){
+      const label=f.category+' · '+f.title+' · '+f.id;
+      if(label.toLowerCase().includes(query))add(menu,'option',label).value=f.id
+    }
+    hide()
+  }
+  button(work,'Review options',async()=>{
+    if(!menu.value)throw Error('No matching family. Clear the filter to see all clauses.');
+    const id=menu.value,position=role.value;
+    const r=await api('/clause-bank',{action:'select',id,role:position});
+    if(menu.value!==id||role.value!==position)return;
+    const out=reset();
+    add(out,'h2',r.title+' · '+position);
+    add(out,'pre',r.wording);
+    for(const [k,label] of [['customer','Customer'],['supplier','Supplier'],['trade_off','Commercial trade-off'],['evidence_required','Check'],['escalation','Escalate']]){
+      add(out,'h3',label);add(out,'p',typeof r[k]==='string'?r[k]:pretty(r[k]))
+    }
+    button(out,'Compare with a document',()=>documents(r));
+    download(out,'Save clause text',r.wording,id+'-'+position+'.txt');
+    download(out,'Save negotiating record',pretty(r),id+'.json')
+  });
+  const reset=reportBox(work);
+  filter.oninput=update;
+  menu.onchange=role.onchange=hide;update()
+}
+$('bank').onclick=()=>task(bankScreen);
+$('precedents').onclick=()=>task(()=>transactionScreen(true));
+async function transactionScreen(library=false){
+  const path=library?'/precedents':'/transaction';
+  const {forms}=await api(path,{action:'catalogue'});
+  screen(library?'Precedent library':'Transaction drafts',forms.length+' short teaching modules. Check local law, mandate and all supporting documents. Selecting a new instrument resets the exercise.');
+  const menu=pick(work,'Instrument',forms.map(f=>[f.id,f.id+' · '+f.title]));
   const mode=pick(work,'Starting values',[['example','Fictional example'],['blank','Empty terms']]);
   const body=add(work,'div');
   function load(){
@@ -48,10 +86,11 @@ async function transactionScreen(){
     const f=forms.find(x=>x.id===menu.value),sample=mode.value==='example';
     const label=x=>x.replaceAll('_',' ');
     const choices=xs=>[...sample?[]:[['','Choose…']],...xs.map(x=>[x,label(x)])];
+    if(library)add(body,"p","This is one operative provision for incorporation. Complete the remaining provisions, schedules, definitions and execution requirements separately.");
     const role=pick(body,'Acting for',choices(f.roles));
     const options={},fields={};
     add(body,'h2','Negotiating choices');
-    for(const o of f.options){
+    for(const o of f.options||[]){
       options[o.id]=pick(body,o.label,choices(o.choices));
       if(sample)options[o.id].value=f.example.variants[o.id]
     }
@@ -66,7 +105,7 @@ async function transactionScreen(){
     function update(){
       generation++;body.lastElementChild.hidden=true;
       for(const item of f.fields){
-        fields[item.id].parentElement.hidden=!Object.entries(item.required_if).every(([k,v])=>options[k].value===v)
+        fields[item.id].parentElement.hidden=!Object.entries(item.required_if||{}).every(([k,v])=>options[k].value===v)
       }
     }
     button(body,'Run check',async()=>{
@@ -80,11 +119,12 @@ async function transactionScreen(){
         answers[item.id]=item.type==='integer'&&/^[0-9]{1,13}$/.test(v)?Number(v):v
       }
       const req={action:'draft',form_id:f.id,role:role.value,answers,variants};
-      const r=await api('/transaction',req);
+      if(library)delete req.variants;
+      const r=await api(path,req);
       if(stamp!==generation)return;
       add(out,'h2',f.title+' · '+r.status);
       for(const reason of r.blockers)add(out,'p',reason);
-      if(r.status!=='draft')return;
+      if(!['draft','DRAFT_FOR_SOLICITOR_REVIEW'].includes(r.status)||r.blockers.length||!r.text)return;
       add(out,'h3','Negotiation notes · '+label(r.role));
       for(const n of r.negotiation){
         add(out,'h3',n.issue);
@@ -95,7 +135,7 @@ async function transactionScreen(){
       for(const decision of r.decisions)add(out,'p',decision);
       add(out,'pre',r.text);
       download(out,'Save internal draft',r.text,f.id+'.txt');
-      button(out,'Compare with reported execution',()=>exampleTool('execution-intake','Execution intake',
+      if(!library)button(out,'Compare with reported execution',()=>exampleTool('execution-intake','Execution intake',
         'Draft and hash carried forward. Enter the reported executed text, register evidence, dates and declared changes. Nothing has been signed.',
         {action:'prepare',id:f.id,baseline_version:'proposal',baseline_text:r.text,baseline_sha256:r.sha256,
          executed_version:'',executed_text:'',executed_on:'',effective_on:'',as_of:'',register_id:'',register_version:'',register_statement:'',changes:[]}));
@@ -175,7 +215,7 @@ $('evaluate').onclick=()=>task(()=>{
   for(const [mode,label] of [['pilot','Run 10 cases'],['full','Run 40 cases']])button(work,label,async()=>{
     const out=reset(),r=await api('/counsel-eval',{action:'run',mode});
     add(out,'h2',r.passed+' of '+r.total+' passed');add(out,'p',r.limitation);
-    for(const x of r.results)add(out,'p',x.id+' · '+x.title+' · '+(x.passed?'Pass':pretty(x.failures)));
+    for(const x of r.results)add(out,'p',x.id+' · '+x.title+' · '+(x.passed?'Pass':pretty([...x.critical,...x.failures])));
     download(out,'Save results',pretty(r),'checks.json')
   });
   const reset=reportBox(work)

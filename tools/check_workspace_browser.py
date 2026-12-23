@@ -73,6 +73,54 @@ def exercise(page: Page) -> None:
     click("Run check")
     visible("Result · blocked")
 
+    page.click("#bank")
+    work.get_by_label("Filter by title, group or identifier").fill("CB-SOURCE-ESCROW")
+    click("Review options")
+    click("Compare with a document")
+    work.get_by_label("Source file").set_input_files({
+        "name": "test.txt", "mimeType": "text/plain", "buffer": b"1.1 Source code retained.\n1.2 Separate term."})
+    click("Inspect document")
+    work.get_by_label("Limit to one location").select_option("line 1")
+    click("Stage clause at selected location")
+    click("Preview replacement")
+    with page.expect_download() as saved:
+        click("Download clean copy")
+    lines = saved.value.path().read_text().splitlines()
+    if len(lines) != 2 or not lines[0].startswith("1.1 ") or lines[1] != "1.2 Separate term.":
+        raise AssertionError("Exact clause scope mismatch")
+    from io import BytesIO
+    from docx import Document
+    from zipfile import ZipFile
+    doc = Document()
+    doc.add_paragraph("1.1 Source code retained.")
+    cell = doc.add_table(rows=1, cols=2).rows[0].cells
+    cell[0].text = "1.1 Source code retained."
+    cell[1].text = "Keep this cell."
+    raw = BytesIO()
+    doc.save(raw)
+    work.get_by_label("Source file").set_input_files({
+        "name": "table.docx", "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "buffer": raw.getvalue()})
+    click("Inspect document")
+    work.get_by_label("Limit to one location").select_option("paragraph 2")
+    click("Stage clause at selected location")
+    click("Preview replacement")
+    with page.expect_download() as clean:
+        click("Download clean copy")
+    with page.expect_download() as tracked:
+        click("Download tracked Word copy")
+    revised = Document(clean.value.path())
+    if (revised.paragraphs[0].text != "1.1 Source code retained." or revised.tables[0].cell(0, 1).text != "Keep this cell."
+            or revised.tables[0].cell(0, 0).text != lines[0]):
+        raise AssertionError("Table edit affected another location")
+    with ZipFile(tracked.value.path()) as archive:
+        xml = archive.read("word/document.xml")
+        if b"<w:ins " not in xml or b"<w:del " not in xml:
+            raise AssertionError("Native revision tags missing")
+    page.click("#precedents")
+    work.get_by_label("Instrument").select_option("PRE-01")
+    click("Run check")
+    visible("Save internal draft")
     page.click("#pageCheck")
     visible("Reconcile pages")
     click("Run check")
@@ -153,7 +201,7 @@ def check(browser: str | None) -> None:
                 app.close()
                 if errors:
                     raise AssertionError(errors)
-                print(f"Chromium {app.version} passed commercial, transaction, OCR, exposure, evaluation and lifecycle checks.")
+                print(f"Chromium {app.version} passed commercial, drafting, scoped Word, OCR, exposure, evaluation and lifecycle checks.")
             finally:
                 server.terminate()
                 try:

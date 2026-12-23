@@ -6,14 +6,20 @@ from typing import Any
 
 from .validation import load_json_file_strict
 
-TOOLS = ("source-monitor", "execution-intake", "lifecycle", "lifecycle-preview", "executed", "obligations", "closing", "page-check", "transaction", "commercial", "counsel", "review-files", "exposure", "counsel-eval", "source-review", "word-check", "pack", "custom", "studio", "document", "jurisdiction")
+TOOLS = ("precedents", "clause-bank", "source-monitor", "execution-intake", "lifecycle", "lifecycle-preview", "executed", "obligations", "closing", "page-check", "transaction", "commercial", "counsel", "review-files", "exposure", "counsel-eval", "source-review", "word-check", "pack", "custom", "studio", "document", "jurisdiction")
 
 
 def limit(tool: str) -> int:
-    return (6 if tool == "review-files" else 3 if tool == "word-check" else 1) * 1024 * 1024
+    return (4 if tool == "counsel-eval" else 6 if tool == "review-files" else 3 if tool == "word-check" else 1) * 1024 * 1024
 
 
 def invoke(tool: str, body: dict[str, Any]) -> dict[str, Any]:
+    if tool == "precedents":
+        from .precedents import compile_form
+        return compile_form(body)
+    if tool == "clause-bank":
+        from .clause_bank import lookup
+        return lookup(body)
     if tool == "source-monitor":
         from .source_monitor import watch
         return watch(body)
