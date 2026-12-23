@@ -50,6 +50,8 @@ These counts are checked against the live validator by `python tools/check_relea
 
 ## Documentation
 
+- [Run the ten-document services exercise](examples/matters/M01/README.md) · [Working drafts](docs/SERVICES_PACK.md) · [Negotiation and cap calculations](docs/NEGOTIATION_PILOT.md)
+
 - [Trace the impact of clause changes](docs/CLAUSE_IMPACT.md)
 
 - [Offline NDA desk](docs/NDA_WORKFLOW.md#offline-review-desk) · [Verify scoped edits](docs/DRAFT_VALIDATION.md) · [Score a benchmark](docs/COUNSEL_SCORING.md) · [Local build evidence](docs/build/progress/B00.md)

@@ -692,6 +692,13 @@ def build_parser() -> argparse.ArgumentParser:
     er.add_argument("output", type=Path)
     er.add_argument("--format", default="md", choices=("md", "html", "json", "docx"))
 
+    add_json_tool("negotiate-cap", "compare illustrative liability positions for a named party")
+    services = add_json_tool("services-workflow", "assemble or recheck a fictional services pack")
+    services.add_argument("output_dir", type=Path)
+    modes = services.add_mutually_exclusive_group()
+    modes.add_argument("--word", action="store_true", help="include editable DOCX and a native MSA redline")
+    modes.add_argument("--check", action="store_true", help="verify the existing text and review outputs without writing")
+
     nw = sub.add_parser("nda-workflow", help="run the one-command fictional NDA proof-of-work workflow")
     nw.add_argument("--desk", action="store_true", help="include an offline evidence and negotiation workspace")
     for name, description in (
@@ -814,6 +821,17 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_fallback_positions(args)
         if args.command == "export-report":
             return _cmd_export_report(args)
+        if args.command == "services-workflow":
+            from .services_workflow import check_pack, export_pack
+            request = _load(args.input)
+            service_result = (check_pack(request, args.output_dir) if args.check else
+                              export_pack(request, args.output_dir, word=args.word))
+            print(json.dumps(service_result, indent=2))
+            return _result_exit(service_result)
+        if args.command == "negotiate-cap":
+            from .negotiation import negotiate_cap
+            print(json.dumps(negotiate_cap(_load(args.input)), indent=2))
+            return 0
         if args.command == "verify-draft":
             from .draft_validation import validate_draft
             draft_result = validate_draft(_load(args.input))
