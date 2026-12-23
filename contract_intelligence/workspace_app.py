@@ -138,6 +138,9 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise ValueError
             if self.path == "/api/v1/" + tool and tool in TOOLS:
+                if tool == "counsel-eval" and payload.get("action") not in ("example", "run"):
+                    self.reply(403, "Use the private CLI for blind evaluation records.")
+                    return
                 self.reply(200, invoke(tool, payload))
                 return
             if user:

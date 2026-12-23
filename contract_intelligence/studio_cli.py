@@ -6,14 +6,35 @@ from typing import Any
 
 from .validation import load_json_file_strict
 
-TOOLS = ("source-review", "word-check", "pack", "custom", "studio", "document", "jurisdiction")
+TOOLS = ("page-check", "transaction", "commercial", "counsel", "review-files", "exposure", "counsel-eval", "source-review", "word-check", "pack", "custom", "studio", "document", "jurisdiction")
 
 
 def limit(tool: str) -> int:
-    return (3 if tool == "word-check" else 1) * 1024 * 1024
+    return (6 if tool == "review-files" else 3 if tool == "word-check" else 1) * 1024 * 1024
 
 
 def invoke(tool: str, body: dict[str, Any]) -> dict[str, Any]:
+    if tool == "page-check":
+        from .page_reconcile import reconcile
+        return reconcile(body)
+    if tool == "transaction":
+        from .transaction_drafts import draft
+        return draft(body)
+    if tool == "commercial":
+        from .commercial_review import review
+        return review(body)
+    if tool == "counsel":
+        from .counsel import advise
+        return advise(body)
+    if tool == "review-files":
+        from .review_files import inspect_files
+        return inspect_files(body)
+    if tool == "counsel-eval":
+        from .counsel_eval import evaluate
+        return evaluate(body)
+    if tool == "exposure":
+        from .exposure import calculate
+        return calculate(body)
     if tool == "word-check":
         from .word_check import verify
         return verify(body)
@@ -21,8 +42,8 @@ def invoke(tool: str, body: dict[str, Any]) -> dict[str, Any]:
         from .source_review import review as review_source
         return review_source(body)
     if tool == "pack":
-        from .pack_review import review
-        return review(body)
+        from .pack_review import review as pack_review
+        return pack_review(body)
     if tool == "custom":
         from .custom_form import compile_custom, example
         return example() if body == {"action": "example"} else compile_custom(body)
