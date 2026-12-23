@@ -1,9 +1,34 @@
-# Fictional NDA evidence walkthrough
+# Fictional NDA proof of work and evidence walkthrough
 
-This is an invented excerpt, not a complete NDA or reviewed precedent. The recipient is considering a proposed supply relationship; the jurisdiction and Schedule 1 are not provided. The supplied hash is a placeholder and the extraction is manually constructed. It does not represent an actual source file or extraction run.
+All files here are synthetic and fictional. They contain no client data.
+
+## Complete one-command proof of work
+
+The complete synthetic NDA bundle contains two agreement versions, Schedule 1 (notices), the recipient brief, the discloser counterproposal and the intake manifest:
+
+- `nda-v1.txt` — complete fictional NDA, version 1.
+- `nda-v2.txt` — proposed version 2 with two draft edits.
+- `schedule-1-notices.txt` — notices schedule referenced by clause 12.1.
+- `recipient-brief.json` — supplied recipient issues, proposed edits and pending decisions.
+- `discloser-counterproposal.json` — supplied open counterproposals.
+- `workflow-input.json` — manifest with relative paths and expected SHA-256 hashes.
+
+Run the connected workflow into a new private folder:
+
+```sh
+python3 -m contract_intelligence.cli nda-workflow examples/nda/workflow-input.json /tmp/nda-workflow-output
+```
+
+The command generates the inventory, computed checks, cited issue register, verified draft edits, comparison, unresolved decisions, local review payload and preview, draft memo and handover. It keeps supplied analysis separate from computed checks, refuses to overwrite output, and does not modify the source files. See [the NDA workflow walkthrough](../../docs/NDA_WORKFLOW.md) for actual results, output files and missing-schedule and changed-source variants.
+
+The workflow is draft-only. It never signs, sends, serves, files, terminates, waives, admits, settles, pays or approves anything. A qualified solicitor remains responsible, and current law must be checked at point of use.
+
+## Partial negative control
+
+The original partial example is retained as a negative control. It is an invented excerpt, not a complete NDA or reviewed precedent. The recipient is considering a proposed supply relationship; the jurisdiction and Schedule 1 are not provided. The supplied hash is a placeholder and the extraction is manually constructed. It does not represent an actual source file or extraction run.
 
 1. Inventory the actual authorised pack using `inspect-pack` and record missing schedules. Extract each PDF using `extract-pdf` in an approved private environment. Inspect every source page; OCR requires a separate decision.
-2. Record source IDs, versions, page counts and hashes; record each issue with an exact `quote`, its `document_id` and `page`, and the related proposed change and decision. `trace.json` illustrates the format.
+2. Record source IDs, versions, page counts and hashes; record each issue with an exact quote, its `document_id` and `page`, and the related proposed change and decision. `trace.json` illustrates the format.
 3. Place extraction reports in a JSON list, as in `extractions.json`, and run:
 
    ```sh

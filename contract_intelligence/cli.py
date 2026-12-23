@@ -26,6 +26,8 @@ from .extract import extract_document
 from .fallback_positions import fallback_summary, lookup_fallback
 from .issue_precedence import resolve_issues
 from .knowledge_paths import knowledge_path
+from .nda_workflow import REPORT_FORMATS as NDA_REPORT_FORMATS
+from .nda_workflow import run_nda_workflow
 from .package_validation import validate_package, validate_reference_bundle
 from .providers import provider_config_summary, resolve_provider
 from .quote_verifier import verify_quotes
@@ -442,6 +444,17 @@ def _cmd_export_report(args: Any) -> int:
     return 0
 
 
+def _cmd_nda_workflow(args: Any) -> int:
+    result = run_nda_workflow(
+        args.input,
+        args.output_dir,
+        fmt=args.format,
+        source_root=args.source_root,
+    )
+    print(json.dumps(result, indent=2))
+    return 0 if result["status"] == "DRAFT_FOR_SOLICITOR_REVIEW" else 1
+
+
 def _cmd_review_ui(args: Any) -> int:
     payload = _load(args.input)
     if not isinstance(payload, dict):
@@ -676,6 +689,12 @@ def build_parser() -> argparse.ArgumentParser:
     er.add_argument("output", type=Path)
     er.add_argument("--format", default="md", choices=("md", "html", "json", "docx"))
 
+    nw = sub.add_parser("nda-workflow", help="run the one-command fictional NDA proof-of-work workflow")
+    nw.add_argument("input", type=Path)
+    nw.add_argument("output_dir", type=Path)
+    nw.add_argument("--format", default="md", choices=tuple(NDA_REPORT_FORMATS), help="draft report format")
+    nw.add_argument("--source-root", type=Path, help="root for relative document and analysis paths (default: input file folder)")
+
     ru = sub.add_parser("review-ui", help="show or serve a local-only draft review page")
     ru.add_argument("input", type=Path)
     ru.add_argument("--html", action="store_true", help="print the review page and exit")
@@ -785,6 +804,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_fallback_positions(args)
         if args.command == "export-report":
             return _cmd_export_report(args)
+        if args.command == "nda-workflow":
+            return _cmd_nda_workflow(args)
         if args.command == "review-ui":
             return _cmd_review_ui(args)
         if args.command == "apply-review-decision":

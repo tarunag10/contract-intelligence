@@ -1,0 +1,75 @@
+{
+  "prepared_by": "fictional recipient",
+  "origin": "supplied_analysis_not_computed",
+  "note": "Synthetic draft analysis only. It records negotiation points, not verified legal advice or agreement.",
+  "issues": [
+    {
+      "id": "I1",
+      "key": "confidentiality.public_domain",
+      "document_id": "D1",
+      "locator": "clause 2.1",
+      "quote": "including information already in the public domain",
+      "risk": "R2",
+      "status": "open",
+      "exposed_party": "fictional discloser",
+      "owner": "fictional recipient",
+      "change_id": "C1",
+      "summary": "The definition includes public-domain information without a lawful-source carve-out.",
+      "rationale": "The wording may treat information the Recipient already lawfully knows as confidential. This is a supplied negotiation point for solicitor review."
+    },
+    {
+      "id": "I2",
+      "key": "return.backup_deletion",
+      "document_id": "D1",
+      "locator": "clause 5.2",
+      "quote": "delete all copies immediately, including disaster-recovery backups",
+      "risk": "R3",
+      "status": "open",
+      "exposed_party": "fictional recipient",
+      "owner": "fictional recipient",
+      "change_id": "C2",
+      "summary": "Immediate deletion of disaster-recovery backups may conflict with routine backup rotation and retention controls.",
+      "rationale": "The Recipient proposes a short deletion period with a routine backup exception. Backup retention and regulatory duties need human review."
+    }
+  ],
+  "changes": [
+    {
+      "id": "C1",
+      "issue_id": "I1",
+      "document_id": "D1",
+      "locator": "clause 2.1",
+      "original": "including information already in the public domain",
+      "proposed": "excluding information that is lawfully in the public domain without breach of this Agreement",
+      "reason": "Limit the definition to information that is lawfully public without breach.",
+      "status": "proposed_draft"
+    },
+    {
+      "id": "C2",
+      "issue_id": "I2",
+      "document_id": "D1",
+      "locator": "clause 5.2",
+      "original": "delete all copies immediately, including disaster-recovery backups",
+      "proposed": "delete all copies within 30 days, subject to routine disaster-recovery backup rotation",
+      "reason": "Allow a bounded deletion period and routine backup rotation.",
+      "status": "proposed_draft"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "A1",
+      "issue_id": "I1",
+      "change_id": "C1",
+      "owner": "fictional recipient",
+      "status": "pending",
+      "note": "Await discloser response and solicitor review before relying on the wording."
+    },
+    {
+      "id": "A2",
+      "issue_id": "I2",
+      "change_id": "C2",
+      "owner": "fictional recipient",
+      "status": "pending",
+      "note": "Confirm operational backup rotation with the business owner."
+    }
+  ]
+}

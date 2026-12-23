@@ -1,0 +1,27 @@
+{
+  "prepared_by": "fictional discloser",
+  "origin": "supplied_analysis_not_computed",
+  "note": "Synthetic counterproposal only. It does not accept wording, waive rights or authorise any action.",
+  "responses": [
+    {
+      "id": "R1",
+      "issue_id": "I1",
+      "position": "counterproposal",
+      "status": "open",
+      "owner": "fictional discloser",
+      "summary": "The Discloser proposes a narrower public-domain exception limited to information lawfully received from another source.",
+      "proposed_wording": "information that is lawfully in the public domain without breach of this Agreement",
+      "rationale": "The Discloser wants to keep the definition clear about the source of public information."
+    },
+    {
+      "id": "R2",
+      "issue_id": "I2",
+      "position": "reject",
+      "status": "open",
+      "owner": "fictional discloser",
+      "summary": "The Discloser does not accept a routine disaster-recovery backup exception without a retention and security condition.",
+      "proposed_wording": "",
+      "rationale": "Backup copies remain Confidential Information until securely destroyed or returned."
+    }
+  ]
+}

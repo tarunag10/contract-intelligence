@@ -1,0 +1,66 @@
+FICTIONAL MUTUAL NON-DISCLOSURE AGREEMENT
+
+This is a synthetic document for software testing only. It is not legal advice.
+
+Parties
+(1) FICTIONAL DISCLOSER LIMITED, company number FICTIONAL-001, of 1 Example Street, London, EC1A 1AA (the "Discloser").
+(2) FICTIONAL RECIPIENT LIMITED, company number FICTIONAL-002, of 2 Example Road, Manchester, M1 1AA (the "Recipient").
+
+Date: 1 December 2026
+
+1. Purpose
+1.1 The parties wish to exchange information to evaluate a fictional supply relationship (the "Purpose").
+
+2. Confidential Information
+2.1 "Confidential Information" means all information disclosed by either party for the Purpose, excluding information that is lawfully in the public domain without breach of this Agreement.
+2.2 The obligations in this Agreement do not apply to information that is lawfully in the public domain without breach of this Agreement.
+
+3. Obligations
+3.1 Each party shall keep the other party's Confidential Information confidential and shall use it only for the Purpose.
+
+4. Permitted recipients
+4.1 A party may disclose Confidential Information to its employees and professional advisers who need to know it for the Purpose and who are bound by confidentiality obligations.
+
+5. Term and return
+5.1 This Agreement remains in force for two years from the date of this Agreement.
+5.2 On written request, the Recipient shall delete all copies within 30 days, subject to routine disaster-recovery backup rotation.
+
+6. No warranty and liability
+6.1 Each party excludes liability for indirect and consequential loss.
+6.2 Each party's total aggregate liability under this Agreement shall not exceed £50,000.
+
+7. Indemnity
+7.1 Each party shall indemnify the other party for direct losses caused by its breach of clause 3, subject to clause 6.
+
+8. Data protection
+8.1 Each party shall comply with applicable data protection law, including the UK GDPR, when processing personal data under this Agreement.
+
+9. Termination
+9.1 A party may terminate this Agreement for material breach after written notice and a 30 day cure period.
+
+10. Force majeure
+10.1 Neither party is liable for delay caused by a force majeure event beyond its reasonable control.
+
+11. Assignment and amendments
+11.1 Neither party may assign this Agreement without the other party's written consent.
+11.2 No amendment or variation is effective unless in writing and signed by both parties.
+
+12. Notices
+12.1 Notices must be in writing and sent to the addresses in Schedule 1.
+12.2 Notice is deemed received on the next business day if sent by email before 4 pm.
+
+13. Governing law and jurisdiction
+13.1 This Agreement is governed by the laws of England and Wales.
+13.2 The courts of England and Wales have exclusive jurisdiction.
+
+14. Entire agreement and counterparts
+14.1 This Agreement is the entire agreement between the parties relating to the Purpose.
+14.2 This Agreement may be executed in counterparts.
+
+Signed for and on behalf of FICTIONAL DISCLOSER LIMITED: ____________________
+Name: Fictional Signatory
+Date: ____________________
+
+Signed for and on behalf of FICTIONAL RECIPIENT LIMITED: ____________________
+Name: Fictional Signatory
+Date: ____________________

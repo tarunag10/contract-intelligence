@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added plan item 06: one-command fictional NDA proof of work (`nda-workflow`) that connects the complete synthetic NDA bundle, extraction, deterministic checks, cited issue register, verified draft edits, comparison, draft export, local review payload/preview and handover in a new private output directory. The earlier partial NDA files remain as a negative control. All supplied analysis stays separate from computed checks; no source file is modified and no external action is authorised.
+
 Added plan items 24–35: quote verification, cross-reference resolution, issue precedence, completeness checks, multi-document chronology, ranked fallback positions, draft memo and redline export (md/html/json/docx), a local-only draft review page, trace and cost logging, provider configuration, mutation checks, noise variants, a release-only holdout set, per-role scoring, adversarial prompt-injection cases, source review notes, rule-date currentness, an authority conflict map, cross-border routing and stronger CI verification. The tool now has 64 public eval cases, 5 holdout cases, 8 schemas and 31 synced reference files (including playbook, fallback positions, authority files and workflows so the clean wheel can run these commands). Live model runs, Lean and OCR CI execution, Word interoperability and qualified solicitor review remain external gates.
 
 Added a supplied-quotation to extracted-page consistency check and a fictional partial NDA walkthrough. Source authentication and legal review remain separate.

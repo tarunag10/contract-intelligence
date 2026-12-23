@@ -97,7 +97,8 @@ def _evidence_html(finding: dict[str, Any]) -> str:
         if isinstance(item, dict):
             doc_id = html.escape(_text(item.get("document_id")), quote=True)
             locator = _text(item.get("locator"))
-            quote = _quote_for_locator(locator)
+            raw_quote = item.get("quote")
+            quote = raw_quote if isinstance(raw_quote, str) and raw_quote.strip() else _quote_for_locator(locator)
             loc_escaped = html.escape(locator, quote=True)
             if quote:
                 items.append(
