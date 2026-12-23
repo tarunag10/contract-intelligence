@@ -5,6 +5,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
+    "workspace_app", "workspace_store", "workspace_service", "workspace_export", "workspace_page",
     "__init__", "clause_dependencies", "cross_references", "fallback_positions",
     "knowledge_paths", "negotiation", "services_desk", "services_pack",
     "services_workflow", "validation", "word_redline", "services_rounds", "round_diff",
@@ -19,6 +20,13 @@ from contract_intelligence.validation import load_json_file_strict
 from contract_intelligence.services_workflow import check_pack, export_pack
 
 parser = argparse.ArgumentParser(description="Fictional services drafting exercise")
+if sys.argv[1:2] == ["app"]:
+    from contract_intelligence.workspace_app import configure, run
+    configure(parser)
+    try:
+        sys.exit(run(parser.parse_args(sys.argv[2:])))
+    except (ValueError, OSError) as exc:
+        parser.exit(2, f"Cannot start workspace: {exc}\\n")
 parser.add_argument("request", type=Path)
 parser.add_argument("folder", type=Path)
 actions = parser.add_mutually_exclusive_group()

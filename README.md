@@ -11,6 +11,7 @@ It never signs, seals, varies, novates, assigns, terminates, forfeits, serves no
 3. Read the relevant specialist skill: [setup](skills/setup/SKILL.md), [contract core](skills/contract-core/SKILL.md), [commercial contracts](skills/commercial-contracts/SKILL.md), [technology and data](skills/technology-data/SKILL.md), [construction and engineering](skills/construction-engineering/SKILL.md), [distribution and agency](skills/distribution-agency/SKILL.md), [dispute route](skills/dispute-route/SKILL.md) and [compliance](skills/compliance/SKILL.md).
 4. Use the [supervised team protocol](knowledge/agents/PROTOCOL.md) only for an explicit team run. Role labels do not prove independent review.
 5. Install and verify with the [setup guide](docs/SETUP.md) and [quick start](docs/QUICKSTART.md). Run `contract-intel validate`.
+6. Try the [standalone local workspace](docs/LOCAL_WORKSPACE.md) for fictional M01 negotiation, saved revisions and review exports on POSIX.
 
 ## Inventory
 
