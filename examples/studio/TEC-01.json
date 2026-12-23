@@ -1,0 +1,16 @@
+{
+  "action": "render",
+  "form_id": "TEC-01",
+  "answers": {
+    "start": "2027-01-01",
+    "customer": "Northstar Sample Customer",
+    "supplier": "Lantern Sample Supplier",
+    "end": "2027-12-31",
+    "software": "Fictional Ledger 2",
+    "users": 100,
+    "price": 120000,
+    "hours": "Monday to Friday 09:00 to 17:00 UTC",
+    "law": "England and Wales",
+    "forum": "the courts of England and Wales"
+  }
+}

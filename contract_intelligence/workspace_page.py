@@ -1,19 +1,24 @@
 """Static assets bundled in both the wheel and offline runner."""
+from .studio_page import JS as STUDIO
+
 HTML = """<!doctype html>
 <html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contract Intelligence · Negotiations</title><link rel="stylesheet" href="/app.css">
-<header><b>Contract Intelligence</b> &nbsp; / &nbsp; M01 · Local workspace <button id="lock">Lock</button></header>
+<header><b>Contract Intelligence</b> &nbsp; / &nbsp; Local workspace <button id="lock">Lock</button></header>
 <main><p id="notice" role="status" aria-live="polite"></p>
-<section id="gate"><h1>Negotiation workspace</h1>
-<p>Review a fictional services agreement, compare the supplier’s counterproposal and record your drafting decisions.</p>
+<section id="gate"><h1>Contract workspace</h1>
+<p>Draft from examples, compare negotiating positions, verify documents and record decisions on fictional services matters.</p>
 <p>Use fictional inputs only. Local storage is unencrypted. All drafts require human review.</p>
-<label>Workspace token from your terminal<input id="token" type="password" autocomplete="off"></label>
+<label>Workspace access token<input id="token" type="password" autocomplete="off"></label>
 <button id="unlock">Open workspace</button></section>
-<div hidden id="desk"><aside><h2>Matters</h2><button id="new">+ New exercise</button>
+<div hidden id="desk"><aside><h2>Tools</h2><nav aria-label="Tools">
+<button id="templates">Draft a contract</button><button id="custom">Custom template</button><button id="positions">Negotiation library</button>
+<button id="documents">Verify and edit</button><button id="laws">Jurisdiction checks</button>
+</nav><small id="role"></small><h2>Matters</h2><button id="new">+ New exercise</button>
 <nav id="list" aria-label="Saved matters"></nav>
 <label>Reviewer label<input id="actor" maxlength="128" value="Sample reviewer"></label>
 <small>Fictional records only · Draft choices never authorise external action.</small></aside>
-<article id="work" tabindex="-1"></article></div></main><script src="/app.js"></script></html>"""
+<article id="work" tabindex="-1"></article></div></main><script src="/app.js"></script><script src="/studio.js"></script></html>"""
 
 CSS = """
 *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
@@ -42,6 +47,7 @@ summary{cursor:pointer;font-weight:bold}.grid{display:grid;grid-template-columns
 JS = r"""
 'use strict';
 const $=id=>document.getElementById(id), work=$('work'), base='/matters';
+let canEdit=false,canReview=false,canExport=false;
 let token='', busy=false;
 function notice(text){$('notice').textContent=text}
 function add(parent,tag,text=''){
@@ -114,8 +120,8 @@ async function display(row,old){
   add(summary,'h2',report.blockers.length?'Outstanding checks':'Consolidated draft for review');
   for(const b of report.blockers)add(summary,'p',b);
   for(const risk of Object.values(report.risks))add(summary,'p',risk);
-  button(summary,'Download review ZIP',()=>api(rev+'/export',null,true));
-  button(summary,'Include Word files',()=>api(rev+'/word',null,true));
+  if(canExport)button(summary,'Download review ZIP',()=>api(rev+'/export',null,true));
+  if(canExport)button(summary,'Include Word files',()=>api(rev+'/word',null,true));
   const log=details(work,'Revision history · '+history.length);
   for(const h of history.slice().reverse())button(log,'r'+h.revision+' · '+h.actor+' · '+h.created_at,()=>openRow(row.id,h.revision));
   add(log,'pre',pretty(row.data.history));
@@ -138,7 +144,7 @@ async function display(row,old){
     if(last)add(section,'p',(last.snapshot_sha256===report.snapshot_sha256?'Recorded':'Stale')+' · '+
       last.action+' '+(last.version||'')+' · '+last.reason);
     else add(section,'b','Unresolved');
-    if(old||report.diff.blockers.length||!['MSA:8.1','SLA:2.2'].includes(unit))continue;
+    if(!canReview||old||report.diff.blockers.length||!['MSA:8.1','SLA:2.2'].includes(unit))continue;
     const select=add(add(section,'label',unit+' draft choice'),'select');
     for(const [key,label] of [['','Choose…'],['v1','Original'],['v2','Customer'],['v3','Supplier'],['reject_counter','Reject counter'],['needs_more_facts','Request facts']]){
       add(select,'option',label).value=key
@@ -151,7 +157,7 @@ async function display(row,old){
         action:k.startsWith('v')?'select_draft':k,version:k==='needs_more_facts'?null:k==='reject_counter'?'v3':k})
     })
   }
-  if(!old){
+  if(canEdit&&!old){
     const edit=details(work,'Revise supplier wording');
     add(edit,'p','A changed counter requires fresh choices. Save each decision before moving to another clause. Saving reloads all fields.');
     const inputs=Object.entries(row.data.counter).map(([name,text])=>[name,field(edit,name,text,8)]);
@@ -161,11 +167,17 @@ async function display(row,old){
 }
 $('unlock').onclick=()=>task(async()=>{
   token=$('token').value.trim();$('token').value='';
+  const session=await api('/session');
+  canEdit=['owner','admin','editor'].includes(session.role);
+  canReview=['owner','admin','reviewer'].includes(session.role);
+  canExport=session.role!=='viewer';
+  $('new').hidden=!canEdit;$('role').textContent='Workspace role · '+session.role;
+  if(session.user){$('actor').value=session.user;$('actor').readOnly=true}
   const rows=await refresh();$('gate').hidden=true;$('desk').hidden=false;
-  if(rows.length)await openRow(rows[0].id);else await create()
+  if(rows.length)await openRow(rows[0].id);else if(canEdit)await create();else await templates()
 });
 $('token').onkeydown=e=>{if(e.key==='Enter')$('unlock').click()};
 $('new').onclick=()=>task(create);
 $('lock').onclick=()=>location.reload();
 """
-ASSETS = {"/": ("text/html; charset=utf-8", HTML), "/app.css": ("text/css", CSS), "/app.js": ("text/javascript", JS)}
+ASSETS = {"/studio.js": ("text/javascript", STUDIO), "/": ("text/html; charset=utf-8", HTML), "/app.css": ("text/css", CSS), "/app.js": ("text/javascript", JS)}

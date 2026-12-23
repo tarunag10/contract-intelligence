@@ -1,0 +1,13 @@
+{
+  "action": "render",
+  "form_id": "DAT-07",
+  "answers": {
+    "start": "2027-01-01",
+    "customer": "Northstar Sample Customer",
+    "supplier": "Lantern Sample Supplier",
+    "parent": "Sample services agreement v1 dated 1 January 2027",
+    "software": "Fictional Ledger 2",
+    "purpose": "evaluation of the sample hosting proposal",
+    "data": "sample event identifiers and timestamps"
+  }
+}

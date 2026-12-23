@@ -1,4 +1,4 @@
-"""Single-user loopback interface for the fictional M01 exercise."""
+"""Role-aware loopback interface for fictional contract exercises."""
 import argparse
 import json
 import re
@@ -12,6 +12,8 @@ from . import workspace_service as service
 from .validation import load_json_strict
 from .workspace_export import export_revision
 from .workspace_page import ASSETS
+from .workspace_admin import authenticate
+from .studio_cli import TOOLS, invoke
 from .workspace_store import ConflictError, Store
 
 BASE = "/api/v1/matters"
@@ -62,9 +64,9 @@ class Handler(BaseHTTPRequestHandler):
         except KeyError:
             self.reply(404, "Matter or revision unavailable.")
         except ImportError:
-            self.reply(422, "Word export needs python-docx and lxml. Try the standard ZIP.")
+            self.reply(422, "Missing optional dependencies. Check pypdf for PDF or python-docx and lxml for Word.")
         except (ValueError, RecursionError, OverflowError, TypeError):
-            self.reply(422, "Cannot verify inputs or stored data. Check the M01 format, fields and revision.")
+            self.reply(422, "Cannot verify inputs or stored data. Check the file, fields, supported format and revision.")
         except Exception:
             self.reply(500, "Workspace unavailable. Reopen to check the latest revision.")
 
@@ -82,10 +84,31 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, content.encode(), mime)
             return
         tokens = self.headers.get_all("X-Workspace-Token", [])
-        if len(tokens) != 1 or not tokens[0].isascii() or not secrets.compare_digest(tokens[0], self.server.token):
-            self.reply(403, "Enter the current workspace token.")
-            return
         store = self.server.store
+        identity = None
+        if len(tokens) == 1 and tokens[0].isascii() and len(tokens[0]) <= 128:
+            if secrets.compare_digest(tokens[0], self.server.token):
+                identity = ("", "owner")
+            else:
+                identity = authenticate(store, tokens[0])
+        if not identity:
+            self.reply(403, "Enter a valid workspace token.")
+            return
+        user, role = identity
+        if not post and self.path == "/api/v1/session":
+            self.reply(200, {"user": user, "role": role})
+            return
+        tool = self.path.removeprefix("/api/v1/")
+        if post and self.path == "/api/v1/" + tool and tool in TOOLS:
+            pass  # Stateless tools cannot read stored matters.
+        elif post:
+            needed = "reviewer" if self.path.endswith("/decisions") else "editor"
+            if role not in ("admin", "owner", needed):
+                self.reply(403, "Role cannot perform this operation.")
+                return
+        elif role == "viewer" and self.path.endswith(("/word", "/export")):
+            self.reply(403, "Viewer role cannot request archive exports.")
+            return
         if post:
             sizes = self.headers.get_all("Content-Length", [])
             if ("Transfer-Encoding" in self.headers or len(sizes) != 1 or not re.fullmatch("[0-9]{1,9}", sizes[0])
@@ -102,6 +125,11 @@ class Handler(BaseHTTPRequestHandler):
             payload = load_json_strict(raw.decode())
             if not isinstance(payload, dict):
                 raise ValueError
+            if self.path == "/api/v1/" + tool and tool in TOOLS:
+                self.reply(200, invoke(tool, payload))
+                return
+            if user:
+                payload["actor"] = user
             if self.path == BASE:
                 self.reply(201, service.create(store, payload))
                 return

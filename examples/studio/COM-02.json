@@ -1,0 +1,16 @@
+{
+  "action": "render",
+  "form_id": "COM-02",
+  "answers": {
+    "start": "2027-01-01",
+    "customer": "Northstar Sample Customer",
+    "supplier": "Lantern Sample Supplier",
+    "quantity": 50,
+    "goods": "sample steel brackets to drawing A4",
+    "place": "Sample Warehouse B",
+    "delivery": "2027-02-28",
+    "price": 120000,
+    "law": "England and Wales",
+    "forum": "the courts of England and Wales"
+  }
+}

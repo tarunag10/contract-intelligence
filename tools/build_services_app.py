@@ -5,6 +5,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
+    "custom_form", "workspace_vault", "studio_forms", "workspace_admin", "studio_cli", "studio_page", "jurisdiction", "template_compiler", "role_library",
+    "document_studio", "compare", "quote_verifier", "pdf_ingest",
     "workspace_app", "workspace_store", "workspace_service", "workspace_export", "workspace_page",
     "__init__", "clause_dependencies", "cross_references", "fallback_positions",
     "knowledge_paths", "negotiation", "services_desk", "services_pack",
@@ -20,6 +22,13 @@ from contract_intelligence.validation import load_json_file_strict
 from contract_intelligence.services_workflow import check_pack, export_pack
 
 parser = argparse.ArgumentParser(description="Fictional services drafting exercise")
+from contract_intelligence.studio_cli import execute, register, TOOLS
+if len(sys.argv) > 1 and sys.argv[1] in (*TOOLS, "admin"):
+    register(parser.add_subparsers(dest="command", required=True))
+    try:
+        sys.exit(execute(parser.parse_args()))
+    except (ValueError, OSError, ImportError) as exc:
+        parser.exit(2, f"Cannot complete command: {exc}\\n")
 if sys.argv[1:2] == ["app"]:
     from contract_intelligence.workspace_app import configure, run
     configure(parser)
