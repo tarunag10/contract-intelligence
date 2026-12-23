@@ -46,3 +46,7 @@ A stale hash, overlap, duplicate, ambiguous target or unresolved quote withholds
 `units` always describes the original inventory. `sha256` and `clean_sha256` refer to actual file bytes. Comparison hashes refer to extracted text. `matches` lists matching unit locators. `quote_status` is one of `not_requested`, `matched_exact`, `matched_normalized`, `ambiguous` and `missing`. A blocked response contains reasons and no edited files. Malformed payloads and unsupported document structures can raise a validation error before a result is produced. Successful edits return `comparison` and base64 `clean`. DOCX edits also return a native base64 `redline`. These are private working copies, never approved external material. The software does not establish completeness or legal correctness.
 
 Run `python -m unittest discover -s tests -p 'test_document*.py' -v` with the development dependencies installed.
+
+## Verification before export
+
+The document tool runs [both revision projections](WORD_CHECK.md) against the original and newly generated clean copy before releasing any Word replacement. The word_check report accompanies the result. A failed comparison withholds both files. This catches discrepancies between the writer and the checker's interpretation of supported markup. The generated clean document still requires separate review against drafting instructions. Use the standalone three-file check with an independently prepared clean control where available.

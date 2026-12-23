@@ -6,10 +6,20 @@ from typing import Any
 
 from .validation import load_json_file_strict
 
-TOOLS = ("pack", "custom", "studio", "document", "jurisdiction")
+TOOLS = ("source-review", "word-check", "pack", "custom", "studio", "document", "jurisdiction")
+
+
+def limit(tool: str) -> int:
+    return (3 if tool == "word-check" else 1) * 1024 * 1024
 
 
 def invoke(tool: str, body: dict[str, Any]) -> dict[str, Any]:
+    if tool == "word-check":
+        from .word_check import verify
+        return verify(body)
+    if tool == "source-review":
+        from .source_review import review as review_source
+        return review_source(body)
     if tool == "pack":
         from .pack_review import review
         return review(body)
@@ -36,6 +46,7 @@ def register(sub: Any) -> None:
     admin.add_argument("action", choices=["backup", "restore", "migrate", "seal", "unseal", "grant", "revoke"])
     admin.add_argument("--destination", type=Path)
     admin.add_argument("--encrypted", action="store_true", help="use a SQLCipher workspace with grant, revoke, seal or unseal")
+    admin.add_argument("--matter-id", help="limit a grant to one existing matter")
     admin.add_argument("--user")
     admin.add_argument("--role", choices=["editor", "reviewer", "viewer", "admin"])
 
@@ -61,6 +72,8 @@ def manage(args: argparse.Namespace) -> Any:
     from . import workspace_admin as wa
     from .workspace_store import Store
     from .live_store import open_encrypted
+    if args.action != "grant" and args.matter_id is not None:
+        raise ValueError("--matter-id is for grant only")
     root = args.data_dir
     if args.encrypted and args.action in ("backup", "restore", "migrate"):
         raise ValueError("Use seal and unseal for encrypted workspaces")
@@ -86,7 +99,8 @@ def manage(args: argparse.Namespace) -> Any:
         raise ValueError("Start the workspace before managing users")
     store = open_encrypted(root, secret("Workspace")) if args.encrypted else Store(root)
     if args.action == "grant":
-        return {"user": args.user, "role": args.role, "token": wa.grant(store, args.user, args.role)}
+        token = wa.grant(store, args.user, args.role, matter_id=args.matter_id)
+        return {"user": args.user, "role": args.role, "token": token, "matter_id": args.matter_id}
     wa.revoke(store, args.user)
     return {"revoked": args.user}
 
@@ -95,8 +109,8 @@ def execute(args: argparse.Namespace) -> int:
     if args.command == "admin":
         result = manage(args)
     else:
-        if args.input.stat().st_size > 1048576:
-            raise ValueError("Input exceeds 1 MiB")
+        if args.input.stat().st_size > limit(args.command):
+            raise ValueError("Input exceeds the command size limit")
         payload = load_json_file_strict(args.input)
         if not isinstance(payload, dict):
             raise ValueError("Expected a JSON object")

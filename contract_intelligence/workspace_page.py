@@ -13,7 +13,8 @@ HTML = """<!doctype html>
 <button id="unlock">Open workspace</button></section>
 <div hidden id="desk"><aside><h2>Tools</h2><nav aria-label="Tools">
 <button id="templates">Draft a contract</button><button id="custom">Custom template</button><button id="positions">Negotiation library</button>
-<button id="pack">Review a pack</button><button id="documents">Verify and edit</button><button id="laws">Jurisdiction checks</button>
+<button id="pack">Review a pack</button><button id="sourceCheck">Review an authority</button><button id="wordCheck">Check a redline</button>
+<button id="documents">Verify and edit</button><button id="laws">Jurisdiction checks</button>
 </nav><small id="role"></small><h2>Matters</h2><button id="new">+ New exercise</button>
 <nav id="list" aria-label="Saved matters"></nav>
 <label>Reviewer label<input id="actor" maxlength="128" value="Sample reviewer"></label>
@@ -113,6 +114,7 @@ async function display(row,old){
   const path=base+'/'+row.id, rev=path+'/revisions/'+row.revision, report=row.data.report;
   const history=await api(path+'/history');await refresh();
   work.replaceChildren();add(work,'h1',row.title);
+  add(work,'small','Matter ID · '+row.id);
   add(work,'small','Revision '+row.revision+' · '+row.actor+' · '+row.created_at);
   if(old)button(work,'Read only · Open latest revision',()=>openRow(row.id));
   add(work,'strong',report.status.replaceAll('_',' '));
@@ -171,7 +173,8 @@ $('unlock').onclick=()=>task(async()=>{
   canEdit=['owner','admin','editor'].includes(session.role);
   canReview=['owner','admin','reviewer'].includes(session.role);
   canExport=session.role!=='viewer';
-  $('new').hidden=!canEdit;$('role').textContent='Workspace role · '+session.role+(session.encrypted?' · Encrypted database':' · Plaintext database');
+  $('new').hidden=!canEdit||!!session.matter_id;$('role').textContent='Workspace role · '+session.role+(session.encrypted?' · Encrypted database':' · Plaintext database');
+  if(session.matter_id)$('role').textContent+=' · One matter only';
   if(session.user){$('actor').value=session.user;$('actor').readOnly=true}
   const rows=await refresh();$('gate').hidden=true;$('desk').hidden=false;
   if(rows.length)await openRow(rows[0].id);else if(canEdit)await create();else await templates()

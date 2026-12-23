@@ -33,6 +33,8 @@ Use **yes**, **no**, **unknown** or **contested** to answer the selected questio
 
 The example returns facts_unresolved and a substantive_candidate source change. The UAE mainland module compares the supplied event date with its configured 1 June 2026 boundary. It distinguishes before, on_or_after and unknown. That comparison establishes no transitional treatment. Check instrument status, controlling language and separate formation, amendment and performance dates. Other modules do not model a commencement boundary.
 
+For explicit effective windows, review deadlines, conflicts and predecessor checks, use the separate [source review command](SOURCE_REVIEW.md) with independently obtained material.
+
 ## Check currency independently
 
 Either omit both source snapshots or supply both as strings up to 200,000 characters each. Use a nonblank baseline. Raw and whitespace-normalised SHA-256 digests support comparison. Unchanged text can still be stale. A blank replacement means unavailable. Whitespace differences or substantive candidates trigger investigation. No change event edits rules or contracts.

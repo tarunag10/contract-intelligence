@@ -226,7 +226,15 @@ def document(payload: dict[str, Any]) -> dict[str, Any]:
             clean = revised.encode()
         else:
             clean, tracked = _edited_word(source, parsed, scope)
-            result["redline"] = b64encode(tracked).decode()
+            from .word_check import verify
+            redline = b64encode(tracked).decode()
+            verification = verify({"original": payload["content"], "clean": b64encode(clean).decode(), "tracked": redline})
+            result["word_check"] = verification
+            if verification["status"] != "ok":
+                result["blockers"] = ["word_check_failed", *verification["blockers"]]
+                result["status"] = "blocked"
+                return result
+            result["redline"] = redline
             text = "\n".join(lines)
             revised = "\n".join(changed)
         result["clean"] = b64encode(clean).decode()

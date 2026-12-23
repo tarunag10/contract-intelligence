@@ -26,15 +26,72 @@ function disclosure(parent,name){
 }
 const positions=library.positions;
 let chosen=0;
+function readRequest(raw){
+  const data=JSON.parse(raw);
+  // Limit import to the portable writer's output. Ambiguous duplicate keys never round-trip.
+  if(JSON.stringify(data,null,2)!==raw.replace(/\r\n/g,'\n').trim()||data.action!=='render'||
+     Object.keys(data).sort().join()!=='action,answers,form_id,variants')throw Error();
+  const index=library.forms.findIndex(f=>f.id===data.form_id),form=library.forms[index];
+  if(!form||Object.keys(data.answers).sort().join()!==form.fields.map(f=>f.key).sort().join()||
+     Object.keys(data.variants).sort().join()!==[...form.clauses].sort().join())throw Error();
+  for(const field of form.fields){
+    const v=data.answers[field.key];
+    if(field.type==='integer'){
+      if(!Number.isInteger(v)||v<1||v>field.limit)throw Error()
+    }else{
+      if(typeof v!=='string'||v.trim()!==v||v.length>field.limit||/[{}<>\[\]\p{C}]/u.test(v)||!/[\p{L}\p{N}]/u.test(v))throw Error();
+      if(field.type==='date'&&(!/^\d{4}-\d\d-\d\d$/.test(v)||v.startsWith('0000')||new Date(v).toISOString().slice(0,10)!==v))throw Error()
+    }
+  }
+  for(const value of Object.values(data.variants))if(!['customer','balanced','supplier'].includes(value))throw Error();
+  return {index,answers:data.answers,variants:data.variants}
+}
+function importPanel(side){
+  const box=disclosure(side,'Reopen a saved request');
+  el(box,'p','Choose a JSON file saved by this browser edition. Review differences before replacing your answers for that form.');
+  const file=el(el(box,'label','Saved studio request'),'input');
+  file.type='file';file.accept='.json';
+  const results=el(box,'div');results.setAttribute('role','status');
+  file.onchange=async()=>{
+    results.replaceChildren();
+    const current=file.files[0];if(!current)return;
+    try{
+      if(current.size>65536)throw Error();
+      const data=readRequest(new TextDecoder('utf-8',{fatal:true}).decode(await current.arrayBuffer()));
+      if(current!==file.files[0])return;
+      const f=library.forms[data.index],last=states.get(data.index)||{answers:f.example,variants:{}};
+      const baseline=JSON.stringify(last);
+      el(results,'h3',f.title);
+      el(results,'small',states.has(data.index)?'Compared with answers in this tab':'Compared with the fictional example');
+      let count=0;
+      function difference(name,a,b){
+        if(a===b)return;
+        count++;const row=el(results,'p',name+' · ');el(row,'del',String(a));row.append(' → ');el(row,'ins',String(b))
+      }
+      for(const field of f.fields)difference(field.label,last.answers[field.key],data.answers[field.key]);
+      for(const id of f.clauses)difference(positions[id].title,last.variants[id]||'balanced',data.variants[id]);
+      el(results,'p',count+(count===1?' difference':' differences'));
+      button(results,'Load these answers',()=>{
+        if(baseline!==JSON.stringify(states.get(data.index)||{answers:f.example,variants:{}})){
+          results.textContent='Your answers changed. Select the file again to compare.';file.value='';return
+        }
+        states.set(data.index,{answers:data.answers,variants:data.variants});chosen=data.index;openTab('draft')
+      })
+    }catch{
+      if(current===file.files[0])results.textContent='Cannot read this request. Use the original JSON saved by this browser edition.'
+    }
+  }
+}
 function draft(){
   const [side,out]=split('Draft a contract');
+  importPanel(side);
   const menu=select(side,'Choose a form',library.forms.map((f,i)=>[i,f.id+' · '+f.title]));
   menu.value=chosen;
   menu.onchange=()=>{chosen=Number(menu.value);openTab('draft')};
   const f=library.forms[chosen];
   if(!states.has(chosen))states.set(chosen,{answers:{...f.example},variants:{}});
   const state=states.get(chosen),inputs={},variants={};
-  el(side,'p','Fictional answers are prefilled. Review each value and each clause position.');
+  el(side,'p','Forms start with fictional examples. Review each value and each clause position.');
   for(const field of f.fields){
     const input=el(el(side,'label',field.label),'input');
     input.type=field.type==='integer'?'number':field.type;

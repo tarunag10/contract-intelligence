@@ -4,7 +4,7 @@
 
 1. [Download the repository ZIP](https://github.com/tarunag10/contract-intelligence/archive/refs/heads/main.zip) using a desktop browser, then extract the archive completely. On the repository page the same action is available under **Code → Download ZIP**.
 2. Open **OPEN.html** in the extracted top-level folder in a current desktop browser. This is a single self-contained file. No server, login, plugin, Python installation, API key or network connection is needed after download.
-3. Choose **Draft a contract** and review the fictional example. Change the answers and expand **Clause positions** to choose each side's wording. Save a text draft or a studio JSON request. The JSON can be submitted to the Python studio command. This edition does not read saved requests back in.
+3. Choose **Draft a contract** and review the fictional example. Change the answers and expand **Clause positions** to choose each side's wording. Save a text draft or a studio JSON request. The JSON can be submitted to the Python studio command. Use **Reopen a saved request** to compare the saved answers and clause positions with the current form before loading them. This accepts an unchanged JSON request from the portable edition, up to 64 KiB. No local state is replaced until you choose **Load these answers**.
 4. Compare both sides of a negotiating point, check a single unique text replacement or browse research prompts. Treat every example as a starting point for professional review.
 
 If you see source code, a static preview or a blank document, download the file locally instead of using the preview. Confirm its name ends in .html rather than .txt. Open it in your browser. Some managed devices block scripts in local files or restrict downloads. Use a permitted desktop environment. The page never sends inputs over the network. It keeps unsaved drafts in memory until you close or reload the tab. Protect downloaded files and print outputs. Use synthetic material only.
@@ -24,7 +24,7 @@ Open the displayed local address and use the token from your own terminal. Keep 
 
 - [Pack review](PACK_REVIEW.md) checks a proposed hierarchy and shared terms across registered forms. The two fixtures in tests/fixtures/studio_pack demonstrate a complete pack and a blocked pack.
 - [Document review](DOCUMENT_STUDIO.md) supports exact replacement batches in TXT and supported Word documents. PDF text is read only. The [desktop acceptance test](WORD_ACCEPTANCE.md) requires an independent Microsoft Word environment.
-- [Workspace administration](WORKSPACE_ADMIN.md) covers roles, migration and snapshots. Access tokens apply to an entire workspace. Use distinct private roots for distinct groups.
+- [Workspace administration](WORKSPACE_ADMIN.md) covers roles, migration and snapshots. Named grants can be restricted to one existing matter with --matter-id. Unrestricted grants cover the entire workspace. Use distinct private roots for distinct groups.
 
 ## Reproduction
 

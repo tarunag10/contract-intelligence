@@ -42,6 +42,10 @@ class Standalone(unittest.TestCase):
                 return json.loads(p.stdout)
 
             self.assertEqual(len(check("studio", {"action": "catalogue"})["forms"]), 16)
+            record = check("source-review", {"action": "example"})
+            self.assertFalse(check("source-review", record)["current_law_verified"])
+            record["source"]["extract"] += " changed"
+            self.assertIn("review_fingerprint_mismatch", check("source-review", record, 1)["blockers"])
             pack = check("pack", {"action": "example"})
             self.assertTrue(check("pack", pack)["complete"])
             pack["documents"].pop()
