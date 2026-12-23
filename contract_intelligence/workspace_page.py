@@ -1,4 +1,5 @@
 """Static assets bundled in both the wheel and offline runner."""
+from .lifecycle_page import JS as LIFE
 from .counsel_page import JS as COUNSEL
 from .studio_page import JS as STUDIO
 
@@ -13,6 +14,8 @@ HTML = """<!doctype html>
 <label>Workspace access token<input id="token" type="password" autocomplete="off"></label>
 <button id="unlock">Open workspace</button></section>
 <div hidden id="desk"><aside><h2>Tools</h2><nav aria-label="Tools">
+<button id="portfolio">Lifecycle dashboard</button><button id="life" hidden>New lifecycle matter</button>
+<button id="executed">Execution history</button><button id="obligations">Obligation dates</button><button id="closing">Closing conditions</button>
 <button id="counsel">Commercial review</button><button id="transaction">Transaction drafts</button><button id="pageCheck">Check OCR</button><button id="exposure">Model exposure</button><button id="evaluate">Quality checks</button>
 <button id="templates">Draft a contract</button><button id="custom">Custom template</button><button id="positions">Negotiation library</button>
 <button id="pack">Review a pack</button><button id="sourceCheck">Review an authority</button><button id="wordCheck">Check a redline</button>
@@ -21,7 +24,7 @@ HTML = """<!doctype html>
 <nav id="list" aria-label="Saved matters"></nav>
 <label>Reviewer label<input id="actor" maxlength="128" value="Sample reviewer"></label>
 <small>Fictional records only · Draft choices never authorise external action.</small></aside>
-<article id="work" tabindex="-1"></article></div></main><script src="/app.js"></script><script src="/studio.js"></script><script src="/counsel.js"></script></html>"""
+<article id="work" tabindex="-1"></article></div></main><script src="/app.js"></script><script src="/studio.js"></script><script src="/counsel.js"></script><script src="/life.js"></script></html>"""
 
 CSS = """
 *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
@@ -113,6 +116,7 @@ async function create(){
   work.focus()
 }
 async function display(row,old){
+  if(row.data.kind==='lifecycle')return lifeDisplay(row,old);
   const path=base+'/'+row.id, rev=path+'/revisions/'+row.revision, report=row.data.report;
   const history=await api(path+'/history');await refresh();
   work.replaceChildren();add(work,'h1',row.title);
@@ -175,7 +179,7 @@ $('unlock').onclick=()=>task(async()=>{
   canEdit=['owner','admin','editor'].includes(session.role);
   canReview=['owner','admin','reviewer'].includes(session.role);
   canExport=session.role!=='viewer';
-  $('new').hidden=!canEdit||!!session.matter_id;$('role').textContent='Workspace role · '+session.role+(session.encrypted?' · Encrypted database':' · Plaintext database');
+  $('life').hidden=$('new').hidden=!canEdit||!!session.matter_id;$('role').textContent='Workspace role · '+session.role+(session.encrypted?' · Encrypted database':' · Plaintext database');
   if(session.matter_id)$('role').textContent+=' · One matter only';
   if(session.user){$('actor').value=session.user;$('actor').readOnly=true}
   const rows=await refresh();$('gate').hidden=true;$('desk').hidden=false;
@@ -185,4 +189,4 @@ $('token').onkeydown=e=>{if(e.key==='Enter')$('unlock').click()};
 $('new').onclick=()=>task(create);
 $('lock').onclick=()=>location.reload();
 """
-ASSETS = {"/counsel.js": ("text/javascript", COUNSEL), "/studio.js": ("text/javascript", STUDIO), "/": ("text/html; charset=utf-8", HTML), "/app.css": ("text/css", CSS), "/app.js": ("text/javascript", JS)}
+ASSETS = {"/life.js": ("text/javascript", LIFE), "/counsel.js": ("text/javascript", COUNSEL), "/studio.js": ("text/javascript", STUDIO), "/": ("text/html; charset=utf-8", HTML), "/app.css": ("text/css", CSS), "/app.js": ("text/javascript", JS)}

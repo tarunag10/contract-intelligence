@@ -54,6 +54,33 @@ class StudioAccessTests(unittest.TestCase):
             self.assertEqual(studio_cli.execute(parsed), 0)
         return json.loads(output.getvalue())
 
+    # Lifecycle tests exercise the same loopback identity and revision policy.
+    def test_lifecycle_scope_and_history(self):
+        owner = self.server.token
+        payload = self.request(owner, "/api/v1/lifecycle", 200, {"action": "example"})
+        create = dict(title="Lifecycle", actor="Sample", request=payload, as_of=payload["as_of"])
+        saved = self.request(owner, BASE + "/lifecycle", 201, create)
+        self.request(owner, BASE + "/lifecycle", 201, dict(create, title="Hidden"))
+        key = saved["id"]
+        prefix = BASE + "/" + key
+        viewer = grant(self.server.store, "watcher", "viewer", matter_id=key)
+        editor = grant(self.server.store, "operator", "editor", matter_id=key)
+        route = "/api/v1/portfolio"
+        self.assertEqual(len(self.request(owner, route)), 2)
+        self.assertEqual([r["title"] for r in self.request(viewer, route)], ["Lifecycle"])
+        self.request(editor, BASE + "/lifecycle", 404, create)
+        edit = dict(request=payload, revision=1, as_of="2027-07-20")
+        self.request(viewer, prefix + "/lifecycle", 403, edit)
+        revised = self.request(editor, prefix + "/lifecycle", 201, edit)
+        self.assertEqual(revised["actor"], "operator")
+        self.assertTrue(revised["data"]["report"]["obligations"]["blockers"])
+        self.request(editor, prefix + "/lifecycle", 409, edit)
+        self.assertEqual(self.request(viewer, prefix + "/revisions/1"), saved)
+        self.request(owner, prefix + "/revisions/1/word", 422)
+        self.request(editor, prefix + "/counter", 422, edit)
+        normal = self.request(owner, BASE, 201, self.request(owner, "/api/v1/demo"))
+        self.request(owner, BASE + "/" + normal["id"] + "/lifecycle", 422, dict(edit, actor="Editor"))
+
     def test_private_eval_cli_only(self):
         for action in ("blind", "import"):
             self.request(self.server.token, "/api/v1/counsel-eval", 403, {"action": action})

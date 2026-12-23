@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from . import workspace_service as service
+from . import lifecycle, workspace_service as service
 from .validation import load_json_strict
 from .workspace_export import export_revision
 from .workspace_page import ASSETS
@@ -145,14 +145,23 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if user:
                 payload["actor"] = user
+            life = re.fullmatch(BASE + "/(?:([a-f0-9]{32})/)?lifecycle", self.path)
+            if life:
+                self.reply(201, lifecycle.save(store, payload, life[1]))
+                return
             if self.path == BASE:
                 self.reply(201, service.create(store, payload))
                 return
             match = re.fullmatch(BASE + "/([a-f0-9]{32})/(decisions|counter)", self.path)
             if match:
+                if store.get(match[1])["data"].get("kind") == "lifecycle":
+                    raise ValueError("Wrong operation")
                 operation = service.decide if match[2] == "decisions" else service.revise
                 self.reply(201, operation(store, match[1], payload))
                 return
+        elif self.path == "/api/v1/portfolio":
+            self.reply(200, lifecycle.portfolio(store, scope))
+            return
         elif self.path == "/api/v1/demo":
             self.reply(200, service.demo())
             return
@@ -167,6 +176,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.reply(200, store.history(match[1]))
                     return
                 row = store.get(match[1], int(match[3]) if match[3] else None)
+                if match[4] and row["data"].get("kind") == "lifecycle":
+                    raise ValueError("No services archive for lifecycle records")
                 if match[4]:
                     self.reply(200, export_revision(row, word=match[4] == "word"), "application/zip",
                                f"m01-{match[1]}-r{match[3]}-{match[4]}.zip")
