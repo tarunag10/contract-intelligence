@@ -51,6 +51,7 @@ These counts are checked against the live validator by `python tools/check_relea
 ## Documentation
 
 - [Run the ten-document services exercise](examples/matters/M01/README.md) · [Working drafts](docs/SERVICES_PACK.md) · [Negotiation and cap calculations](docs/NEGOTIATION_PILOT.md)
+- [Review supplier counterproposals and draft choices](examples/matters/M01/README.md#reconcile-a-supplier-counterproposal) · [Decision history](docs/ROUND_DECISIONS.md)
 
 - [Trace the impact of clause changes](docs/CLAUSE_IMPACT.md)
 

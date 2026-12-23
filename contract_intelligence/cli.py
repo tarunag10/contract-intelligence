@@ -693,6 +693,11 @@ def build_parser() -> argparse.ArgumentParser:
     er.add_argument("--format", default="md", choices=("md", "html", "json", "docx"))
 
     add_json_tool("negotiate-cap", "compare illustrative liability positions for a named party")
+    rounds = add_json_tool("services-rounds", "reconcile an M01 counterproposal and recorded draft choices")
+    rounds.add_argument("counter", type=Path)
+    rounds.add_argument("output_dir", type=Path)
+    rounds.add_argument("--decisions", type=Path, help="separate version-bound draft decision history")
+    rounds.add_argument("--word", action="store_true", help="include internal Word comparisons")
     services = add_json_tool("services-workflow", "assemble or recheck a fictional services pack")
     services.add_argument("output_dir", type=Path)
     modes = services.add_mutually_exclusive_group()
@@ -821,6 +826,14 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_fallback_positions(args)
         if args.command == "export-report":
             return _cmd_export_report(args)
+        if args.command == "services-rounds":
+            from .services_rounds import export_rounds
+            from .readiness import DRAFT
+            history = _load(args.decisions) if args.decisions else []
+            rounds_report = export_rounds(_load(args.input), _load(args.counter), history,
+                                          args.output_dir, word=args.word)
+            print(json.dumps(rounds_report, indent=2))
+            return 0 if rounds_report["status"] == DRAFT else 1
         if args.command == "services-workflow":
             from .services_workflow import check_pack, export_pack
             request = _load(args.input)
