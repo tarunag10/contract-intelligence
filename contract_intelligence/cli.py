@@ -579,6 +579,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="contract-intel", description="Offline contract-intelligence core; no external actions")
     sub = parser.add_subparsers(dest="command", required=True)
 
+    app = sub.add_parser("app", help="open a local M01 negotiation workspace")
+    app.add_argument("--data-dir", type=Path, required=True)
+    app.add_argument("--port", type=int, default=0)
+
     val = sub.add_parser("validate", help="validate the package and print live inventory counts as JSON")
     val.add_argument("--reference-bundle", action="store_true", help="validate the reference bundle shipped in a wheel")
 
@@ -826,6 +830,9 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_fallback_positions(args)
         if args.command == "export-report":
             return _cmd_export_report(args)
+        if args.command == "app":
+            from .workspace_app import run
+            return run(args)
         if args.command == "services-rounds":
             from .services_rounds import export_rounds
             from .readiness import DRAFT

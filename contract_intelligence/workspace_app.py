@@ -1,0 +1,147 @@
+"""Single-user loopback interface for the fictional M01 exercise."""
+import argparse
+import json
+import re
+import secrets
+import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+from . import workspace_service as service
+from .validation import load_json_strict
+from .workspace_export import export_revision
+from .workspace_page import ASSETS
+from .workspace_store import ConflictError, Store
+
+BASE = "/api/v1/matters"
+LIMIT = 1024 * 1024
+
+
+class Server(ThreadingHTTPServer):
+    def __init__(self, root: Path, port: int = 0):
+        if not 0 <= port <= 65535:
+            raise ValueError("Invalid port")
+        self.store = Store(root)
+        self.token = secrets.token_urlsafe(32)
+        super().__init__(("127.0.0.1", port), Handler)
+        self.host = f"127.0.0.1:{self.server_port}"
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        print("Workspace connection closed.", file=sys.stderr)
+
+
+class Handler(BaseHTTPRequestHandler):
+    server: Server
+    timeout = 10
+
+    def log_message(self, *args: Any) -> None:
+        pass
+
+    def reply(self, code: int, obj: Any, mime: str = "application/json", name: str = "") -> None:
+        body = obj if isinstance(obj, bytes) else json.dumps(obj, allow_nan=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; "
+                         "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+        if name:
+            self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self) -> None:
+        try:
+            self.dispatch()
+        except ConflictError:
+            self.reply(409, "Newer revision available. Reopen the matter and compare before saving.")
+        except KeyError:
+            self.reply(404, "Matter or revision unavailable.")
+        except ImportError:
+            self.reply(422, "Word export needs python-docx and lxml. Try the standard ZIP.")
+        except (ValueError, RecursionError, OverflowError, TypeError):
+            self.reply(422, "Cannot verify inputs or stored data. Check the M01 format, fields and revision.")
+        except Exception:
+            self.reply(500, "Workspace unavailable. Reopen to check the latest revision.")
+
+    do_POST = do_GET
+
+    def dispatch(self) -> None:
+        post = self.command == "POST"
+        origins = self.headers.get_all("Origin", [])
+        if (self.headers.get_all("Host") != [self.server.host]
+                or ((post or origins) and origins != ["http://" + self.server.host])):
+            self.reply(403, "Invalid host or origin.")
+            return
+        if not post and self.path in ASSETS:
+            mime, content = ASSETS[self.path]
+            self.reply(200, content.encode(), mime)
+            return
+        tokens = self.headers.get_all("X-Workspace-Token", [])
+        if len(tokens) != 1 or not tokens[0].isascii() or not secrets.compare_digest(tokens[0], self.server.token):
+            self.reply(403, "Enter the current workspace token.")
+            return
+        store = self.server.store
+        if post:
+            sizes = self.headers.get_all("Content-Length", [])
+            if ("Transfer-Encoding" in self.headers or len(sizes) != 1 or not re.fullmatch("[0-9]{1,9}", sizes[0])
+                    or self.headers.get_all("Content-Type") != ["application/json"]):
+                self.reply(400, "Use a single JSON body with a byte length.")
+                return
+            size = int(sizes[0])
+            if size > LIMIT:
+                self.reply(413, "Request exceeds 1 MiB.")
+                return
+            raw = self.rfile.read(size)
+            if len(raw) != size:
+                raise ValueError
+            payload = load_json_strict(raw.decode())
+            if not isinstance(payload, dict):
+                raise ValueError
+            if self.path == BASE:
+                self.reply(201, service.create(store, payload))
+                return
+            match = re.fullmatch(BASE + "/([a-f0-9]{32})/(decisions|counter)", self.path)
+            if match:
+                operation = service.decide if match[2] == "decisions" else service.revise
+                self.reply(201, operation(store, match[1], payload))
+                return
+        elif self.path == "/api/v1/demo":
+            self.reply(200, service.demo())
+            return
+        elif self.path == BASE:
+            self.reply(200, store.list_matters())
+            return
+        else:
+            match = re.fullmatch(BASE + "/([a-f0-9]{32})(?:/(history)|/revisions/([1-9][0-9]{0,9})(?:/(export|word))?)?", self.path)
+            if match:
+                if match[2]:
+                    self.reply(200, store.history(match[1]))
+                    return
+                row = store.get(match[1], int(match[3]) if match[3] else None)
+                if match[4]:
+                    self.reply(200, export_revision(row, word=match[4] == "word"), "application/zip",
+                               f"m01-{match[1]}-r{match[3]}-{match[4]}.zip")
+                else:
+                    self.reply(200, row)
+                return
+        self.reply(404, "Unknown route.")
+
+
+def configure(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--data-dir", required=True, type=Path, help="private folder outside Git for fictional matters")
+    parser.add_argument("--port", type=int, default=0)
+
+
+def run(args: argparse.Namespace) -> int:
+    with Server(args.data_dir, args.port) as server:
+        print(f"Open http://{server.host}/\nWorkspace token: {server.token}\nFictional data only. Ctrl+C to stop.", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+    return 0
