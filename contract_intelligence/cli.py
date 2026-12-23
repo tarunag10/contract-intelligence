@@ -19,6 +19,7 @@ from .compare import compare_documents
 from .completeness import check_completeness
 from .cross_border import route_cross_border
 from .cross_references import resolve_references
+from .clause_dependencies import clause_impact
 from .deadlines import add_days, limitation
 from .docx_tools import fill_docx, markdown_to_docx
 from .eval_mutations import generate_noise_variants, run_mutation_checks
@@ -676,6 +677,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     add_json_tool("verify-quotes", "verify citation quotations against supplied document text")
     add_json_tool("resolve-references", "resolve clause and schedule cross-references")
+    add_json_tool("clause-impact", "trace changes through numbered clauses, schedules and supplied terms")
     add_json_tool("resolve-issues", "group overlapping findings and select a primary issue")
     add_json_tool("check-completeness", "report standard clause types found and missing")
     add_json_tool("build-chronology", "build a bundle timeline and explicit override list")
@@ -800,6 +802,7 @@ def main(argv: list[str] | None = None) -> int:
         json_tools = {
             "verify-quotes": verify_quotes,
             "resolve-references": resolve_references,
+            "clause-impact": clause_impact,
             "resolve-issues": resolve_issues,
             "check-completeness": check_completeness,
             "build-chronology": build_chronology,

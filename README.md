@@ -50,6 +50,8 @@ These counts are checked against the live validator by `python tools/check_relea
 
 ## Documentation
 
+- [Trace the impact of clause changes](docs/CLAUSE_IMPACT.md)
+
 - [Offline NDA desk](docs/NDA_WORKFLOW.md#offline-review-desk) · [Verify scoped edits](docs/DRAFT_VALIDATION.md) · [Score a benchmark](docs/COUNSEL_SCORING.md) · [Local build evidence](docs/build/progress/B00.md)
 
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md) · [Build queue and acceptance tests](docs/build/01-queue.md) · [Planned form catalogue](docs/build/03-forms.md)
