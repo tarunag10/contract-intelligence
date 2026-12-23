@@ -6,7 +6,7 @@ from typing import Any
 
 from .validation import load_json_file_strict
 
-TOOLS = ("page-check", "transaction", "commercial", "counsel", "review-files", "exposure", "counsel-eval", "source-review", "word-check", "pack", "custom", "studio", "document", "jurisdiction")
+TOOLS = ("lifecycle", "lifecycle-preview", "executed", "obligations", "closing", "page-check", "transaction", "commercial", "counsel", "review-files", "exposure", "counsel-eval", "source-review", "word-check", "pack", "custom", "studio", "document", "jurisdiction")
 
 
 def limit(tool: str) -> int:
@@ -14,6 +14,18 @@ def limit(tool: str) -> int:
 
 
 def invoke(tool: str, body: dict[str, Any]) -> dict[str, Any]:
+    if tool in ("lifecycle", "lifecycle-preview"):
+        from .lifecycle import preview, review as lifecycle_review
+        return preview(body) if tool == "lifecycle-preview" else lifecycle_review(body)
+    if tool == "executed":
+        from .executed import reconcile as replay
+        return replay(body)
+    if tool == "closing":
+        from .closing import check
+        return check(body)
+    if tool == "obligations":
+        from .obligations import calculate as dates
+        return dates(body)
     if tool == "page-check":
         from .page_reconcile import reconcile
         return reconcile(body)
