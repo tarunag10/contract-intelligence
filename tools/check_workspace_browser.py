@@ -45,6 +45,24 @@ def exercise(page: Page) -> None:
         if report["commercial"]["role"] != role or "MSA:8.1" not in report["narrative"]:
             raise AssertionError(f"Wrong role or missing source in {role} review")
 
+    page.click("#agreement")
+    work.get_by_label("Instrument").select_option("TEC-01")
+    click("Run check")
+    visible("Save internal draft")
+    click("Use this draft as baseline")
+    work.get_by_label("Access measurement").select_option("concurrent")
+    click("Run check")
+    click("Prepare verified redline")
+    visible("Download tracked Word file")
+    comparison = evidence(page, "Save comparison evidence")
+    if (not comparison["word_check"]["accepted_matches_clean"]
+            or not comparison["word_check"]["rejected_matches_original"] or not comparison["changes"]):
+        raise AssertionError("Failed agreement comparison")
+    work.get_by_label("Severe outage credit percentage").fill("1")
+    expect(work.get_by_text("Download tracked Word file")).to_be_hidden()
+    click("Run check")
+    expect(work).to_contain_text("severe outage credit")
+    expect(work.get_by_text("Save internal draft")).to_have_count(0)
     page.click("#transaction")
     click("Run check")
     visible("Save internal draft")

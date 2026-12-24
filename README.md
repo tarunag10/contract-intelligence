@@ -16,6 +16,8 @@ Use the [lifecycle dashboard](docs/LIFECYCLE.md) to replay amendments, inspect c
 
 The [guided drafting workflow](docs/CRITICAL_WORKFLOWS.md) connects the [precedent library](docs/PRECEDENTS.md), [150-family clause bank](docs/CLAUSE_BANK.md), scoped document editing, timing checks and source monitoring. Use the [offline POSIX installer](docs/INSTALL_WORKSPACE.md) for the full local application.
 
+Open [Agreement packs](docs/AGREEMENT_PACKS.md) in the full workspace for ten working agreements with 26 schedules, side-specific negotiation notes, clean Word output and verified XML comparisons. The guide also explains how to generate all 30 fictional Word examples locally.
+
 ## Start here
 
 1. Read [the canonical skill](SKILL.md), [operating standard](core/OPERATING_STANDARD.md), [evidence and risk](core/EVIDENCE_AND_RISK.md) and [source policy](core/SOURCE_POLICY.md).

@@ -6,7 +6,7 @@ from typing import Any
 
 from .validation import load_json_file_strict
 
-TOOLS = ("precedents", "clause-bank", "source-monitor", "execution-intake", "lifecycle", "lifecycle-preview", "executed", "obligations", "closing", "page-check", "transaction", "commercial", "counsel", "review-files", "exposure", "counsel-eval", "source-review", "word-check", "pack", "custom", "studio", "document", "jurisdiction")
+TOOLS = ("agreement", "precedents", "clause-bank", "source-monitor", "execution-intake", "lifecycle", "lifecycle-preview", "executed", "obligations", "closing", "page-check", "transaction", "commercial", "counsel", "review-files", "exposure", "counsel-eval", "source-review", "word-check", "pack", "custom", "studio", "document", "jurisdiction")
 
 
 def limit(tool: str) -> int:
@@ -14,6 +14,9 @@ def limit(tool: str) -> int:
 
 
 def invoke(tool: str, body: dict[str, Any]) -> dict[str, Any]:
+    if tool == "agreement":
+        from .agreement import compile_pack
+        return compile_pack(body)
     if tool == "precedents":
         from .precedents import compile_form
         return compile_form(body)

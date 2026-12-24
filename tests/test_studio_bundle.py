@@ -42,6 +42,9 @@ class Standalone(unittest.TestCase):
                 return json.loads(p.stdout)
 
             self.assertEqual(len(check("studio", {"action": "catalogue"})["forms"]), 16)
+            packs = check("agreement", {"action": "catalogue"})["forms"]
+            self.assertEqual(len(packs), 10)
+            self.assertTrue(check("agreement", packs[0]["example"])["text"])
             forms = check("precedents", {"action": "catalogue"})["forms"]
             self.assertEqual(len(forms), 171)
             self.assertTrue(check("precedents", forms[-1]["example"])["text"])

@@ -1,5 +1,7 @@
 # Drafting an operative provision
 
+For ten longer instruments with schedules and Word comparisons, use [Agreement packs](AGREEMENT_PACKS.md).
+
 The offline `precedents` tool covers the 171 identifiers in [the planned forms register](build/03-forms.md) with one distinct operative fragment per identifier. A fragment supplies a starting clause and review questions for incorporation into a larger document. The register's full document sets, annexes, execution blocks, conditional variants, local-law checks and specialist review remain separate work. No example represents approved terms.
 
 ## Try a fictional service level
