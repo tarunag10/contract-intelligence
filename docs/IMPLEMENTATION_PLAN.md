@@ -4,6 +4,8 @@ This plan tracks the work needed to extend the contract toolkit. Update statuses
 
 ## Current implementation programme · standalone contracting platform
 
+[Ten working agreement packs](AGREEMENT_PACKS.md) extend selected catalogue entries with schedules, alternative positions, review checks, Word export and comparisons. Independent legal and desktop review remain outstanding.
+
 The [latest local workflow](CRITICAL_WORKFLOWS.md) adds short drafting modules across the catalogue, scoped clause selection, temporal comparisons, an offline installer and native Word test automation. Full precedent packages, professional comparison, operative-law verification, hosted teams and actual desktop Word results remain open.
 
 See [commercial and lifecycle delivery status](build/progress/COUNSEL.md) for the latest local application work and outstanding gates.

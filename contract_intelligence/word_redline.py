@@ -85,6 +85,10 @@ def read_doc(path):
 
 def _opcodes(left, right, replacements):
     if replacements is None:
+        if left == right:
+            # Still compare character styles and re-emit unchanged text.
+            yield 'equal', 0, len(left), 0, len(right)
+            return
         yield from difflib.SequenceMatcher(None, left, right, autojunk=False).get_opcodes()
         return
     # Pin the diff to the caller's original text intervals. A whole-paragraph
@@ -134,8 +138,10 @@ def redline_word(baseline, revised, output=None, author='Contract Intelligence',
     new_positions = {text:i for i,text in enumerate(new_text) if text and new_counts[text] == 1}
     if any(old_positions[text] != new_positions[text] for text in old_positions.keys() & new_positions.keys()):
         raise ValueError('moved paragraph alignment is unsupported')
-    # ponytail: fixed quadratic work budget; replace with a verified scalable diff for larger documents.
-    if sum(len(a) * len(b) for a,b in zip(old_text,new_text)) > 8_000_000:
+    # Exact matches take the linear path above. Keep the existing quadratic
+    # budget for changed text and explicitly scoped replacements.
+    if sum(len(a) * len(b) for i, (a, b) in enumerate(zip(old_text, new_text))
+           if a != b or (_scope is not None and _scope.get(i))) > 8_000_000:
         raise ValueError('document exceeds comparison work limit')
     revision_id = 0
     timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')

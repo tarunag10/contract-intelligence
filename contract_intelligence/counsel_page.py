@@ -74,10 +74,12 @@ async function bankScreen(){
 }
 $('bank').onclick=()=>task(bankScreen);
 $('precedents').onclick=()=>task(()=>transactionScreen(true));
-async function transactionScreen(library=false){
-  const path=library?'/precedents':'/transaction';
+$('agreement').onclick=()=>task(()=>transactionScreen(false,true));
+async function transactionScreen(library=false,packMode=false){
+  const path=packMode?'/agreement':library?'/precedents':'/transaction';
   const {forms}=await api(path,{action:'catalogue'});
-  screen(library?'Precedent library':'Transaction drafts',forms.length+' short teaching modules. Check local law, mandate and all supporting documents. Selecting a new instrument resets the exercise.');
+  if(packMode)screen('Agreement packs','Draft a bilateral working agreement with schedules. Confirm all fictional terms, governing law and authority. Keep negotiating notes internal. Changing the instrument or starting values clears the comparison.');
+  else screen(library?'Precedent library':'Transaction drafts',forms.length+' short teaching modules. Check local law, mandate and all supporting documents. Selecting a new instrument resets the exercise.');
   const menu=pick(work,'Instrument',forms.map(f=>[f.id,f.id+' · '+f.title]));
   const mode=pick(work,'Starting values',[['example','Fictional example'],['blank','Empty terms']]);
   const body=add(work,'div');
@@ -101,6 +103,9 @@ async function transactionScreen(library=false){
       if(item.type==='integer')input.inputMode='numeric';
       fields[item.id]=input
     }
+    let baseline=null;
+    const pinned=add(body,'p');
+    if(packMode)add(body,'p','For Word downloads install python-docx and lxml in the workspace Python environment. Check all revisions separately in desktop Word.');
     let generation=0;
     function update(){
       generation++;body.lastElementChild.hidden=true;
@@ -135,6 +140,34 @@ async function transactionScreen(library=false){
       for(const decision of r.decisions)add(out,'p',decision);
       add(out,'pre',r.text);
       download(out,'Save internal draft',r.text,f.id+'.txt');
+      if(packMode){
+        const files=add(out,'section');
+        const result=add(files,'div');
+        async function word(compare){
+          const local=baseline;
+          result.replaceChildren();
+          const response=await api(path,compare?{action:'compare',draft:req,original:local.req,original_sha256:local.sha}:{action:'word',draft:req});
+          if(stamp!==generation||local!==baseline||response.sha256!==r.sha256)return;
+          if(compare){
+            add(result,'h3',response.changes.length+' changed sections');
+            for(const change of response.changes){
+              const d=details(result,change.after.heading);
+              for(const k of ['before','after']){add(d,'strong',k);add(d,'pre',change[k].heading+'\n'+change[k].body)}
+            }
+            add(result,'p',response.word_check.note);
+            download(result,'Save comparison evidence',pretty({...response,files:undefined}),f.id+'-comparison.json')
+          }
+          for(const [key,data] of Object.entries(response.files)){
+            download(result,'Download '+key+' Word file',Uint8Array.from(atob(data),c=>c.charCodeAt(0)),f.id+'-'+key+'.docx')
+          }
+        }
+        button(files,'Prepare clean Word draft',()=>word(false));
+        button(files,'Use this draft as baseline',()=>{
+          baseline={req,sha:r.sha256};pinned.textContent='Comparison baseline · '+r.sha256+' · Change terms and run the check again.';
+          result.replaceChildren();body.lastElementChild.hidden=true
+        });
+        if(baseline&&baseline.sha!==r.sha256)button(files,'Prepare verified redline',()=>word(true))
+      }
       if(!library)button(out,'Compare with reported execution',()=>exampleTool('execution-intake','Execution intake',
         'Draft and hash carried forward. Enter the reported executed text, register evidence, dates and declared changes. Nothing has been signed.',
         {action:'prepare',id:f.id,baseline_version:'proposal',baseline_text:r.text,baseline_sha256:r.sha256,

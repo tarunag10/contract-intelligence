@@ -5,6 +5,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
+    "agreement", "agreement_word", "pack_commercial", "pack_consultancy", "pack_tech", "pack_confidential",
     "precedents", "precedent_terms", "clause_bank", "term_logic", "panel",
     "execution_intake", "source_monitor",
     "lifecycle", "lifecycle_page", "obligations", "closing", "executed", "deadlines",
