@@ -1,40 +1,25 @@
 """Original fictional B2B technology agreements. Negotiating positions are private review notes."""
-from datetime import date
+_TERM = ["add", ["days", "end_date", "start_date"], 1]
 
 
-def _window(a, minimum):
-    try:
-        days = (date.fromisoformat(a["end_date"]) - date.fromisoformat(a["start_date"])).days + 1
-    except (ValueError, TypeError, KeyError):
-        return ["Check the start and end dates."]
-    return [] if days >= minimum else [f"Allow at least {minimum} calendar days for delivery and testing."]
+def _window(minimum):
+    return [(["lt", _TERM, minimum], f"Allow at least {minimum} calendar days for delivery and testing.")]
 
 
-def _hosted(a):
-    issues = _window(a, 30)
-    if a["credit_high"] <= a["credit_low"] or a["credit_high"] > 100:
-        issues.append("Set the severe outage credit above the ordinary credit and at most 100%.")
-    if a["restore_hours"] > 24:
-        issues.append("The restoration commitment must fit within 24 hours.")
-    return issues
-
-
-def _installed(a):
-    issues = _window(a, 30)
-    if a["trial_days"] + 12 >= (date.fromisoformat(a["end_date"]) - date.fromisoformat(a["start_date"])).days + 1:
-        issues.append("Leave time after delivery for the installation test, repair and retest.")
-    return issues
-
-
-def _development(a):
-    issues = _window(a, 60)
-    if a["prototype_day"] + 27 >= a["release_day"]:
-        issues.append("Leave more than 27 days between prototype and release for review, correction, a reminder and the break window.")
-    if a["release_day"] + 32 > (date.fromisoformat(a["end_date"]) - date.fromisoformat(a["start_date"])).days + 1:
-        issues.append("Allow at least 32 days after scheduled release for testing, correction and handover.")
-    if a["prototype_fee"] >= a["project_fee"]:
-        issues.append("Leave a positive balance of the project fee for the completed release.")
-    return issues
+_HOSTED = _window(30) + [
+    (["or", ["le", "credit_high", "credit_low"], ["gt", "credit_high", 100]],
+     "Set the severe outage credit above the ordinary credit and at most 100%."),
+    (["gt", "restore_hours", 24], "The restoration commitment must fit within 24 hours."),
+]
+_INSTALLED = _window(30) + [
+    (["ge", ["add", "trial_days", 12], _TERM], "Leave time after delivery for the installation test, repair and retest."),
+]
+_DEVELOPMENT = _window(60) + [
+    (["ge", ["add", "prototype_day", 27], "release_day"],
+     "Leave more than 27 days between prototype and release for review, correction, a reminder and the break window."),
+    (["gt", ["add", "release_day", 32], _TERM], "Allow at least 32 days after scheduled release for testing, correction and handover."),
+    (["ge", "prototype_fee", "project_fee"], "Leave a positive balance of the project fee for the completed release."),
+]
 
 
 def _protections(a, b):
@@ -133,7 +118,7 @@ SPECS = {
             ("Repeated outages", "Require an exit after two misses in three months.", "Seek consecutive misses with a recovery plan.", "Accept consecutive misses if severe outages earn a larger cash credit and migration support is included.", "Escalate exclusive credits where an outage stops trading."),
             ("Exit data", "Request a tested export before activation and a full billing cycle for retrieval.", "Limit included work to a standard export.", "Accept standard formats after a successful reconciliation test, with bespoke conversion priced separately.", "Escalate deletion before verified retrieval or restrictions on moving suppliers."),
         ],
-        validate=_hosted,
+        rules=_HOSTED,
     ),
     "TEC-02": dict(
         title="On-premise software licence and maintenance",
@@ -191,7 +176,7 @@ SPECS = {
             ("Continuity", "Require continuing use without support renewal.", "Limit the supported version and charge separately for upgrades.", "Trade a paid permanent key for a defined support end date and separately priced major releases.", "Escalate a kill switch or loss of access to historic records."),
             ("Verification", "Offer signed counts with redacted logs.", "Seek independent testing for credible discrepancies.", "Allow a confidential records-only inspection after an unresolved discrepancy.", "Escalate intrusive system access or retroactive charges at an undisclosed price."),
         ],
-        validate=_installed,
+        rules=_INSTALLED,
     ),
     "TEC-03": dict(
         title="Custom software development and handover",
@@ -252,6 +237,6 @@ SPECS = {
             ("Ownership", "Seek ownership of bespoke code and replacement supplier rights.", "Reserve reusable libraries and know-how.", "Pay by milestone for bespoke title while licensing identified dependencies with modification rights.", "Escalate undisclosed licence costs, absent contributor releases or build tools locked to the Developer."),
             ("Early exit", "Keep usable paid source and avoid unearned fees.", "Recover documented committed engineering cost.", "Allow a milestone break before release work starts or pay evidenced progress against delivery of the repository.", "Escalate lost-profit cancellation fees or inability to use a paid prototype independently."),
         ],
-        validate=_development,
+        rules=_DEVELOPMENT,
     ),
 }

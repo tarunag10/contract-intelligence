@@ -17,6 +17,9 @@ from .services_workflow import FLAGS
 
 SPECS: dict[str, Any] = {**CONFIDENTIAL, **COMMERCIAL, **TECHNOLOGY, **CONSULTANCY}
 _VERSION = "1"
+_MAX_INTEGER = 10**12
+_MAX_TEXT = 500
+_PLACEHOLDERS = ("", "tbc", "tbd", "unknown", "n/a", "none", "-", "to be agreed")
 _GENERAL = [
     ("Notices", "A notice under this Agreement must be in writing, identify this Agreement and be delivered by hand or tracked courier to the relevant address in clause 1 or its replacement notified under this clause. It takes effect on recorded receipt. This clause does not govern service of court proceedings."),
     ("Transfer", "Neither party may assign or transfer its rights or obligations under this Agreement without the other’s prior written consent. A permitted assignment does not release the assigning party from its obligations."),
@@ -33,6 +36,74 @@ def _hash(text: str) -> str:
 
 def _identity(s: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", s).casefold().split())
+
+
+_GENERAL_RULES = [
+    (["same_identity", "party_a", "party_b"], "The parties must be distinct"),
+    (["ge", "start_date", "end_date"], "The last day must follow commencement"),
+]
+_GENERAL_DECISIONS = ["Check entity details, authority, execution requirements and all schedule references.",
+                      "Confirm the chosen law, forum and mandatory local rules with qualified counsel."]
+_DIFFERENT_LAW = "Law and forum differ. Confirm jurisdiction, service and enforcement separately."
+
+
+def _evaluate(expression, answers):
+    """Interpret trusted catalogue expressions only, after questionnaire type checks."""
+    if isinstance(expression, str):
+        return answers[expression]
+    if type(expression) is int:
+        return expression
+    op, *args = expression
+    if op == "present":
+        return args[0] in answers and _evaluate(args[1], answers)
+    if op == "or":
+        return any(_evaluate(arg, answers) for arg in args)
+    values = [_evaluate(arg, answers) for arg in args]
+    if op == "not_currency":
+        return not re.fullmatch("[A-Z]{3}", values[0])
+    if op == "same_identity":
+        return _identity(values[0]) == _identity(values[1])
+    if op == "day":
+        return date.fromisoformat(values[0]).day
+    a, b = values
+    if op == "days":
+        return (date.fromisoformat(a) - date.fromisoformat(b)).days
+    if op == "add":
+        return a + b
+    if op == "mul":
+        return a * b
+    if op == "lt":
+        return a < b
+    if op == "le":
+        return a <= b
+    if op == "gt":
+        return a > b
+    if op == "ge":
+        return a >= b
+    if op == "ne":
+        return a != b
+    raise ValueError("Unknown agreement rule: " + op)
+
+
+def _rule_errors(rules, answers):
+    return [message for rule, message in rules if _evaluate(rule, answers)]
+
+
+def _section_templates(spec):
+    first, second = spec["roles"]
+    intro = (f"This agreement (the Agreement) is between {{party_a}} of {{address_a}} (the {first}) and "
+             f"{{party_b}} of {{address_b}} (the {second}). It applies from {{start_date}} until the end of "
+             "{end_date} unless terminated earlier in accordance with its terms.")
+    sections = []
+    for kind, records in (("clause", [("Parties and term", intro), *spec["clauses"], *_GENERAL]),
+                          ("schedule", spec["schedules"])):
+        for i, (title, body) in enumerate(records, 1):
+            heading = f"{i}. {title}" if kind == "clause" else f"Schedule {i} — {title}"
+            sections.append(dict(id=f"{kind}-{i}", kind=kind, heading=heading, body=body))
+    for side, name in (("a", first), ("b", second)):
+        sections.append(dict(id="signature-" + side, kind="signature", heading=f"Signed for {{party_{side}}} ({name})",
+                             body="Signature ________________________    Date ______________\nName ___________________________    Capacity ___________"))
+    return sections
 
 
 def _fields(spec):
@@ -68,10 +139,10 @@ def _errors(form, spec, answers, variants):
     for field in form["fields"]:
         value = answers.get(field["id"])
         if field["type"] == "integer":
-            valid = type(value) is int and 0 < value <= 10**12
+            valid = type(value) is int and 0 < value <= _MAX_INTEGER
         else:
-            valid = (isinstance(value, str) and value.isprintable() and value.strip() == value and len(value) <= 500
-                     and _identity(value) not in ("", "tbc", "tbd", "unknown", "n/a", "none", "-", "to be agreed")
+            valid = (isinstance(value, str) and value.isprintable() and value.strip() == value and len(value) <= _MAX_TEXT
+                     and _identity(value) not in _PLACEHOLDERS
                      and not re.search(r"[{}\[\]]|_{3,}", value))
             if valid and field["type"] == "date":
                 try:
@@ -84,12 +155,9 @@ def _errors(form, spec, answers, variants):
         if variants.get(item["id"]) not in item["choices"]:
             errors.append("Choose " + item["label"])
     if not errors:
-        if _identity(answers["party_a"]) == _identity(answers["party_b"]):
-            errors.append("The parties must be distinct")
-        if answers["start_date"] >= answers["end_date"]:
-            errors.append("The last day must follow commencement")
-        if not errors and spec.get("validate"):
-            errors.extend(spec["validate"](answers))
+        errors.extend(_rule_errors(_GENERAL_RULES, answers))
+        if not errors:
+            errors.extend(_rule_errors(spec["rules"], answers))
     return errors
 
 
@@ -110,25 +178,14 @@ def _draft(req: dict[str, Any]) -> dict[str, Any]:
         return result
     first, second = spec["roles"]
     values = {**a, **{k: spec["options"][k][1][value].format_map(a) for k, value in v.items()}}
-    intro = (f"This agreement (the Agreement) is between {{party_a}} of {{address_a}} (the {first}) and "
-             f"{{party_b}} of {{address_b}} (the {second}). It applies from {{start_date}} until the end of "
-             "{end_date} unless terminated earlier in accordance with its terms.")
-    clauses = [("Parties and term", intro), *spec["clauses"], *_GENERAL]
-    sections = []
-    for kind, records in (("clause", clauses), ("schedule", spec["schedules"])):
-        for i, (title, body) in enumerate(records, 1):
-            heading = f"{i}. {title}" if kind == "clause" else f"Schedule {i} — {title}"
-            sections.append(dict(id=f"{kind}-{i}", kind=kind, heading=heading, body=body.format_map(values)))
-    for side, name in (("a", first), ("b", second)):
-        sections.append(dict(id="signature-" + side, kind="signature", heading=f"Signed for {a['party_'+side]} ({name})",
-                             body="Signature ________________________    Date ______________\nName ___________________________    Capacity ___________"))
+    sections = [dict(section, heading=section["heading"].format_map(values), body=section["body"].format_map(values))
+                for section in _section_templates(spec)]
     text = spec["title"] + "\n\n" + "\n\n".join(s["heading"] + "\n" + s["body"] for s in sections)
     notes = [dict(issue=topic, position=x if role == first else y, counterparty=y if role == first else x,
                   fallback=exchange, escalation=escalation) for topic, x, y, exchange, escalation in spec["positions"]]
-    decisions = [*spec["checks"], "Check entity details, authority, execution requirements and all schedule references.",
-                 "Confirm the chosen law, forum and mandatory local rules with qualified counsel."]
+    decisions = [*spec["checks"], *_GENERAL_DECISIONS]
     if _identity(a["law"]) != _identity(a["forum"]):
-        decisions.append("Law and forum differ. Confirm jurisdiction, service and enforcement separately.")
+        decisions.append(_DIFFERENT_LAW)
     result.update(status="draft", readiness=DRAFT, sections=sections, text=text, sha256=_hash(text),
                   request_sha256=_hash(json.dumps(req, sort_keys=True, ensure_ascii=False, allow_nan=False)),
                   negotiation=notes, decisions=decisions)

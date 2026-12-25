@@ -1,34 +1,19 @@
 """Original B2B confidentiality instruments. All example answers are fictional."""
-import re
-from typing import Any
-from unicodedata import normalize
-
-
-def _timing(a: dict[str, Any]) -> list[str]:
-    errors = []
-    if not re.fullmatch("[A-Z]{3}", str(a.get("currency", ""))):
-        errors.append("Use a three-letter uppercase currency code for the proposed limit.")
-    for key, limit in (("alert_hours", 72), ("clear_days", 90), ("protection_years", 30),
-                       ("rotation_days", 365), ("minimum_count", 1000000)):
-        if key in a and (type(a[key]) is not int or not 1 <= a[key] <= limit):
-            errors.append(f"{key} must be an integer from 1 to {limit}.")
-    if type(a.get("minimum_count")) is int and a["minimum_count"] < 2:
-        errors.append("A single contributor cannot constitute an aggregate.")
-    if type(a.get("rotation_days")) is int and type(a.get("clear_days")) is int:
-        if a["rotation_days"] < a["clear_days"]:
-            errors.append("The outer backup deadline cannot precede the active-copy deadline.")
-    return errors
-
-
-def _clean(a: dict[str, Any]) -> list[str]:
-    errors = _timing(a)
-    for key in ("analyst", "gatekeeper", "sponsor"):
-        if isinstance(a.get(key), str):
-            identity = normalize("NFKC", a[key]).casefold().split()
-            for other in ("analyst", "gatekeeper", "sponsor"):
-                if key < other and isinstance(a.get(other), str) and identity == normalize("NFKC", a[other]).casefold().split():
-                    errors.append("Separate the analyst, independent release reviewer and report recipient.")
-    return errors
+# Optional field rules apply only to forms that contain those fields.
+_TIMING = [
+    (["not_currency", "currency"], "Use a three-letter uppercase currency code for the proposed limit."),
+    *[(["present", key, ["gt", key, limit]], f"{key} must be an integer from 1 to {limit}.")
+      for key, limit in (("alert_hours", 72), ("clear_days", 90), ("protection_years", 30),
+                         ("rotation_days", 365), ("minimum_count", 1000000))],
+    (["present", "minimum_count", ["lt", "minimum_count", 2]], "A single contributor cannot constitute an aggregate."),
+    (["present", "rotation_days", ["lt", "rotation_days", "clear_days"]],
+     "The outer backup deadline cannot precede the active-copy deadline."),
+]
+_CLEAN = _TIMING + [
+    (["same_identity", key, other], "Separate the analyst, independent release reviewer and report recipient.")
+    for key in ("analyst", "gatekeeper", "sponsor")
+    for other in ("analyst", "gatekeeper", "sponsor") if key < other
+]
 
 
 _CLOCKS = {
@@ -184,7 +169,7 @@ _MUTUAL = dict(
          "Use a fixed general period with a separate qualifying trade secret tail.",
          "Check the classification evidence and retention capability before extending protection."),
     ],
-    validate=_timing,
+    rules=_TIMING,
 )
 
 _UNILATERAL = dict(
@@ -287,7 +272,7 @@ _UNILATERAL = dict(
          "Test the proposed aggregate against replication cost and preserve recourse for deliberate disclosure.",
          "Obtain risk-owner approval for any uninsured balance, uncapped risk or inability to evidence loss."),
     ],
-    validate=_timing,
+    rules=_TIMING,
 )
 
 _CLEAN_TEAM = dict(
@@ -424,7 +409,7 @@ _CLEAN_TEAM = dict(
          "Demonstrate the calculation inside the workspace and disclose only a cleared aggregate.",
          "Require renewed specialist clearance for new metrics, time windows or fields."),
     ],
-    validate=_clean,
+    rules=_CLEAN,
 )
 
 SPECS = {"PRE-01": _MUTUAL, "PRE-02": _UNILATERAL, "PRE-04": _CLEAN_TEAM}

@@ -29,15 +29,24 @@ pre{white-space:pre-wrap;font:18px/1.65 Georgia;margin:18px 0}#paper{max-height:
 .note{background:#fff1d7;color:#694014;padding:14px;border-radius:5px;margin:14px 0}
 .tag{font-size:12px;letter-spacing:1px;color:#096254;font-weight:bold;text-transform:uppercase}
 ins{background:#dbf3e6;color:#114a37}del{background:#ffede7;color:#923a26}
-@media(max-width:800px){.split{display:block}aside{margin-bottom:16px}article,aside{padding:14px}#paper{max-height:none}h1{font-size:1.9rem}}
-@media print{header,nav,aside,button,main>small,.note,.tag,main>h1{display:none}.split{display:block}#paper{max-height:none;overflow:visible}article{border:0;padding:0}}
+
+.agreement-paper{max-height:65vh;overflow:auto;padding:0 8px 0 0;font:17px/1.6 Georgia,serif;white-space:normal}
+.agreement-paper h2,.agreement-paper h3{white-space:normal;margin:0;break-after:avoid}
+.agreement-paper p{margin:0;white-space:pre-wrap}
+.agreement-paper section{margin:18px 0 0}.agreement-paper section.signature{break-inside:avoid}
+#agreement-review{border-top:1px solid #d9deda;margin-top:18px;padding-top:18px}
+.guidance{border-bottom:1px solid #d9deda;padding-bottom:10px;margin-bottom:14px}
+.choice-wording{font-size:14px;background:#f5f4ef;padding:10px;margin-top:-4px}
+input[aria-invalid=true],select[aria-invalid=true]{border:2px solid #a62b21}
+@media(max-width:800px){.split{display:block}aside{margin-bottom:16px}article,aside{padding:14px}#paper,.agreement-paper{max-height:none}h1{font-size:1.9rem}}
+@media print{header,nav,aside,button,main>small,.note,.tag,main>h1,.no-print{display:none}.split{display:block}#paper,.agreement-paper{max-height:none;overflow:visible}.agreement-paper .schedule{break-before:page}article{border:0;padding:0}}
 </style>
 </head>
 <body>
 <header><b>Contract Intelligence</b><small>PORTABLE STUDIO &nbsp; / &nbsp; OFFLINE</small></header>
 <main>
 <noscript>Open this downloaded HTML in a desktop browser with JavaScript enabled. File previews can disable scripts.</noscript>
-<nav aria-label="Workspace"><button id="draft">Draft a contract</button><button id="compare">Compare positions</button><button id="edit">Check text edits</button><button id="research">Research issues</button></nav>
+<nav aria-label="Workspace"><button id="draft">Draft a contract</button><button id="agreement">Agreement packs</button><button id="compare">Compare positions</button><button id="edit">Check text edits</button><button id="research">Research issues</button></nav>
 <small>Fictional exercises only · No network requests · Changes stay in this tab until you close or reload it. Save your work locally.</small>
 <p id="message" role="status">If the tools do not appear, save this file and open it in a desktop browser outside the preview.</p>
 <div id="view"></div>

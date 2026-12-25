@@ -6,7 +6,7 @@ It never signs, seals, varies, novates, assigns, terminates, forfeits, serves no
 
 ## Open the app
 
-[Download ZIP](https://github.com/tarunag10/contract-intelligence/archive/refs/heads/main.zip), extract it and open **OPEN.html** in your desktop browser. The portable edition includes sample drafting, negotiating positions, plain-text changes and jurisdiction research prompts. Reopen a saved studio request to compare changes before loading it. No installation is required.
+[Download ZIP](https://github.com/tarunag10/contract-intelligence/archive/refs/heads/main.zip), extract it and open **OPEN.html** in your desktop browser. The portable edition includes all ten agreement packs with 26 incorporated schedules, party-specific negotiation guidance, commercial choices, the original 16 studio forms, plain-text changes and jurisdiction research prompts. Save working text, printable HTML and compatible JSON requests locally; reopen a request to compare changes before loading it. No installation is required.
 
 See [opening instructions and troubleshooting](docs/PORTABLE.md) for the full Python workspace with Word edits, multi-document review and optional live encryption. Use fictional inputs only. The full workspace also supports [matter-specific grants](docs/WORKSPACE_ADMIN.md), [source review](docs/SOURCE_REVIEW.md) and [three-file Word checks](docs/WORD_CHECK.md).
 
@@ -16,7 +16,7 @@ Use the [lifecycle dashboard](docs/LIFECYCLE.md) to replay amendments, inspect c
 
 The [guided drafting workflow](docs/CRITICAL_WORKFLOWS.md) connects the [precedent library](docs/PRECEDENTS.md), [150-family clause bank](docs/CLAUSE_BANK.md), scoped document editing, timing checks and source monitoring. Use the [offline POSIX installer](docs/INSTALL_WORKSPACE.md) for the full local application.
 
-Open [Agreement packs](docs/AGREEMENT_PACKS.md) in the full workspace for ten working agreements with 26 schedules, side-specific negotiation notes, clean Word output and verified XML comparisons. The guide also explains how to generate all 30 fictional Word examples locally.
+Open [Agreement packs](docs/AGREEMENT_PACKS.md) in either the portable or full workspace for ten working agreements with 26 schedules and side-specific negotiation notes. Clean Word output and verified XML comparisons require the full Python workspace; native Microsoft Word acceptance is separate. The guide also explains how to generate all 30 fictional Word examples locally.
 
 ## Start here
 

@@ -1,33 +1,23 @@
 """Original fictional commercial terms for supervised drafting. All sums in GBP."""
 
-from datetime import date
+# Each rule is a closed expression and its blocker message, shared with the portable compiler.
+def _window(key, lead, tail):
+    return [
+        (["or", ["lt", ["days", key, "start_date"], lead], ["lt", ["days", "end_date", key], tail]],
+         f"Allow at least {lead} calendar days before {key} and {tail} after it within the term."),
+    ]
 
 
-def _window(a, key, lead, tail):
-    start, milestone, end = (date.fromisoformat(a[k]) for k in ("start_date", key, "end_date"))
-    if (milestone - start).days < lead or (end - milestone).days < tail:
-        return [f"Allow at least {lead} calendar days before {key} and {tail} after it within the term."]
-    return []
-
-
-def _services(a):
-    return _window(a, "delivery_date", 14, 45)
-
-
-def _goods(a):
-    errors = _window(a, "delivery_date", 7, 30)
-    if a["quantity"] * a["unit_price"] != a["total_price"]:
-        errors.append("The goods total must equal the unit price multiplied by the quantity.")
-    return errors
-
-
-def _outsourcing(a):
-    errors = _window(a, "transition_date", 30, 90)
-    if date.fromisoformat(a["transition_date"]).day != 1:
-        errors.append("Use the first day of a month for the planned transfer and billing baseline.")
-    if a["volume"] < a["test_batch"]:
-        errors.append("The trial batch must fit within one month's included capacity.")
-    return errors
+_SERVICES = _window("delivery_date", 14, 45)
+_GOODS = _window("delivery_date", 7, 30) + [
+    (["ne", ["mul", "quantity", "unit_price"], "total_price"],
+     "The goods total must equal the unit price multiplied by the quantity."),
+]
+_OUTSOURCING = _window("transition_date", 30, 90) + [
+    (["ne", ["day", "transition_date"], 1],
+     "Use the first day of a month for the planned transfer and billing baseline."),
+    (["lt", "volume", "test_batch"], "The trial batch must fit within one month's included capacity."),
+]
 
 
 _CONFIDENCE = (
@@ -244,7 +234,7 @@ _MSA = dict(
          "Reprice and reset the limit by express variation as committed fees increase.",
          "Require finance approval if one incident could exhaust cover for other orders."),
     ],
-    validate=_services,
+    rules=_SERVICES,
 )
 
 _GOODS = dict(
@@ -387,7 +377,7 @@ _GOODS = dict(
          "Share serial records for sample testing and require full screening after one failure.",
          "Escalate any safety risk before agreeing sampling or release."),
     ],
-    validate=_goods,
+    rules=_GOODS,
 )
 
 _OUTSOURCING = dict(
@@ -582,7 +572,7 @@ _OUTSOURCING = dict(
          "Include a fixed handover allowance and quote extra hours against a signed scope.",
          "Refer any inability to migrate open cases to the continuity lead."),
     ],
-    validate=_outsourcing,
+    rules=_OUTSOURCING,
 )
 
 SPECS = {"COM-01": _MSA, "COM-02": _GOODS, "COM-13": _OUTSOURCING}

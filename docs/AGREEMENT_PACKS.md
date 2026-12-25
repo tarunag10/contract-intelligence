@@ -15,6 +15,10 @@ Ten bilateral business agreements extend the [171 drafting fragments](PRECEDENTS
 | TEC-03 | Custom development | Prototype, release, acceptance, contributor rights, repository and handover |
 | CON-02 | Corporate consultancy | Substitution, actual working arrangements, milestone fees, commissioned rights and exit |
 
+## Use the installation-free browser
+
+Open the repository's generated **OPEN.html** locally and choose **Agreement packs**. All ten agreements, 26 schedules, both represented parties and all commercial elections are available from the same catalogue as the Python workspace. Save a valid, complete draft request as JSON and reopen it locally after reviewing changes. Download text or structured printable HTML, print to PDF or save internal review notes separately. See [Portable studio](PORTABLE.md) for the browser/Python boundary: browser validation does not establish legal validity, certify a Word document, or authorise execution. Use full Python for authoritative software revalidation and the Word-specific checks.
+
 ## Use the workspace
 
 1. Start the [local Python application](INSTALL_WORKSPACE.md). Select **Agreement packs**, choose an instrument and confirm the party represented. Start with an empty questionnaire or the labelled fictional terms. Changing the instrument or starting mode resets the exercise. Responses are processed locally and are not saved to matter history.
@@ -60,4 +64,4 @@ Choose a new output path. The ZIP contains original, revised clean and tracked D
 
 ## Assurance limits
 
-Run `python -m unittest discover -s tests -p test_agreement.py` and the browser rehearsal in tools/check_workspace_browser.py with Playwright Chromium and document dependencies. Catalogue tests cover 80 choice combinations across both roles, missing answers, invalid dates, selected contradictory commercial terms and one Word comparison per instrument. Free-text answers can still contradict each other or the standard terms. Timing and exposure rules vary by template. Confirm party capacity, notices, taxes, exclusions, dependencies, data processing, applicable regulations and any additional schedules required for the actual transaction. The static HTML edition retains its own smaller catalogue.
+Run `python -m unittest discover -s tests -p test_agreement.py` and the browser rehearsal in tools/check_workspace_browser.py with Playwright Chromium and document dependencies. Catalogue tests cover 80 choice combinations across both roles, missing answers, invalid dates, selected contradictory commercial terms and one Word comparison per instrument. Free-text answers can still contradict each other or the standard terms. Timing and exposure rules vary by template. Confirm party capacity, notices, taxes, exclusions, dependencies, data processing, applicable regulations and any additional schedules required for the actual transaction. The static HTML edition uses the same agreement templates and commercial rule expressions. Its browser-to-Python parity rehearsal covers all 160 role/election outputs, in addition to the existing studio forms; this is software parity only.

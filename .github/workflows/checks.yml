@@ -176,3 +176,21 @@ jobs:
           name: contract-intelligence-wheel
           path: dist/*.whl
           retention-days: 7
+
+  portable-browser:
+    name: offline portable studio parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser test dependency
+        run: |
+          python -m pip install -r requirements.txt -r requirements-pdf.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify reproducible build and offline browser rehearsal
+        run: |
+          python tools/build_portable.py --check
+          python tools/check_portable_browser.py

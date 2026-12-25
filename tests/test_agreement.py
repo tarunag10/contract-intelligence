@@ -4,6 +4,8 @@ from copy import deepcopy
 from hashlib import sha256
 from io import BytesIO
 from itertools import product
+import json
+from pathlib import Path
 import re
 import unittest
 
@@ -69,6 +71,19 @@ class Agreements(unittest.TestCase):
             req = run({"action": "example", "form_id": form})
             req["answers"].update(bad)
             self.assertEqual(run(req)["status"], "blocked")
+
+    def test_portable_commercial_boundaries(self):
+        cases = json.loads((Path(__file__).parent / "fixtures/portable_agreement_validation.json").read_text(encoding="utf-8"))
+        for case in cases:
+            with self.subTest(case=case):
+                req = run({"action": "example", "form_id": case["form_id"]})
+                req["answers"].update(case["answers"])
+                report = run(req)
+                self.assertEqual(report["status"] == "draft", case["valid"])
+                if "message" in case:
+                    self.assertTrue(any(case["message"] in issue for issue in report["blockers"]), report["blockers"])
+                if not case["valid"]:
+                    self.assertFalse(report["text"] or report["sections"])
 
     def test_replays(self):
         for f in FORMS:
