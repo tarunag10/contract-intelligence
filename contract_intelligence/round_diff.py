@@ -66,7 +66,7 @@ def compare_rounds(v1: dict[str, str], v2: dict[str, str], v3: dict[str, str]) -
     The caller must separately authenticate v1 and assess legal interactions.
     Pairwise evidence preserves even malformed or unaligned changes.
     """
-    packs = dict(zip(_VERSIONS, (v1, v2, v3)))
+    packs = dict(zip(_VERSIONS, (v1, v2, v3), strict=False))
     blockers: list[str] = []
     raw = {v: _inventory(v, pack, blockers) for v, pack in packs.items()}
     hashes = {v: {doc: hashlib.sha256(text.encode("utf-8")).hexdigest() for doc, text in pack.items()}

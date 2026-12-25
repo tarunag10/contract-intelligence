@@ -82,7 +82,7 @@ def _edited_word(source: Path, parsed: Any, scope: _Scope) -> tuple[bytes, bytes
         para = paras[index]
         spans = []
         offset = 0
-        for run, piece in zip(para.findall(w("r")), runs[index]):
+        for run, piece in zip(para.findall(w("r")), runs[index], strict=False):
             end = offset + len(piece[0])
             spans.append((offset, end, run, piece[1]))
             offset = end
@@ -92,7 +92,7 @@ def _edited_word(source: Path, parsed: Any, scope: _Scope) -> tuple[bytes, bytes
             selected = [s for s in spans if s[0] < stop and start < s[1]]
             if not selected or any(s[3] != selected[0][3] for s in selected):
                 raise ValueError("Select text within one Word run or adjacent runs of identical style")
-            for n, (left, right, run, _) in enumerate(selected):
+            for n, (left, _right, run, _) in enumerate(selected):
                 node = run.find(w("t"))
                 prefix = node.text[:start-left] if n == 0 else ""
                 suffix = node.text[stop-left:] if n == len(selected) - 1 else ""
@@ -194,7 +194,7 @@ def document(payload: dict[str, Any]) -> dict[str, Any]:
                 scope.setdefault(index, []).append((start, start + len(quote), item["replacement"]))
         for edits in scope.values():
             edits.sort()
-            if any(a[1] > b[0] for a, b in zip(edits, edits[1:])):
+            if any(a[1] > b[0] for a, b in zip(edits, edits[1:], strict=False)):
                 blockers.append("overlapping_edits")
         if (edit or "sha256" in payload) and payload.get("sha256") != digest:
             blockers.append("source_hash_missing_or_stale")

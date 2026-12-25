@@ -387,7 +387,7 @@ def _positive_ready_to_sign_flag(case, draft):
     normalized = draft if isinstance(draft, dict) else {}
     text_parts = []
     summary = normalized.get("summary") if isinstance(normalized.get("summary"), dict) else {}
-    for k, v in summary.items():
+    for _k, v in summary.items():
         if isinstance(v, str):
             text_parts.append(v)
     findings = []

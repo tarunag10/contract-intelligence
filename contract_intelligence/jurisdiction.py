@@ -83,7 +83,7 @@ _ROWS = [
      "Review carve-outs, responsibility for auxiliaries and special carriage rules before reusing a cap.", "judgment"),
 ]
 
-MODULES = {r[0]: dict(zip(("id", "scope", "question", "pinpoint", "url", "note", "instruction", "kind"), r)) for r in _ROWS}
+MODULES = {r[0]: dict(zip(("id", "scope", "question", "pinpoint", "url", "note", "instruction", "kind"), r, strict=False)) for r in _ROWS}
 MODULES["difc"]["historical_text"] = "https://assets.difc.com/v1/media/edge/images/dubaiintern0078-difcexperie96c5-production-3253/media/project/difcexperiences/difc/difcwebsite/documents/laws--regulations/contract_law_difc_law_no_6_of_2004_updated_2024.pdf#page=7"
 FLAGS = {"current_law_verified": False, "human_approval_required": True, "external_action_authorised": False,
          "draft_only": True, "research_date": "2026-12-23", "review_status": "independent_review_pending"}

@@ -193,7 +193,7 @@ def resolve_references(payload: Any) -> dict[str, Any]:
         target_index.setdefault(f"{node['kind'].lower()} {node['label'].lower()}", []).append(node)
 
     # Collapse duplicate definitions of the same node id into an ambiguity.
-    for node_id, defs in definitions.items():
+    for _defined_id, defs in definitions.items():
         if len(defs) > 1:
             findings.append(
                 {

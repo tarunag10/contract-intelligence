@@ -43,7 +43,7 @@ class ServicesWorkflowTests(unittest.TestCase):
         self.assertEqual(first["drafts"], other["drafts"])
         for review in (first, other):
             original, revised = review["drafts"]["MSA"], review["proposal"]
-            self.assertEqual([a for a,b in zip(original.splitlines(), revised.splitlines()) if a != b],
+            self.assertEqual([a for a,b in zip(original.splitlines(), revised.splitlines(), strict=False) if a != b],
                              [review["original"]])
 
     def test_missing_and_unrelated_edit(self):

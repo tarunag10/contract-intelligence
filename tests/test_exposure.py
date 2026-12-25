@@ -23,7 +23,7 @@ class ExposureTests(unittest.TestCase):
             result = calculate(dict(self.req, fees=[], floor=cap, subcap=sub, claims=claims))
             overall, category = list(range(cap)), list(range(sub))
             outside = 0
-            for claim, row in zip(claims, result["allocations"]):
+            for claim, row in zip(claims, result["allocations"], strict=False):
                 if claim["kind"] == "excluded":
                     outside += claim["amount"]
                     self.assertIsNone(row["applied"])

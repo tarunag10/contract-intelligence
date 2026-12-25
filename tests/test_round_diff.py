@@ -22,7 +22,7 @@ class RoundDiffTests(unittest.TestCase):
                          [("MSA:8.1", "reverted"), ("SLA:2.2", "new")])
         for row in result["changes"]:
             doc, label = row["unit"].split(":")
-            for version, pack in zip(("v1", "v2", "v3"), snapshot):
+            for version, pack in zip(("v1", "v2", "v3"), snapshot, strict=False):
                 self.assertIn(row[version], pack[doc].splitlines())
                 self.assertTrue(row[version].startswith(label + " "))
         self.assertEqual([d["document"] for d in result["comparisons"]["v1_to_v3"]], ["SLA"])

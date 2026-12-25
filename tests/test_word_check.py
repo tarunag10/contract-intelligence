@@ -65,7 +65,7 @@ class WordCheckTests(unittest.TestCase):
 
     def test_selective_tampering_and_missing_revisions(self):
         for tag, baseline in (("t", "accepted"), ("delText", "rejected")):
-            def tamper(root, files):
+            def tamper(root, files, tag=tag):
                 root.find(".//" + w("ins" if tag == "t" else "del") + "/" + w("r") + "/" + w(tag)).text = "999"
             result = self.check(tracked=mutate(self.files["tracked"], tamper))
             self.assertEqual(result["blockers"], [baseline + "_projection_mismatch"])

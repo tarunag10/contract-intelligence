@@ -426,7 +426,7 @@ def _write_docx_exclusive(output: Path, payload: Any) -> None:
     if normalised["findings"]:
         table = document.add_table(rows=1, cols=7)
         headers = ("Key", "Role", "Kind", "Status", "Risk", "Finding", "Citations")
-        for cell, header in zip(table.rows[0].cells, headers):
+        for cell, header in zip(table.rows[0].cells, headers, strict=False):
             cell.text = header
         for finding in normalised["findings"]:
             row = table.add_row().cells
@@ -440,7 +440,7 @@ def _write_docx_exclusive(output: Path, payload: Any) -> None:
                 _text(finding.get("value")),
                 "; ".join(_citations(finding)),
             )
-            for cell, value in zip(row, values):
+            for cell, value in zip(row, values, strict=False):
                 cell.text = value
     else:
         document.add_paragraph("No findings were supplied.")
@@ -448,7 +448,7 @@ def _write_docx_exclusive(output: Path, payload: Any) -> None:
     if normalised["changes"]:
         table = document.add_table(rows=1, cols=7)
         headers = ("Change", "Document", "Clause", "Original wording", "Proposed wording", "Reason", "Status")
-        for cell, header in zip(table.rows[0].cells, headers):
+        for cell, header in zip(table.rows[0].cells, headers, strict=False):
             cell.text = header
         for row_data in normalised["changes"]:
             row = table.add_row().cells
@@ -461,7 +461,7 @@ def _write_docx_exclusive(output: Path, payload: Any) -> None:
                 row_data["reason"],
                 row_data["status"],
             )
-            for cell, value in zip(row, values):
+            for cell, value in zip(row, values, strict=False):
                 cell.text = value
     else:
         document.add_paragraph("No proposed changes were supplied.")

@@ -32,7 +32,7 @@ class TransactionDraftTests(unittest.TestCase):
                 self.assertNotIn("DRAFT_FOR", x["text"])
                 self.assertEqual(x["counterparty"], y["role"])
                 self.assertEqual([c["number"] for c in x["clauses"]], list(range(1, len(x["clauses"])+1)))
-                for p, q in zip(x["negotiation"], y["negotiation"]):
+                for p, q in zip(x["negotiation"], y["negotiation"], strict=False):
                     self.assertEqual(p["position"], q["counterparty"])
                     self.assertNotEqual(p["position"], q["position"])
                     self.assertTrue(p["escalation"] and p["fallback"])

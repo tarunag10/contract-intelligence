@@ -140,7 +140,7 @@ def redline_word(baseline, revised, output=None, author='Contract Intelligence',
         raise ValueError('moved paragraph alignment is unsupported')
     # Exact matches take the linear path above. Keep the existing quadratic
     # budget for changed text and explicitly scoped replacements.
-    if sum(len(a) * len(b) for i, (a, b) in enumerate(zip(old_text, new_text))
+    if sum(len(a) * len(b) for i, (a, b) in enumerate(zip(old_text, new_text, strict=False))
            if a != b or (_scope is not None and _scope.get(i))) > 8_000_000:
         raise ValueError('document exceeds comparison work limit')
     revision_id = 0
@@ -150,11 +150,11 @@ def redline_word(baseline, revised, output=None, author='Contract Intelligence',
         for text, signature, attrs, props in runs:
             chars.extend(text); styles.extend([(signature, attrs, props)] * len(text))
         return ''.join(chars), styles
-    for index, (para, left_runs, right_runs) in enumerate(zip(paras, old_runs, new_runs)):
+    for index, (para, left_runs, right_runs) in enumerate(zip(paras, old_runs, new_runs, strict=False)):
         left, left_styles = flatten(left_runs); right, right_styles = flatten(right_runs)
         # ponytail: bounded quadratic comparison; replace with a verified scalable diff for longer clauses.
         if max(len(left), len(right)) > 4000: raise ValueError('paragraph exceeds 4000 character comparison limit')
-        def emit(text, styles, tag=None):
+        def emit(text, styles, tag=None, para=para):
             nonlocal revision_id
             start = 0
             while start < len(text):

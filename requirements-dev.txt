@@ -5,3 +5,4 @@ reportlab>=4,<5
 Pillow>=10,<12
 tomli>=2; python_version < "3.11"
 cryptography>=46
+coverage>=7.4

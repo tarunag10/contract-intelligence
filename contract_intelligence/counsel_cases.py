@@ -33,7 +33,7 @@ def _case(title, text, expected="", *, role="customer", blocker="", scope="", pa
     if scope:
         request["scope"] = [scope]
     if amounts:
-        request["scenario"] = dict(zip(("paid_gbp", "floor_gbp", "claim_gbp", "prior_gbp"), amounts))
+        request["scenario"] = dict(zip(("paid_gbp", "floor_gbp", "claim_gbp", "prior_gbp"), amounts, strict=False))
     return Case(title, request, tuple("PB-" + x for x in expected.split()), blocker,
                 tuple(pairs.split()), tuple(words.split("|")) if words else ())
 

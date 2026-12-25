@@ -67,7 +67,7 @@ def _form(key: str) -> dict:
     roles = capacities.split("/")
     context, subject, _, _ = _GROUP[key[:3]]
     fields = [_field(f"party_{i}", f"{role} — full name", name)
-              for i, (role, name) in enumerate(zip(roles, ("Alex Example", "Kim Example", "Jo Example")), 1)]
+              for i, (role, name) in enumerate(zip(roles, ("Alex Example", "Kim Example", "Jo Example"), strict=False), 1)]
     fields.extend([_field("subject", context, subject), _field("term", label, sample),
                    _field("jurisdiction", "Jurisdiction for review", "England and Wales"),
                    _field("objective", "Negotiating instruction (private)", f"Resolve {check} before agreement")])
@@ -117,7 +117,7 @@ def compile_form(payload: dict) -> dict:
         return result
     title, _, label, _, wording, check = _ROWS[key]
     context, _, trade, remaining = _GROUP[key[:3]]
-    parties = "\n".join(f"{r}: {n}" for r, n in zip(roles, names))
+    parties = "\n".join(f"{r}: {n}" for r, n in zip(roles, names, strict=False))
     clause = wording.replace("@", answers["term"])
     text = f"{title}\n{parties}\n{context}: {answers['subject']}\n\n1. {label}\n{clause}"
     others = " and ".join(r for r in roles if r != role)

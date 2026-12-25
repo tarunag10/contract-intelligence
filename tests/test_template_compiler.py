@@ -73,7 +73,7 @@ class StudioTests(unittest.TestCase):
         old = render(form)["text"].splitlines()
         new = render(form, variants={"PB-LIAB-CAP": "supplier"})["text"].splitlines()
         self.assertEqual(len(old), len(new))
-        self.assertEqual(sum(a != b for a, b in zip(old, new)), 1)
+        self.assertEqual(sum(a != b for a, b in zip(old, new, strict=False)), 1)
         self.assertIn("does not reset", "\n".join(new))
 
     def test_malformed_input_and_unsafe_markup(self):
