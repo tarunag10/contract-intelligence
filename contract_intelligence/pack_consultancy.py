@@ -1,15 +1,12 @@
 """Original fixed-price engagement for a corporate consultancy."""
 
 
-def _validate(a):
-    errors = []
-    if not a["start_date"] < a["delivery_date"] < a["end_date"]:
-        errors.append("Set delivery within the engagement after commencement.")
-    if a["cover"] < a["cap"]:
-        errors.append("Reconcile the proposed cap with lower professional indemnity cover before proceeding.")
-    if a["deposit"] >= a["fee"]:
-        errors.append("The initial instalment must leave a balance payable on acceptance.")
-    return errors
+_RULES = [
+    (["or", ["le", "delivery_date", "start_date"], ["ge", "delivery_date", "end_date"]],
+     "Set delivery within the engagement after commencement."),
+    (["lt", "cover", "cap"], "Reconcile the proposed cap with lower professional indemnity cover before proceeding."),
+    (["ge", "deposit", "fee"], "The initial instalment must leave a balance payable on acceptance."),
+]
 
 
 SPECS = {
@@ -58,5 +55,5 @@ SPECS = {
             ("Control of work", "Require continuity and security clearance.", "Preserve a genuine right to provide a substitute.", "Allow substitution with documented competence and a funded handover.", "Escalate any expectation of personal service or day-to-day line management."),
             ("Reuse", "Obtain ownership of commissioned results.", "Retain methods and reusable materials.", "Take a broad operational licence in exchange for a lower fixed fee.", "Resolve embedded code rights before delivery."),
             ("Payment", "Tie the balance to objective completion.", "Avoid indefinite sign-off delays.", "Add a timed independent review of contested failures.", "Escalate subjective rejection rights or non-refundable advances."),
-        ], validate=_validate)
+        ], rules=_RULES)
 }

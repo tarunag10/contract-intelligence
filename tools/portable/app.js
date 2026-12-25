@@ -16,9 +16,9 @@ function split(title){
   const grid=el(view,'div','','split');
   return [el(grid,'aside'),el(grid,'article')]
 }
-function save(name,value){
+function save(name,value,type='text/plain;charset=utf-8'){
   const link=el(document.body,'a');
-  link.href=URL.createObjectURL(new Blob([value],{type:'text/plain;charset=utf-8'}));link.download=name;link.click();link.remove();
+  link.href=URL.createObjectURL(new Blob([value],{type}));link.download=name;link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
 function disclosure(parent,name){
@@ -179,7 +179,7 @@ function edit(){
   }
   side.oninput=check;check()
 }
-const tabs={draft,compare,edit,research};
+const tabs={draft,agreement,compare,edit,research};
 function openTab(key){
   for(const id of Object.keys(tabs))$(id).setAttribute('aria-pressed',String(id===key));
   view.replaceChildren();tabs[key]()
