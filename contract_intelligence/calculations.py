@@ -1,12 +1,17 @@
 """Exact-decimal bounded calculations for liability caps and interest."""
 from __future__ import annotations
 
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, DecimalException, InvalidOperation, ROUND_HALF_UP
 from typing import Any
 
 from .deadlines import parse_iso_date
 
 TWO_PLACES = Decimal("0.01")
+# Bounded inputs: every amount, cap and percentage must stay inside this range so
+# exact-decimal arithmetic cannot overflow the decimal context.
+MAX_AMOUNT = Decimal("1000000000000000")
+# Longest date span accepted by the interest illustration (about 274 years).
+MAX_INTEREST_DAYS = 100_000
 
 
 def _decimal(value: Any, name: str, *, non_negative: bool = True) -> Decimal:
@@ -26,13 +31,18 @@ def _decimal(value: Any, name: str, *, non_negative: bool = True) -> Decimal:
         raise ValueError(f"{name} must be a number or decimal string")
     if not result.is_finite():
         raise ValueError(f"{name} must be finite")
+    if abs(result) > MAX_AMOUNT:
+        raise ValueError(f"{name} exceeds the bounded limit of {MAX_AMOUNT}")
     if non_negative and result < 0:
         raise ValueError(f"{name} must not be negative")
     return result
 
 
 def _money(value: Decimal) -> str:
-    quantised = value.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+    try:
+        quantised = value.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+    except DecimalException as exc:
+        raise ValueError("amount is outside the bounded calculation range") from exc
     return format(quantised, "f")
 
 
@@ -56,7 +66,10 @@ def liability_cap(contract_value: Any, cap: Any, claims: int, basis: str) -> dic
         percentage = _decimal(raw_cap[:-1], "cap percentage")
         if percentage > 1000:
             raise ValueError("cap percentage is outside the bounded range")
-        cap_amount = (value * percentage / Decimal("100")).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+        try:
+            cap_amount = (value * percentage / Decimal("100")).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+        except DecimalException as exc:
+            raise ValueError("cap amount is outside the bounded calculation range") from exc
         cap_basis = f"{percentage}% of contract value"
     else:
         cap_amount = _decimal(cap, "cap")
@@ -125,17 +138,22 @@ def interest(
         raise ValueError("basis must be 'simple' or 'daily'")
     year_days = _year_basis(day_count)
     days = (to_date - from_date).days
+    if days > MAX_INTEREST_DAYS:
+        raise ValueError(f"date span exceeds the bounded limit of {MAX_INTEREST_DAYS} days")
 
-    if basis == "simple":
-        amount = principal_amount * rate_decimal * Decimal(days) / Decimal(year_days)
-        method = "Simple interest: principal x rate x days / year basis."
-    else:
-        # Daily compounding over whole days, rounded to two decimals at the end.
-        growth = (Decimal("1") + rate_decimal / Decimal(year_days)) ** days
-        amount = principal_amount * (growth - Decimal("1"))
-        method = "Daily compounding: principal x ((1 + rate/year_days)^days - 1)."
-    amount = amount.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
-    total = (principal_amount + amount).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+    try:
+        if basis == "simple":
+            amount = principal_amount * rate_decimal * Decimal(days) / Decimal(year_days)
+            method = "Simple interest: principal x rate x days / year basis."
+        else:
+            # Daily compounding over whole days, rounded to two decimals at the end.
+            growth = (Decimal("1") + rate_decimal / Decimal(year_days)) ** days
+            amount = principal_amount * (growth - Decimal("1"))
+            method = "Daily compounding: principal x ((1 + rate/year_days)^days - 1)."
+        amount = amount.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+        total = (principal_amount + amount).quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+    except DecimalException as exc:
+        raise ValueError("interest result is outside the bounded calculation range; check the rate, period and day count") from exc
 
     return {
         "basis": basis,

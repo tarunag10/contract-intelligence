@@ -29,11 +29,12 @@ from .issue_precedence import resolve_issues
 from .knowledge_paths import knowledge_path
 from .nda_workflow import REPORT_FORMATS as NDA_REPORT_FORMATS
 from .nda_workflow import run_nda_workflow
-from .package_validation import validate_package, validate_reference_bundle
+from .package_validation import package_version, validate_package, validate_reference_bundle
 from .providers import provider_config_summary, resolve_provider
 from .quote_verifier import verify_quotes
 from .report_export import export_report_file
 from .review_ui import DECISIONS, apply_review_decision, build_review_html, serve_local, write_review_record
+from .schema_check import resolve_schema, validate_against_path
 from .source_watch import watch_sources, write_review_note
 from .team import scope_plan
 from .trace_log import append_trace, estimate_cost
@@ -92,10 +93,47 @@ def _write_json_new(output: str | Path, payload: Any, inputs: list[Path] | None 
         stream.write("\n")
 
 
+CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_cell(value: Any) -> str:
+    """Neutralise spreadsheet formula prefixes in untrusted CSV cells."""
+    text = "" if value is None else str(value)
+    if text.startswith(CSV_FORMULA_PREFIXES):
+        return "'" + text
+    return text
+
+
 def _cmd_validate(args: Any) -> int:
     result = validate_reference_bundle() if getattr(args, "reference_bundle", False) else validate_package()
     print(json.dumps(result, indent=2))
     return 0 if result["status"] == "ok" else 1
+
+
+def _cmd_schema_check(args: Any) -> int:
+    record = _load(args.record)
+    schema = resolve_schema(args.schema)
+    if args.each:
+        if not isinstance(record, list) or not record:
+            raise CliError("--each expects a non-empty JSON list of records")
+        errors: list[str] = []
+        for index, item in enumerate(record):
+            report = validate_against_path(item, schema)
+            errors.extend(f"[{index}] {error}" for error in report["errors"])
+        result = {
+            "status": "valid" if not errors else "invalid",
+            "schema": schema.name,
+            "record_count": len(record),
+            "error_count": len(errors),
+            "errors": errors,
+            "structural_only": True,
+            "human_review_required": True,
+            "note": "JSON Schema structure only. It does not verify legal accuracy, source authenticity or authority to act.",
+        }
+    else:
+        result = validate_against_path(record, schema)
+    print(json.dumps(result, indent=2))
+    return 0 if result["status"] == "valid" else 1
 
 
 def _cmd_workflow(args: Any) -> int:
@@ -339,10 +377,18 @@ def _cmd_workbench_add_issue(args: Any) -> int:
 
 
 def _cmd_workbench_set_status(args: Any) -> int:
+    if bool(args.document_id) == bool(args.issue):
+        raise CliError("supply exactly one of --issue or --document-id")
     if args.document_id:
+        if args.status not in LIFECYCLE_STATUSES:
+            raise CliError(
+                "--document-id needs a lifecycle status: " + ", ".join(LIFECYCLE_STATUSES)
+            )
         record = set_lifecycle_status(args.record, args.document_id, args.status)
         print(json.dumps({"documents": record["documents"]}, indent=2))
         return 0
+    if args.status not in ISSUE_STATUSES:
+        raise CliError("--issue needs an issue status: " + ", ".join(ISSUE_STATUSES))
     issue = update_issue_status(args.record, args.issue, args.status, args.note)
     print(json.dumps(issue, indent=2))
     return 0
@@ -381,14 +427,17 @@ def _cmd_export_actions(args: Any) -> int:
         for action in actions:
             writer.writerow(
                 [
-                    action.get("key", ""),
-                    action.get("action", ""),
-                    "" if action.get("owner") is None else action.get("owner", ""),
-                    "" if action.get("deadline") is None else action.get("deadline", ""),
-                    action.get("source_role", ""),
+                    _csv_cell(action.get("key", "")),
+                    _csv_cell(action.get("action", "")),
+                    _csv_cell("" if action.get("owner") is None else action.get("owner", "")),
+                    _csv_cell("" if action.get("deadline") is None else action.get("deadline", "")),
+                    _csv_cell(action.get("source_role", "")),
                 ]
             )
-    print(f"Wrote {len(actions)} actions to {output}. Owners and deadlines are preserved or left blank; none were invented.")
+    print(
+        f"Wrote {len(actions)} actions to {output}. Owners and deadlines are preserved or left blank; none were invented. "
+        "Cells beginning with a spreadsheet formula character are prefixed with an apostrophe."
+    )
     return 0
 
 
@@ -577,6 +626,7 @@ def _cmd_trace_log_record(args: Any) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="contract-intel", description="Offline contract-intelligence core; no external actions")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {package_version()}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     from .studio_cli import register
@@ -588,6 +638,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     val = sub.add_parser("validate", help="validate the package and print live inventory counts as JSON")
     val.add_argument("--reference-bundle", action="store_true", help="validate the reference bundle shipped in a wheel")
+
+    sc = sub.add_parser("schema-check", help="validate a JSON record against a bundled or supplied JSON schema")
+    sc.add_argument("schema", help="bundled schema name such as eval-case, or a path to a schema file")
+    sc.add_argument("record", type=Path)
+    sc.add_argument("--each", action="store_true", help="treat the record file as a JSON list and check every item")
 
     wf = sub.add_parser("workflow", help="show a contract-type workflow route")
     wf.add_argument("profile", nargs="?")
@@ -787,6 +842,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "validate":
             return _cmd_validate(args)
+        if args.command == "schema-check":
+            return _cmd_schema_check(args)
         if args.command == "workflow":
             return _cmd_workflow(args)
         if args.command == "review":
@@ -890,7 +947,7 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_trace_log_record(args)
         parser.error("unknown command")
         return 2
-    except (CliError, ValueError, OSError, UnicodeError, ImportError) as exc:
+    except (CliError, ValueError, OSError, UnicodeError, ImportError, OverflowError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
 

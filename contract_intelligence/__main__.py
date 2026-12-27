@@ -6,6 +6,8 @@ import re
 import sys
 from pathlib import Path
 
+from .package_validation import package_version
+
 
 def validate(record):
     errors = []
@@ -72,6 +74,7 @@ def make_redline(old, new):
 
 def main():
     parser = argparse.ArgumentParser(description='Offline contract record checks and text comparison')
+    parser.add_argument('--version', action='version', version=f'contract-intel {package_version()}')
     sub = parser.add_subparsers(dest='command', required=True)
     for name in ('trace-to-matter', 'matter-to-trace'):
         adapter = sub.add_parser(name, help='convert a private trace and matter record')
@@ -95,6 +98,8 @@ def main():
     pdf.add_argument('source', type=Path); pdf.add_argument('output', type=Path); pdf.add_argument('--document-id', required=True)
     inventory = sub.add_parser('inventory-evals', help='validate and inventory evaluation suites')
     inventory.add_argument('suites', type=Path, nargs='+')
+    deterministic = sub.add_parser('deterministic-eval', help='run the offline golden cases for the deterministic core')
+    deterministic.add_argument('cases', type=Path, nargs='?')
     legacy = sub.add_parser('adapt-legacy-evals', help='map legacy cases with explicit criticality')
     legacy.add_argument('cases', type=Path); legacy.add_argument('criticality', type=Path); legacy.add_argument('output', type=Path)
     capture = sub.add_parser('capture-eval-response', help='record response hash and run metadata')
@@ -229,6 +234,9 @@ def main():
             suites=[json.loads(path.read_text(encoding='utf-8')) for path in args.suites]
             print(json.dumps(inventory_suites(suites),indent=2))
             return 0
+        if args.command == 'deterministic-eval':
+            from .deterministic_eval import main as deterministic_main
+            return deterministic_main([str(args.cases)] if args.cases else [])
         if args.command == 'adapt-legacy-evals':
             from .evaluation import adapt_legacy_cases
             from .pdf_ingest import write_report
@@ -340,7 +348,7 @@ def main():
         with args.output.open('x', encoding='utf-8') as out: out.write(make_redline(old, new))
         print('Wrote HTML comparison; inspect against originals. Not Word tracked changes.')
         return 0
-    except (OSError, ValueError, UnicodeError, ImportError) as exc:
+    except (OSError, ValueError, UnicodeError, ImportError, OverflowError) as exc:
         print(f'Error: {exc}', file=sys.stderr); return 2
 
 if __name__ == '__main__': sys.exit(main())

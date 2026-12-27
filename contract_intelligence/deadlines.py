@@ -10,6 +10,9 @@ from datetime import date, timedelta
 from typing import Any
 
 
+SUPPORTED_RANGE_NOTE = "the supported calendar range (years 1 to 9999)"
+
+
 def parse_iso_date(value: str) -> date:
     if not isinstance(value, str) or len(value) != 10:
         raise ValueError("date must be an ISO date YYYY-MM-DD")
@@ -17,6 +20,16 @@ def parse_iso_date(value: str) -> date:
         return date.fromisoformat(value)
     except ValueError as exc:
         raise ValueError(f"invalid ISO date: {value!r}") from exc
+
+
+def _shift_days(start: date, days: int, label: str) -> date:
+    """Add days to a date, reporting an out-of-range result as a ValueError."""
+    try:
+        return start + timedelta(days=days)
+    except OverflowError as exc:
+        raise ValueError(
+            f"{label} {days} day(s) from {start.isoformat()} falls outside {SUPPORTED_RANGE_NOTE}"
+        ) from exc
 
 
 def load_calendar(calendar: Any) -> dict[str, Any]:
@@ -71,7 +84,7 @@ def add_days(trigger: str, days: int, basis: str, calendar: Any = None) -> dict[
         "This is a bounded calculation, not a legal conclusion on when a notice is served or a period expires.",
     ]
     if basis == "calendar":
-        deadline = trigger_date + timedelta(days=days)
+        deadline = _shift_days(trigger_date, days, "deadline")
         return {
             "basis": basis,
             "trigger_date": trigger_date.isoformat(),
@@ -86,7 +99,7 @@ def add_days(trigger: str, days: int, basis: str, calendar: Any = None) -> dict[
 
     cal = load_calendar(calendar)
     if basis == "clear-days":
-        deadline = trigger_date + timedelta(days=days)
+        deadline = _shift_days(trigger_date, days, "deadline")
         note = (
             "Clear days are counted as N whole days after the trigger date; verify the clause's own "
             "counting rule, deemed receipt and whether the deadline day is excluded."
@@ -107,7 +120,12 @@ def add_days(trigger: str, days: int, basis: str, calendar: Any = None) -> dict[
     current = trigger_date
     remaining = days
     while remaining > 0:
-        current += timedelta(days=1)
+        try:
+            current += timedelta(days=1)
+        except OverflowError as exc:
+            raise ValueError(
+                f"business-day deadline from {trigger_date.isoformat()} falls outside {SUPPORTED_RANGE_NOTE}"
+            ) from exc
         if _is_business_day(current, cal):
             remaining -= 1
     return {
@@ -133,7 +151,12 @@ def _add_years(day: date, years: int) -> date:
         return day.replace(year=day.year + years)
     except ValueError:
         # 29 February in a non-leap target year maps to 28 February in this illustration only.
-        return day.replace(year=day.year + years, day=28)
+        try:
+            return day.replace(year=day.year + years, day=28)
+        except ValueError as exc:
+            raise ValueError(
+                f"limitation date {years} year(s) after {day.isoformat()} falls outside {SUPPORTED_RANGE_NOTE}"
+            ) from exc
 
 
 def limitation(
