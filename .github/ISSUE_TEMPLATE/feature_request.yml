@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest a small, low-risk improvement for supervised contract work.
+title: "feature: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What review or drafting need is not covered?
+      description: Describe the task, the person doing it and the current workaround.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Inputs, expected structured output and any human-review note. Keep it offline and dependency-light.
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Limits and disclaimers
+      description: What the feature must not decide (for example legal effect, approval to sign, service of notices).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - CLI core commands
+        - Bounded calculations and dates
+        - Offline workspace or portable OPEN.html
+        - Word or PDF checks
+        - Evaluation suite
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Fit with the toolkit
+      options:
+        - label: The proposal uses synthetic data only and offline defaults.
+          required: true
+        - label: The proposal adds no heavy dependency, database or paid API.
+          required: true

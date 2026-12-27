@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a reproducible defect in the offline toolkit, CLI or documentation.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Public repositories hold synthetic data only. Never paste live contracts, real party names,
+        personal data, bank details or privileged advice. Do not report security problems here; see SECURITY.md.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: Describe the observed behaviour and why it is wrong or misleading.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Exact commands, synthetic inputs and the observed output or exit code.
+      placeholder: |
+        python3 -m contract_intelligence.cli deadline notice --trigger 2027-01-01 --days 5 --basis calendar
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What you expected instead, and any authority or documentation you relied on.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Output of `contract-intel --version` or the commit hash.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - CLI core commands
+        - Bounded calculations and dates
+        - Offline workspace or portable OPEN.html
+        - Word or PDF checks
+        - Evaluation suite
+        - Documentation
+        - Other
+    validations:
+      required: true
