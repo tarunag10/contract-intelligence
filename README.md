@@ -26,6 +26,16 @@ Open [Agreement packs](docs/AGREEMENT_PACKS.md) in either the portable or full w
 4. Use the [supervised team protocol](knowledge/agents/PROTOCOL.md) only for an explicit team run. Role labels do not prove independent review.
 5. Install and verify with the [setup guide](docs/SETUP.md) and [quick start](docs/QUICKSTART.md). Run `contract-intel validate`.
 6. Try the [standalone local workspace](docs/LOCAL_WORKSPACE.md) on POSIX for [template drafting](docs/DRAFTING_STUDIO.md), [custom forms](docs/CUSTOM_FORM.md), [document verification and redlines](docs/DOCUMENT_STUDIO.md), [jurisdiction research](docs/JURISDICTION.md) and fictional M01 matters with [backup and access controls](docs/WORKSPACE_ADMIN.md).
+7. Check inputs and outputs offline:
+
+   ```sh
+   contract-intel --version
+   contract-intel schema-check eval-case knowledge/agents/evals/cases.json --each
+   contract-intel schema-check matter-request examples/worked-example/matter-request.json
+   python3 -m contract_intelligence deterministic-eval
+   ```
+
+   `schema-check` validates a record against a bundled JSON schema and reports structural errors only. `deterministic-eval` runs the offline [golden cases](evaluations/deterministic_cases.json) for the bounded calculators, dates and review scaffold. Both are offline, need no model and are not legal review.
 
 ## Inventory
 

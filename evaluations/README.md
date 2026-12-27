@@ -27,6 +27,10 @@ The optional `adapt-legacy-evals` command converts the three legacy cases to the
 
 Run `python3 -m contract_intelligence inventory-evals evaluations/scenarios.json evaluations/longer_cases.json` to validate case IDs across suites and report exact repeated excerpts. Exact matching cannot establish that paraphrased or related cases are independent. The report does not assess legal accuracy.
 
+## Deterministic core cases
+
+[deterministic_cases.json](deterministic_cases.json) holds fictional golden cases for the offline Python core: cap and interest arithmetic, notice and limitation dates, the deterministic review scaffold and the actionable refusals for out-of-range inputs. Run `python3 -m contract_intelligence deterministic-eval` or `python3 -m contract_intelligence.deterministic_eval [CASES.json]`. Each case asserts an expected subset of the result or an expected error phrase. No model, network call or lawyer review is involved; a pass is a regression check on the deterministic contract only.
+
 ## Proof-backed cap evaluation
 
 See [proof_cap/README.md](proof_cap/README.md) for an offline, blind cap evaluation, synthetic model-comparison examples, scoring boundaries and a worked example. It references the existing Lean model without claiming a proof was run or that legal interpretation was verified.
