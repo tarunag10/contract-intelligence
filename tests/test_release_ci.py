@@ -217,7 +217,7 @@ class WorkflowContractTests(unittest.TestCase):
             "lake build",
             "Audit.lean",
             "check_axioms.py",
-            "actions/setup-python@v5",
+            "actions/setup-python@v7",
             "--formal-dir formal",
             "CONTRACTREVIEW_REQUIRE_REAL_BINARY",
             "native_decide",
