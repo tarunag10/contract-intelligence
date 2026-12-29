@@ -18,6 +18,19 @@ from .workspace_store import ConflictError, Store
 
 BASE = "/api/v1/matters"
 LIMIT = 1024 * 1024
+_FILENAME = re.compile(r"[A-Za-z0-9._-]{1,128}")
+
+
+def _attachment_filename(name: str) -> str:
+    """Return a header-safe attachment filename or raise ValueError.
+
+    Removes CR/LF and quoting characters (so the value cannot split the
+    Content-Disposition header) and then requires a single safe filename token.
+    """
+    safe = name.replace("\r", "").replace("\n", "").replace('"', "").replace("\\", "")
+    if not _FILENAME.fullmatch(safe) or safe in {".", ".."}:
+        raise ValueError("Invalid attachment filename")
+    return safe
 
 
 class Server(ThreadingHTTPServer):
@@ -54,7 +67,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; "
                          "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
         if name:
-            self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+            self.send_header("Content-Disposition", f'attachment; filename="{_attachment_filename(name)}"')
         self.end_headers()
         self.wfile.write(body)
 

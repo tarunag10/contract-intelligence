@@ -15,10 +15,35 @@ _HEADING = re.compile(
     re.I | re.M,
 )
 _REFERENCE = re.compile(f"(?:{_NUM_REF_RE.pattern})|(?:{_NAMED_REF_RE.pattern})", re.I)
-_OF = re.compile(r"\s+of\b(?:\s+the\b)?\s*", re.I)
 # Stop before punctuation, but never silently truncate an ID such as MSA-2 or MSA/other.
 _QUALIFIER = re.compile(r"[A-Za-z0-9._-]{1,64}(?<!\.)(?=\.?(?:\s|[,;:!?)\]]|$))")
 _ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
+
+
+def _of_end(text: str, pos: int) -> int | None:
+    r"""Return the end of an `` of [the] `` qualifier at ``pos``, or None.
+
+    Equivalent to ``\s+of\b(?:\s+the\b)?\s*`` anchored at ``pos`` but hand-written so
+    long runs of whitespace are scanned once instead of backtracking (ReDoS-safe).
+    """
+    n = len(text)
+    i = pos
+    while i < n and text[i].isspace():
+        i += 1
+    if i == pos or text[i:i + 2].lower() != "of":
+        return None
+    if i + 2 < n and (text[i + 2].isalnum() or text[i + 2] == "_"):
+        return None
+    j = i + 2
+    k = j
+    while k < n and text[k].isspace():
+        k += 1
+    if k > j and text[k:k + 3].lower() == "the" and (
+            k + 3 >= n or not (text[k + 3].isalnum() or text[k + 3] == "_")):
+        k += 3
+        while k < n and text[k].isspace():
+            k += 1
+    return k
 
 
 def _list(value: Any, name: str, limit: int, allow_empty: bool = False) -> list[str]:
@@ -33,7 +58,7 @@ def _units(doc: dict[str, str]) -> list[dict[str, Any]]:
     text = doc["text"]
     starts = [(m.start(), " ".join((m[1] or m[2]).lower().split()), m.end())
               for m in _HEADING.finditer(text)
-              if not (m[1] and m[0].lstrip()[0].isalpha() and _OF.match(text, m.end()))]
+              if not (m[1] and m[0].lstrip()[0].isalpha() and _of_end(text, m.end()) is not None)]
     if not starts or starts[0][0]:
         starts.insert(0, (0, "preamble", 0))
     result = []
@@ -154,18 +179,18 @@ def clause_impact(payload: Any) -> dict[str, Any]:
             number = _NUM_REF_RE.match(content, match.start())
             named = None if number else _NAMED_REF_RE.match(content, match.start())
             end = match.end()
-            qualifier = _OF.match(content, end)
-            if number and qualifier:
-                named = _NAMED_REF_RE.match(content, qualifier.end())
+            qualifier = _of_end(content, end)
+            if number and qualifier is not None:
+                named = _NAMED_REF_RE.match(content, qualifier)
                 if named:
                     end = named.end()
-                    qualifier = _OF.match(content, end)
+                    qualifier = _of_end(content, end)
             document = None
-            if qualifier:
-                identifier = _QUALIFIER.match(content, qualifier.end())
+            if qualifier is not None:
+                identifier = _QUALIFIER.match(content, qualifier)
                 # An explicit but invalid qualifier must never fall back to local scope.
                 document = identifier[0] if identifier else ""
-                end = identifier.end() if identifier else qualifier.end()
+                end = identifier.end() if identifier else qualifier
             consumed = end
             if named:
                 label = f"{named[1]} {named[2]}".lower()
