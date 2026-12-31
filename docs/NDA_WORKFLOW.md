@@ -1,6 +1,6 @@
 # One-command fictional NDA proof of work
 
-`nda-workflow` connects intake, computed checks, a cited issue register, proposed draft edits, comparison, draft export, a local review payload and a handover record for one synthetic NDA. It is offline, writes only draft output and never changes the source files. It does not approve, sign, send, serve, terminate, waive, admit, settle, pay or file anything. A qualified solicitor remains responsible for every decision.
+`nda-workflow` connects intake, computed checks, a cited issue register, proposed draft edits, comparison, draft export, a local review payload and a handover record for one synthetic NDA. It can also re-review a new contract version against a previous run, carry forward unchanged issues and local review decisions, and reopen changed clauses. It is offline, writes only draft output and never changes the source files. It does not approve, sign, send, serve, terminate, waive, admit, settle, pay or file anything. A qualified solicitor remains responsible for every decision.
 
 The fictional inputs are in [examples/nda](../examples/nda/README.md). All names, parties, addresses, emails, wording and hashes are synthetic. The earlier partial example (`trace.json` and `extractions.json`) remains as a negative control and is not used by the complete workflow.
 
@@ -24,6 +24,10 @@ Select the memo format with `--format md`, `--format html` or `--format json`. M
 | `recipient-brief.json` | Supplied recipient analysis: issues, proposed edits and pending decisions. |
 | `discloser-counterproposal.json` | Supplied discloser responses to the recipient issues. |
 | `workflow-input.json` | Intake manifest with relative paths and expected source hashes. |
+| `nda-v3.txt` | Returned fictional version 3, with clause 5.2 changed from 30 to 60 days. |
+| `recipient-brief-v3.json` | Supplied version 3 analysis with one new issue (`I3`) and edit (`C3`). |
+| `discloser-counterproposal-v3.json` | Empty version 3 discloser response list. |
+| `workflow-input-rereview.json` | Re-review manifest with version 2 as baseline and version 3 as proposed. |
 
 The workflow validates the manifest and supplied analysis, extracts each file with the shared `extract_document` utility, and then runs the existing checks:
 
@@ -53,6 +57,7 @@ Supplied recipient and discloser material is labelled `supplied_analysis_not_com
 | `review-memo.md` (or `.html` / `.json`) | Draft review memo in the selected format. |
 | `handover.json` | Structured handover with blockers, unresolved decisions, next actions, source-hash recheck and format labels. |
 | `handover.md` | Readable handover summary. |
+| `rereview.json` | Re-review only: previous-run lineage, carried-forward and reopened issues, and carried or reopened review decisions. |
 
 The output folder is created with mode `0700` and every output file has mode `0600`. Existing output is never overwritten. Every JSON output carries `human_approval_required: true`, `external_action_authorised: false` and `draft_only: true`.
 
@@ -73,6 +78,44 @@ A local run on 22 December 2026 returned exit code `0` and status `DRAFT_FOR_SOL
 
 These results show deterministic software checks on synthetic text. They do not prove legal completeness, enforceability, authority or a current-law position.
 
+## Re-review a new version
+
+First record draft decisions for the version 1 review. Use `apply-review-decision` or the local `review-ui` page. Each path gets its own new record file.
+
+```sh
+python3 -m contract_intelligence.cli apply-review-decision \
+  /tmp/nda-workflow-output/review-payload.json \
+  --finding-id I1 --decision approve_draft --reviewer "fictional reviewer" \
+  --output /tmp/nda-workflow-output/review-record-I1.json
+python3 -m contract_intelligence.cli apply-review-decision \
+  /tmp/nda-workflow-output/review-payload.json \
+  --finding-id I2 --decision needs_more_facts --reviewer "fictional reviewer" \
+  --output /tmp/nda-workflow-output/review-record-I2.json
+```
+
+Then run the version 3 manifest with a new output folder and the two previous inputs:
+
+```sh
+python3 -m contract_intelligence.cli nda-workflow \
+  examples/nda/workflow-input-rereview.json /tmp/nda-rereview-output \
+  --previous-run /tmp/nda-workflow-output \
+  --review-record /tmp/nda-workflow-output/review-record-I1.json \
+  --review-record /tmp/nda-workflow-output/review-record-I2.json
+```
+
+`--previous-run` reads the earlier `handover.json` and `draft-edits.json`. The new baseline document must have the same SHA-256 hash as the earlier proposed document, or the run is blocked with `rereview_lineage_mismatch`. The current analysis must use new issue ids; reusing a previous id is refused.
+
+A local run on 31 December 2026 returned exit code `0` and status `DRAFT_FOR_SOLICITOR_REVIEW`:
+
+- The version 2 baseline hash matched the previous run proposed version 2 hash.
+- 2 prior issues were re-reviewed. `I1` (clause 2.1) carried forward with reason `clause_unchanged_and_evidence_matches`. `I2` (clause 5.2) reopened with reason `clause_changed`, because version 3 changed 30 days to 60 days.
+- The `I1` `approve_draft` record carried forward as draft-only. The `I2` `needs_more_facts` record reopened for fresh human review.
+- The new `I3` issue and its `C3` edit verified against versions 2 and 3, with 1 comparison change.
+- 2 decisions remained unresolved: the new `A3` decision and the reopened review decision for `I2`.
+- 0 computed blockers were recorded. Source files were unchanged, and repeat runs produced byte-identical output files.
+
+Carried-forward decisions are still drafts for a solicitor. They are never approval to sign, send or rely on wording. Reopening compares exact clause text and exact quote or linked wording presence only. It does not decide legal effect or which version governs.
+
 ## Variant results
 
 | Variant | Exit code | Result |
@@ -83,6 +126,9 @@ These results show deterministic software checks on synthetic text. They do not 
 | Changed source file after intake | `1` | `BLOCKED_OR_PROVISIONAL`; `source_hash_mismatch` for the changed file. |
 | Existing output folder | `2` | Error; existing output is left unchanged. |
 | Invalid input JSON | `2` | Error; no output folder is created. |
+| Re-review baseline hash differs from previous proposed hash | `1` | `BLOCKED_OR_PROVISIONAL`; `rereview_lineage_mismatch`; report and rereview output still written. |
+| Conflicting review records for one issue | `1` | `BLOCKED_OR_PROVISIONAL`; `conflicting_review_decisions`; decision marked `conflict_requires_review`. |
+| Review record without `--previous-run`, missing previous folder, or reused issue id | `2` | Error; no output folder is created. |
 
 ## Local review and handover
 

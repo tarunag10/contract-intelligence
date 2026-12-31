@@ -1,0 +1,43 @@
+{
+  "prepared_by": "fictional recipient",
+  "origin": "supplied_analysis_not_computed",
+  "note": "Synthetic re-review analysis only. It records a new negotiation point for version 3, not verified legal advice or agreement.",
+  "issues": [
+    {
+      "id": "I3",
+      "key": "return.backup_retention",
+      "document_id": "D2",
+      "locator": "clause 5.2",
+      "quote": "delete all copies within 30 days, subject to routine disaster-recovery backup rotation",
+      "risk": "R2",
+      "status": "open",
+      "exposed_party": "fictional recipient",
+      "owner": "fictional recipient",
+      "change_id": "C3",
+      "summary": "The returned draft extends the deletion period from 30 days to 60 days.",
+      "rationale": "The Recipient proposed a 30 day period in version 2. The returned draft uses 60 days. This is a supplied negotiation point for solicitor review."
+    }
+  ],
+  "changes": [
+    {
+      "id": "C3",
+      "issue_id": "I3",
+      "document_id": "D2",
+      "locator": "clause 5.2",
+      "original": "delete all copies within 30 days, subject to routine disaster-recovery backup rotation",
+      "proposed": "delete all copies within 60 days, subject to routine disaster-recovery backup rotation",
+      "reason": "Record the returned 60 day deletion period against the earlier 30 day proposal.",
+      "status": "proposed_draft"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "A3",
+      "issue_id": "I3",
+      "change_id": "C3",
+      "owner": "fictional recipient",
+      "status": "pending",
+      "note": "Confirm the deletion period with the business owner and the discloser."
+    }
+  ]
+}

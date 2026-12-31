@@ -1,0 +1,42 @@
+{
+  "matter_id": "FICTIONAL-NDA-02",
+  "jurisdiction": "England and Wales",
+  "as_of": "2026-12-29",
+  "synthetic": true,
+  "task": "Re-review the returned fictional NDA version 3 against version 2. Carry forward earlier issues and local review decisions where the clause and evidence did not change. Reopen changed clauses for human review. Generate draft review materials only. Do not approve, sign, send, waive or terminate anything.",
+  "baseline_document_id": "D2",
+  "proposed_document_id": "D3",
+  "documents": [
+    {
+      "id": "D2",
+      "role": "agreement",
+      "title": "Fictional Mutual Non-Disclosure Agreement (version 2)",
+      "version": "v2",
+      "date": "2026-12-15",
+      "path": "nda-v2.txt",
+      "expected_sha256": "d19ed3c4097564461fa307ab3a127a70ffe06151620e0553bdad4fd8d2f398e9"
+    },
+    {
+      "id": "D3",
+      "role": "agreement",
+      "title": "Fictional Mutual Non-Disclosure Agreement (returned version 3)",
+      "version": "v3",
+      "date": "2026-12-29",
+      "path": "nda-v3.txt",
+      "expected_sha256": "d7b3600a9388b755767b816b4a12a34d8c4dccea353b6b5cccbd3c25f9fa886e"
+    },
+    {
+      "id": "D4",
+      "role": "notices_schedule",
+      "title": "Schedule 1 - Notices",
+      "version": "v1",
+      "date": "2026-12-01",
+      "path": "schedule-1-notices.txt",
+      "expected_sha256": "cadbc745e5bad7285943ab4c28f1c85e9f9f3ba9a96463b349cee2d151fe4a99"
+    }
+  ],
+  "analysis_files": {
+    "recipient_brief": "recipient-brief-v3.json",
+    "discloser_counterproposal": "discloser-counterproposal-v3.json"
+  }
+}
