@@ -328,7 +328,7 @@ def validate_cases(cases):
     if not isinstance(cases, list):
         return ["cases must be a list"]
     seen = set()
-    for i, case in enumerate(cases):
+    for _i, case in enumerate(cases):
         if isinstance(case, dict) and isinstance(case.get("id"), str):
             if case["id"] in seen:
                 errors.append(f"duplicate case id: {case['id']}")

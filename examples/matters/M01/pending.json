@@ -1,0 +1,22 @@
+[
+  {
+    "id": "D1",
+    "unit": "MSA:8.1",
+    "snapshot_sha256": "c322b4600de8edd917bd994f7cc58bac47dd296277b815fb3dd717aad9c44166",
+    "action": "reject_counter",
+    "version": "v3",
+    "supersedes": null,
+    "reviewer": "Sample-1",
+    "reason": "Retain a minimum during implementation."
+  },
+  {
+    "id": "D2",
+    "unit": "SLA:2.2",
+    "snapshot_sha256": "c322b4600de8edd917bd994f7cc58bac47dd296277b815fb3dd717aad9c44166",
+    "action": "needs_more_facts",
+    "version": null,
+    "supersedes": null,
+    "reviewer": "Sample-1",
+    "reason": "Confirm whether persistent failure permits termination."
+  }
+]

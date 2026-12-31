@@ -1,0 +1,15 @@
+{
+  "action": "render",
+  "form_id": "DAT-01",
+  "answers": {
+    "start": "2027-01-01",
+    "customer": "Northstar Sample Customer",
+    "supplier": "Lantern Sample Supplier",
+    "parent": "Sample services agreement v1 dated 1 January 2027",
+    "end": "2027-12-31",
+    "data": "sample event identifiers and timestamps",
+    "subscribers": "authorised portal users",
+    "purpose": "evaluation of the sample hosting proposal",
+    "region": "London and Manchester"
+  }
+}

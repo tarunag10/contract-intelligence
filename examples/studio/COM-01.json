@@ -1,0 +1,18 @@
+{
+  "action": "render",
+  "form_id": "COM-01",
+  "answers": {
+    "start": "2027-01-01",
+    "customer": "Northstar Sample Customer",
+    "supplier": "Lantern Sample Supplier",
+    "end": "2027-12-31",
+    "scope": "operation of the sample reporting portal",
+    "price": 120000,
+    "law": "England and Wales",
+    "forum": "the courts of England and Wales"
+  },
+  "variants": {
+    "PB-LIAB-CAP": "customer",
+    "PB-DISPUTE": "supplier"
+  }
+}

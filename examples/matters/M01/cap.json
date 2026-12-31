@@ -1,0 +1,7 @@
+{
+  "role": "customer",
+  "paid_gbp": 10000,
+  "floor_gbp": 60000,
+  "claim_gbp": 80000,
+  "prior_gbp": 0
+}

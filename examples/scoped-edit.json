@@ -1,0 +1,29 @@
+{
+  "source": "8.1 The Supplier's total aggregate liability under this Agreement shall not exceed the Charges actually paid in the twelve months preceding the event giving rise to the claim.\n8.2 Notices shall be given in writing.\n",
+  "scope": {
+    "matter_id": "M01",
+    "source_id": "COM-01",
+    "revision": 1,
+    "sha256": "2643333ea17c1927edab9932c11ba5eb60d27ab83848c1cf0f4f8ff01aa3a51d",
+    "units": {
+      "8.1": [
+        0,
+        175
+      ]
+    }
+  },
+  "patches": [
+    {
+      "patch_id": "M01-P8",
+      "issue_id": "M01-I8",
+      "target": "8.1",
+      "operation": "replace_text",
+      "before": "the Charges actually paid in the twelve months preceding the event giving rise to the claim",
+      "after": "the greater of GBP 60,000 and the Charges actually paid in the twelve months preceding the event giving rise to the claim"
+    }
+  ],
+  "eligible": {
+    "M01-P8": "67e42716ae9721611dcd25de1c438a54c74c33ee662573dd72c9d14904579371"
+  },
+  "candidate": "8.1 The Supplier's total aggregate liability under this Agreement shall not exceed the greater of GBP 60,000 and the Charges actually paid in the twelve months preceding the event giving rise to the claim.\n8.2 Notices shall be given in writing.\n"
+}

@@ -101,7 +101,7 @@ def run_validator() -> dict:
     try:
         data = json.loads(proc.stdout)
     except json.JSONDecodeError as exc:
-        raise RuntimeError("validator output is not JSON: %s\n%s" % (exc, proc.stdout[-4000:]))
+        raise RuntimeError("validator output is not JSON: %s\n%s" % (exc, proc.stdout[-4000:])) from exc
     if not isinstance(data, dict):
         raise RuntimeError("validator output must be a JSON object")
     return data

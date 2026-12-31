@@ -36,3 +36,39 @@ LibreOffice Writer can compare documents and show tracked insertions and deletio
 LibreOffice notes that complex Microsoft Office layouts and attributes may be treated differently or unsupported on conversion; see its [compatibility guidance](https://help.libreoffice.org/latest/en-US/text/shared/guide/ms_import_export_limitations.html). Neither the format nor the comparison validates legal meaning or guarantees that every change is captured. Existing revisions require an explicit review and handling decision.
 
 **Verification status:** LibreOffice 26.2.2.2 was found locally. A synthetic GUI test encountered a user-profile lock, and an isolated headless attempt did not start. No LibreOffice comparison or ODT/DOCX round trip has been verified by this project. This is a documented manual alternative, not an integrated or tested automated backend.
+
+## Table fidelity check
+
+Run `python -m unittest discover -s tests -p 'test_word*.py' -v`. The independent
+projection in `tests/test_word_projection.py` compares both revision views with
+the original and revised fixtures. It checks ordered document and table structure,
+styled characters across run boundaries, spaces, and unchanged package parts.
+A formatting-only mutation must fail the accepted projection. The fixture also
+checks refusal of an extra row and pre-existing tracked cell insertions,
+deletions and merges, even when both input files carry identical revisions.
+
+For a separate Microsoft Word check, generate disposable copies from the
+repository root in a new private directory outside the checkout:
+
+```sh
+PYTHONPATH=tests python - <<'PY'
+from pathlib import Path
+from tempfile import mkdtemp
+from test_word_projection import table_document
+from contract_intelligence.word_redline import redline_word
+
+folder = Path(mkdtemp(prefix="word-projection-"))
+original, revised, tracked = [folder / f"{name}.docx" for name in ("original", "revised", "tracked")]
+table_document("30").save(original)
+table_document("45", split=True).save(revised)
+redline_word(original, revised, tracked)
+print(folder)
+PY
+```
+
+Open separate copies of the tracked file. Accept all revisions in one and reject
+all in the other. Save and reopen each. Compare row 2, column 2 against the
+revised and original fixtures respectively. Expect bold **45** or **30** followed
+by italic *days*. The unrelated 30-day period, table formatting, headers and
+footers must stay unchanged. Record the Word version, platform, file hashes,
+repair prompts and any mismatches. This manual check remains pending.

@@ -19,6 +19,7 @@ from .compare import compare_documents
 from .completeness import check_completeness
 from .cross_border import route_cross_border
 from .cross_references import resolve_references
+from .clause_dependencies import clause_impact
 from .deadlines import add_days, limitation
 from .docx_tools import fill_docx, markdown_to_docx
 from .eval_mutations import generate_noise_variants, run_mutation_checks
@@ -28,11 +29,12 @@ from .issue_precedence import resolve_issues
 from .knowledge_paths import knowledge_path
 from .nda_workflow import REPORT_FORMATS as NDA_REPORT_FORMATS
 from .nda_workflow import run_nda_workflow
-from .package_validation import validate_package, validate_reference_bundle
+from .package_validation import package_version, validate_package, validate_reference_bundle
 from .providers import provider_config_summary, resolve_provider
 from .quote_verifier import verify_quotes
 from .report_export import export_report_file
 from .review_ui import DECISIONS, apply_review_decision, build_review_html, serve_local, write_review_record
+from .schema_check import resolve_schema, validate_against_path
 from .source_watch import watch_sources, write_review_note
 from .team import scope_plan
 from .trace_log import append_trace, estimate_cost
@@ -91,10 +93,47 @@ def _write_json_new(output: str | Path, payload: Any, inputs: list[Path] | None 
         stream.write("\n")
 
 
+CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_cell(value: Any) -> str:
+    """Neutralise spreadsheet formula prefixes in untrusted CSV cells."""
+    text = "" if value is None else str(value)
+    if text.startswith(CSV_FORMULA_PREFIXES):
+        return "'" + text
+    return text
+
+
 def _cmd_validate(args: Any) -> int:
     result = validate_reference_bundle() if getattr(args, "reference_bundle", False) else validate_package()
     print(json.dumps(result, indent=2))
     return 0 if result["status"] == "ok" else 1
+
+
+def _cmd_schema_check(args: Any) -> int:
+    record = _load(args.record)
+    schema = resolve_schema(args.schema)
+    if args.each:
+        if not isinstance(record, list) or not record:
+            raise CliError("--each expects a non-empty JSON list of records")
+        errors: list[str] = []
+        for index, item in enumerate(record):
+            report = validate_against_path(item, schema)
+            errors.extend(f"[{index}] {error}" for error in report["errors"])
+        result = {
+            "status": "valid" if not errors else "invalid",
+            "schema": schema.name,
+            "record_count": len(record),
+            "error_count": len(errors),
+            "errors": errors,
+            "structural_only": True,
+            "human_review_required": True,
+            "note": "JSON Schema structure only. It does not verify legal accuracy, source authenticity or authority to act.",
+        }
+    else:
+        result = validate_against_path(record, schema)
+    print(json.dumps(result, indent=2))
+    return 0 if result["status"] == "valid" else 1
 
 
 def _cmd_workflow(args: Any) -> int:
@@ -338,10 +377,18 @@ def _cmd_workbench_add_issue(args: Any) -> int:
 
 
 def _cmd_workbench_set_status(args: Any) -> int:
+    if bool(args.document_id) == bool(args.issue):
+        raise CliError("supply exactly one of --issue or --document-id")
     if args.document_id:
+        if args.status not in LIFECYCLE_STATUSES:
+            raise CliError(
+                "--document-id needs a lifecycle status: " + ", ".join(LIFECYCLE_STATUSES)
+            )
         record = set_lifecycle_status(args.record, args.document_id, args.status)
         print(json.dumps({"documents": record["documents"]}, indent=2))
         return 0
+    if args.status not in ISSUE_STATUSES:
+        raise CliError("--issue needs an issue status: " + ", ".join(ISSUE_STATUSES))
     issue = update_issue_status(args.record, args.issue, args.status, args.note)
     print(json.dumps(issue, indent=2))
     return 0
@@ -380,14 +427,17 @@ def _cmd_export_actions(args: Any) -> int:
         for action in actions:
             writer.writerow(
                 [
-                    action.get("key", ""),
-                    action.get("action", ""),
-                    "" if action.get("owner") is None else action.get("owner", ""),
-                    "" if action.get("deadline") is None else action.get("deadline", ""),
-                    action.get("source_role", ""),
+                    _csv_cell(action.get("key", "")),
+                    _csv_cell(action.get("action", "")),
+                    _csv_cell("" if action.get("owner") is None else action.get("owner", "")),
+                    _csv_cell("" if action.get("deadline") is None else action.get("deadline", "")),
+                    _csv_cell(action.get("source_role", "")),
                 ]
             )
-    print(f"Wrote {len(actions)} actions to {output}. Owners and deadlines are preserved or left blank; none were invented.")
+    print(
+        f"Wrote {len(actions)} actions to {output}. Owners and deadlines are preserved or left blank; none were invented. "
+        "Cells beginning with a spreadsheet formula character are prefixed with an apostrophe."
+    )
     return 0
 
 
@@ -450,6 +500,7 @@ def _cmd_nda_workflow(args: Any) -> int:
         args.output_dir,
         fmt=args.format,
         source_root=args.source_root,
+        desk=args.desk,
         previous_run=args.previous_run,
         review_records=args.review_record,
     )
@@ -577,10 +628,23 @@ def _cmd_trace_log_record(args: Any) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="contract-intel", description="Offline contract-intelligence core; no external actions")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {package_version()}")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    from .studio_cli import register
+    register(sub)
+    app = sub.add_parser("app", help="open a local M01 negotiation workspace")
+    app.add_argument("--data-dir", type=Path, required=True)
+    app.add_argument("--port", type=int, default=0)
+    app.add_argument("--encrypted", action="store_true", help="open a SQLCipher database")
 
     val = sub.add_parser("validate", help="validate the package and print live inventory counts as JSON")
     val.add_argument("--reference-bundle", action="store_true", help="validate the reference bundle shipped in a wheel")
+
+    sc = sub.add_parser("schema-check", help="validate a JSON record against a bundled or supplied JSON schema")
+    sc.add_argument("schema", help="bundled schema name such as eval-case, or a path to a schema file")
+    sc.add_argument("record", type=Path)
+    sc.add_argument("--each", action="store_true", help="treat the record file as a JSON list and check every item")
 
     wf = sub.add_parser("workflow", help="show a contract-type workflow route")
     wf.add_argument("profile", nargs="?")
@@ -677,6 +741,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     add_json_tool("verify-quotes", "verify citation quotations against supplied document text")
     add_json_tool("resolve-references", "resolve clause and schedule cross-references")
+    add_json_tool("clause-impact", "trace changes through numbered clauses, schedules and supplied terms")
     add_json_tool("resolve-issues", "group overlapping findings and select a primary issue")
     add_json_tool("check-completeness", "report standard clause types found and missing")
     add_json_tool("build-chronology", "build a bundle timeline and explicit override list")
@@ -691,7 +756,25 @@ def build_parser() -> argparse.ArgumentParser:
     er.add_argument("output", type=Path)
     er.add_argument("--format", default="md", choices=("md", "html", "json", "docx"))
 
+    add_json_tool("negotiate-cap", "compare illustrative liability positions for a named party")
+    rounds = add_json_tool("services-rounds", "reconcile an M01 counterproposal and recorded draft choices")
+    rounds.add_argument("counter", type=Path)
+    rounds.add_argument("output_dir", type=Path)
+    rounds.add_argument("--decisions", type=Path, help="separate version-bound draft decision history")
+    rounds.add_argument("--word", action="store_true", help="include internal Word comparisons")
+    services = add_json_tool("services-workflow", "assemble or recheck a fictional services pack")
+    services.add_argument("output_dir", type=Path)
+    modes = services.add_mutually_exclusive_group()
+    modes.add_argument("--word", action="store_true", help="include editable DOCX and a native MSA redline")
+    modes.add_argument("--check", action="store_true", help="verify the existing text and review outputs without writing")
+
     nw = sub.add_parser("nda-workflow", help="run the one-command fictional NDA proof-of-work workflow")
+    nw.add_argument("--desk", action="store_true", help="include an offline evidence and negotiation workspace")
+    for name, description in (
+        ("verify-draft", "verify an exact scoped text edit against its supplied source"),
+        ("score-benchmark", "score a private matched counsel evaluation"),
+    ):
+        sub.add_parser(name, help=description).add_argument("input", type=Path)
     nw.add_argument("input", type=Path)
     nw.add_argument("output_dir", type=Path)
     nw.add_argument("--format", default="md", choices=tuple(NDA_REPORT_FORMATS), help="draft report format")
@@ -769,6 +852,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "validate":
             return _cmd_validate(args)
+        if args.command == "schema-check":
+            return _cmd_schema_check(args)
         if args.command == "workflow":
             return _cmd_workflow(args)
         if args.command == "review":
@@ -803,6 +888,7 @@ def main(argv: list[str] | None = None) -> int:
         json_tools = {
             "verify-quotes": verify_quotes,
             "resolve-references": resolve_references,
+            "clause-impact": clause_impact,
             "resolve-issues": resolve_issues,
             "check-completeness": check_completeness,
             "build-chronology": build_chronology,
@@ -814,6 +900,41 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_fallback_positions(args)
         if args.command == "export-report":
             return _cmd_export_report(args)
+        from .studio_cli import execute, TOOLS
+        if args.command in (*TOOLS, "admin"):
+            return execute(args)
+        if args.command == "app":
+            from .workspace_app import run
+            return run(args)
+        if args.command == "services-rounds":
+            from .services_rounds import export_rounds
+            from .readiness import DRAFT
+            history = _load(args.decisions) if args.decisions else []
+            rounds_report = export_rounds(_load(args.input), _load(args.counter), history,
+                                          args.output_dir, word=args.word)
+            print(json.dumps(rounds_report, indent=2))
+            return 0 if rounds_report["status"] == DRAFT else 1
+        if args.command == "services-workflow":
+            from .services_workflow import check_pack, export_pack
+            request = _load(args.input)
+            service_result = (check_pack(request, args.output_dir) if args.check else
+                              export_pack(request, args.output_dir, word=args.word))
+            print(json.dumps(service_result, indent=2))
+            return _result_exit(service_result)
+        if args.command == "negotiate-cap":
+            from .negotiation import negotiate_cap
+            print(json.dumps(negotiate_cap(_load(args.input)), indent=2))
+            return 0
+        if args.command == "verify-draft":
+            from .draft_validation import validate_draft
+            draft_result = validate_draft(_load(args.input))
+            print(json.dumps(draft_result, indent=2))
+            return 0 if draft_result["valid"] else 1
+        if args.command == "score-benchmark":
+            from .counsel_scoring import score_benchmark
+            scores = score_benchmark(_load(args.input))
+            print(json.dumps(scores, indent=2))
+            return 0 if scores["passed"] else 1
         if args.command == "nda-workflow":
             return _cmd_nda_workflow(args)
         if args.command == "review-ui":
@@ -836,7 +957,7 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_trace_log_record(args)
         parser.error("unknown command")
         return 2
-    except (CliError, ValueError, OSError, UnicodeError, ImportError) as exc:
+    except (CliError, ValueError, OSError, UnicodeError, ImportError, OverflowError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
 

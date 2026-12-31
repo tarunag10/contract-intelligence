@@ -6,7 +6,7 @@ Start with intake. Do not choose a clause playbook until the contract type, part
 2. Run stage S01 and S02. Record reviewer, role, jurisdiction, governing law, contract type, parties, execution status, transaction date and the actual question.
 3. Pick a profile in `profiles.json` if one fits. Always follow its normal route; add the material exception check it names.
 4. Open only relevant practice modules, playbooks and registries.
-5. Keep risk labels (R0-R4) separate from readiness (`DRAFT_FOR_PROFESSIONAL_REVIEW` or `BLOCKED_OR_PROVISIONAL`).
+5. Keep risk labels (R0-R4) separate from readiness (`DRAFT_FOR_SOLICITOR_REVIEW` or `BLOCKED_OR_PROVISIONAL`).
 6. End with a status block: verified facts; open issues; red blockers; decisions needed; next actions, owner and real deadline; documents and sources checked.
 
 ## Scope to agent route

@@ -242,7 +242,7 @@ class ReviewFixesTests(unittest.TestCase):
         self.assertNotIn('subprocess.run([sys.executable, "-m", "contract_intelligence.cli", "validate"]', workflow)
         release = (ROOT / "tools/package_release.py").read_text(encoding="utf-8")
         self.assertIn("import tomli as tomllib", release)
-        self.assertIn('tomli>=2; python_version < "3.11"', (ROOT / "requirements-dev.txt").read_text(encoding="utf-8"))
+        self.assertIn('tomli>=2.5.0; python_version < "3.11"', (ROOT / "requirements-dev.txt").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

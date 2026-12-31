@@ -27,6 +27,7 @@ from .issue_precedence import resolve_issues
 from .quote_verifier import verify_quotes
 from .report_export import export_report
 from .review_ui import DECISIONS, build_review_html
+from .readiness import BLOCKED, DRAFT
 from .validation import load_json_file_strict
 
 DRAFT_FLAGS = {
@@ -914,6 +915,7 @@ def run_nda_workflow(
     output_dir: str | Path,
     *,
     fmt: str = "md",
+    desk: bool = False,
     source_root: str | Path | None = None,
     previous_run: str | Path | None = None,
     review_records: list[str | Path] | None = None,
@@ -1360,7 +1362,7 @@ def run_nda_workflow(
         )
     all_issue_register_entries = prior_issue_entries + issue_register_entries
     blocker_findings = _blocker_findings(blockers)
-    readiness = "BLOCKED_OR_PROVISIONAL" if blockers else "DRAFT_FOR_SOLICITOR_REVIEW"
+    readiness = BLOCKED if blockers else DRAFT
     report_findings = [
         {
             "id": item["id"],
@@ -1508,6 +1510,8 @@ def run_nda_workflow(
             "format": "JSON",
         }
 
+    if desk:
+        outputs["desk.html"] = {"label": "Offline review desk", "format": "HTML"}
     target_dir.parent.mkdir(parents=True, exist_ok=True)
     target_dir.mkdir(mode=0o700)
     os.chmod(target_dir, 0o700)
@@ -1637,15 +1641,12 @@ def run_nda_workflow(
                     "unchanged_by_workflow": same,
                 }
             )
-        if not unchanged:
-            blockers.append(
-                {
-                    "code": "source_changed_during_run",
-                    "message": "At least one source file changed while the workflow ran.",
-                }
-            )
-            readiness = "BLOCKED_OR_PROVISIONAL"
-            counts["computed_blockers"] = len(blockers)
+        if any(
+            not check["unchanged_by_workflow"] and documents[check["document_id"]]["state"] != "unreadable"
+            for check in source_hash_check_docs
+        ):
+            # Never leave already-rendered reports with a stale, less restrictive status.
+            raise ValueError("source_changed_during_run: discard all outputs and retry with stable sources")
         rereview_handover: dict[str, Any] = {"enabled": rereview_enabled}
         if rereview_data is not None:
             rereview_handover.update(
@@ -1700,6 +1701,9 @@ def run_nda_workflow(
             **DRAFT_FLAGS,
             "no_external_action_taken": True,
         }
+        if desk:
+            from .nda_desk import render_desk
+            write_private("desk.html", render_desk(handover, documents))
         write_json("handover.json", handover)
         write_private("handover.md", _handover_markdown(handover))
     except Exception:

@@ -1,0 +1,13 @@
+{
+  "action": "render",
+  "form_id": "TEC-08",
+  "answers": {
+    "start": "2027-01-01",
+    "customer": "Northstar Sample Customer",
+    "supplier": "Lantern Sample Supplier",
+    "parent": "Sample services agreement v1 dated 1 January 2027",
+    "scope": "operation of the sample reporting portal",
+    "uptime": 9950,
+    "credit": 10
+  }
+}

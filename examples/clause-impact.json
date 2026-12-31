@@ -1,0 +1,26 @@
+{
+  "expected": [
+    "MSA",
+    "SLA"
+  ],
+  "documents": [
+    {
+      "id": "MSA",
+      "version": "v1",
+      "sha256": "df93f2dd0f0ba75173418448fde6743770056d635b008e51899b3281f78ea4c3",
+      "text": "1.1 \"Charges\" means the fees payable under the order.\n8.1 Aggregate liability is limited to the Charges paid in the preceding twelve months.\n8.2 The indemnity is subject to clause 8.1.\n9.1 The exclusions in clause 8.2 do not limit service credits in Schedule 1.\n10.1 Notices must be in writing."
+    },
+    {
+      "id": "SLA",
+      "version": "v1",
+      "sha256": "5862b9d056affd076dc7d21c797cb2a38b5e5ba55536ff1461b2610ce5adf943",
+      "text": "Schedule 1 - Service credits\nCredits accrue after an outage of two hours."
+    }
+  ],
+  "terms": [
+    "Charges"
+  ],
+  "changed": [
+    "MSA:1.1"
+  ]
+}

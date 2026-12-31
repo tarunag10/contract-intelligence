@@ -1,0 +1,14 @@
+{
+  "action": "render",
+  "form_id": "TEC-14",
+  "answers": {
+    "start": "2027-01-01",
+    "customer": "Northstar Sample Customer",
+    "supplier": "Lantern Sample Supplier",
+    "parent": "Sample services agreement v1 dated 1 January 2027",
+    "end": "2027-12-31",
+    "software": "Fictional Ledger 2",
+    "purpose": "evaluation of the sample hosting proposal",
+    "test": "all sample totals match the signed test file"
+  }
+}

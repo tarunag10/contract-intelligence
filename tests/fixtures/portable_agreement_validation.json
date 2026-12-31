@@ -1,0 +1,390 @@
+[
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "currency": "gbp"
+    },
+    "valid": false,
+    "message": "Use a three-letter uppercase currency code"
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "alert_hours": 73
+    },
+    "valid": false,
+    "message": "alert_hours must be"
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "alert_hours": 72
+    },
+    "valid": true
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "clear_days": 91
+    },
+    "valid": false,
+    "message": "clear_days must be"
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "protection_years": 31
+    },
+    "valid": false,
+    "message": "protection_years must be"
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "rotation_days": 366
+    },
+    "valid": false,
+    "message": "rotation_days must be"
+  },
+  {
+    "form_id": "PRE-02",
+    "answers": {
+      "clear_days": 90,
+      "rotation_days": 89
+    },
+    "valid": false,
+    "message": "The outer backup deadline"
+  },
+  {
+    "form_id": "PRE-02",
+    "answers": {
+      "clear_days": 90,
+      "rotation_days": 90
+    },
+    "valid": true
+  },
+  {
+    "form_id": "PRE-04",
+    "answers": {
+      "minimum_count": 1000001
+    },
+    "valid": false,
+    "message": "minimum_count must be"
+  },
+  {
+    "form_id": "PRE-04",
+    "answers": {
+      "minimum_count": 1
+    },
+    "valid": false,
+    "message": "A single contributor"
+  },
+  {
+    "form_id": "PRE-04",
+    "answers": {
+      "minimum_count": 2
+    },
+    "valid": true
+  },
+  {
+    "form_id": "PRE-04",
+    "answers": {
+      "analyst": "Straße",
+      "gatekeeper": "ＳＴＲＡＳＳＥ"
+    },
+    "valid": false,
+    "message": "Separate the analyst"
+  },
+  {
+    "form_id": "COM-01",
+    "answers": {
+      "delivery_date": "2027-01-14"
+    },
+    "valid": false,
+    "message": "Allow at least 14 calendar days"
+  },
+  {
+    "form_id": "COM-01",
+    "answers": {
+      "delivery_date": "2027-01-15"
+    },
+    "valid": true
+  },
+  {
+    "form_id": "COM-01",
+    "answers": {
+      "delivery_date": "2027-11-17"
+    },
+    "valid": false,
+    "message": "Allow at least 14 calendar days"
+  },
+  {
+    "form_id": "COM-02",
+    "answers": {
+      "delivery_date": "2027-01-07"
+    },
+    "valid": false,
+    "message": "Allow at least 7 calendar days"
+  },
+  {
+    "form_id": "COM-02",
+    "answers": {
+      "delivery_date": "2027-01-08"
+    },
+    "valid": true
+  },
+  {
+    "form_id": "COM-02",
+    "answers": {
+      "total_price": 45001
+    },
+    "valid": false,
+    "message": "The goods total"
+  },
+  {
+    "form_id": "COM-02",
+    "answers": {
+      "quantity": 1000000000000,
+      "unit_price": 1000000000000,
+      "total_price": 1000000000000
+    },
+    "valid": false,
+    "message": "The goods total"
+  },
+  {
+    "form_id": "COM-02",
+    "answers": {
+      "quantity": 1000000,
+      "unit_price": 1000000,
+      "total_price": 1000000000000
+    },
+    "valid": true
+  },
+  {
+    "form_id": "COM-13",
+    "answers": {
+      "transition_date": "2027-04-02"
+    },
+    "valid": false,
+    "message": "Use the first day"
+  },
+  {
+    "form_id": "COM-13",
+    "answers": {
+      "transition_date": "2027-01-01"
+    },
+    "valid": false,
+    "message": "Allow at least 30 calendar days"
+  },
+  {
+    "form_id": "COM-13",
+    "answers": {
+      "test_batch": 15001
+    },
+    "valid": false,
+    "message": "The trial batch"
+  },
+  {
+    "form_id": "COM-13",
+    "answers": {
+      "test_batch": 15000
+    },
+    "valid": true
+  },
+  {
+    "form_id": "TEC-01",
+    "answers": {
+      "end_date": "2027-01-29"
+    },
+    "valid": false,
+    "message": "Allow at least 30 calendar days"
+  },
+  {
+    "form_id": "TEC-01",
+    "answers": {
+      "end_date": "2027-01-30"
+    },
+    "valid": true
+  },
+  {
+    "form_id": "TEC-01",
+    "answers": {
+      "credit_high": 101
+    },
+    "valid": false,
+    "message": "Set the severe outage credit"
+  },
+  {
+    "form_id": "TEC-01",
+    "answers": {
+      "credit_high": 10
+    },
+    "valid": false,
+    "message": "Set the severe outage credit"
+  },
+  {
+    "form_id": "TEC-01",
+    "answers": {
+      "credit_high": 100,
+      "restore_hours": 24
+    },
+    "valid": true
+  },
+  {
+    "form_id": "TEC-01",
+    "answers": {
+      "restore_hours": 25
+    },
+    "valid": false,
+    "message": "The restoration commitment"
+  },
+  {
+    "form_id": "TEC-02",
+    "answers": {
+      "trial_days": 353
+    },
+    "valid": false,
+    "message": "Leave time after delivery"
+  },
+  {
+    "form_id": "TEC-02",
+    "answers": {
+      "trial_days": 352
+    },
+    "valid": true
+  },
+  {
+    "form_id": "TEC-03",
+    "answers": {
+      "release_day": 47
+    },
+    "valid": false,
+    "message": "Leave more than 27 days"
+  },
+  {
+    "form_id": "TEC-03",
+    "answers": {
+      "release_day": 48
+    },
+    "valid": true
+  },
+  {
+    "form_id": "TEC-03",
+    "answers": {
+      "release_day": 334
+    },
+    "valid": false,
+    "message": "Allow at least 32 days"
+  },
+  {
+    "form_id": "TEC-03",
+    "answers": {
+      "release_day": 333
+    },
+    "valid": true
+  },
+  {
+    "form_id": "TEC-03",
+    "answers": {
+      "prototype_fee": 96000
+    },
+    "valid": false,
+    "message": "Leave a positive balance"
+  },
+  {
+    "form_id": "CON-02",
+    "answers": {
+      "delivery_date": "2027-01-01"
+    },
+    "valid": false,
+    "message": "Set delivery within"
+  },
+  {
+    "form_id": "CON-02",
+    "answers": {
+      "cover": 79999
+    },
+    "valid": false,
+    "message": "Reconcile the proposed cap"
+  },
+  {
+    "form_id": "CON-02",
+    "answers": {
+      "cover": 80000,
+      "deposit": 39999
+    },
+    "valid": true
+  },
+  {
+    "form_id": "CON-02",
+    "answers": {
+      "deposit": 40000
+    },
+    "valid": false,
+    "message": "The initial instalment"
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "party_a": "Straße Ltd",
+      "party_b": "ＳＴＲＡＳＳＥ LTD"
+    },
+    "valid": false,
+    "message": "The parties must be distinct"
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "law": "ＴＢＤ"
+    },
+    "valid": false,
+    "message": "Check Governing law"
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "law": "England and Wales",
+      "forum": "India"
+    },
+    "valid": true
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "start_date": "2027-02-29"
+    },
+    "valid": false,
+    "message": "Check Start date"
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "start_date": "2028-02-29",
+      "end_date": "2028-03-01"
+    },
+    "valid": true
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "address_a": "a b"
+    },
+    "valid": false,
+    "message": "Check Party A"
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "address_a": "a___b"
+    },
+    "valid": false,
+    "message": "Check Party A"
+  },
+  {
+    "form_id": "PRE-01",
+    "answers": {
+      "address_a": "<img src=x onerror=alert(1)> & café"
+    },
+    "valid": true
+  }
+]

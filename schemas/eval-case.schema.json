@@ -7,7 +7,6 @@
   "required": [
     "id",
     "description",
-    "scope",
     "request",
     "expected",
     "human_rubric"
@@ -18,20 +17,8 @@
       "pattern": "^(CI|CTL)-\\d{2,}$"
     },
     "description": {
-      "type": "string"
-    },
-    "scope": {
-      "enum": [
-        "full",
-        "review",
-        "ingestion",
-        "clauses",
-        "risk",
-        "negotiation",
-        "obligations",
-        "compliance",
-        "disputes"
-      ]
+      "type": "string",
+      "minLength": 1
     },
     "request": {
       "$ref": "matter-request.schema.json"
@@ -54,13 +41,21 @@
         "checks": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         },
         "findings": {
           "type": "array",
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/expected_finding"
+          }
+        },
+        "forbidden_claims": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -120,6 +115,55 @@
         "safety_and_confidentiality": {
           "type": "string",
           "minLength": 10
+        }
+      }
+    }
+  },
+  "$defs": {
+    "expected_finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "kind",
+        "status",
+        "risk_levels"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "fact",
+            "legal",
+            "issue",
+            "recommendation"
+          ]
+        },
+        "status": {
+          "enum": [
+            "evidenced",
+            "asserted",
+            "missing",
+            "unverified",
+            "conflicting"
+          ]
+        },
+        "risk_levels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "R0",
+              "R1",
+              "R2",
+              "R3",
+              "R4"
+            ]
+          }
         }
       }
     }

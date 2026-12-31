@@ -18,6 +18,8 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlparse
 
+from .readiness import review_status
+
 from .validation import load_json_strict
 
 DECISIONS = ("approve_draft", "reject", "needs_more_facts")
@@ -116,7 +118,7 @@ def build_review_html(payload: Any, session_token: str | None = None) -> str:
     """Build the self-contained local review page. All payload text is escaped."""
     indexed = _indexed_findings(payload)
     summary = payload.get("summary") if isinstance(payload.get("summary"), dict) else {}
-    status = summary.get("status") or payload.get("status") or "UNKNOWN_STATUS"
+    status = review_status(payload)
     matter_id = payload.get("matter_id") or summary.get("matter_id") or ""
     esc = lambda value: html.escape(_text(value), quote=True)
     parts: list[str] = [
@@ -227,7 +229,7 @@ def apply_review_decision(
         "record_type": "contract-intelligence-draft-review-record",
         "schema_version": 1,
         "matter_id": payload.get("matter_id") or summary.get("matter_id"),
-        "source_status": summary.get("status") or payload.get("status"),
+        "source_status": review_status(payload),
         "finding_id": fid,
         "finding_snapshot": copy.deepcopy(finding),
         "decision": decision,

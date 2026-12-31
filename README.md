@@ -4,6 +4,20 @@ A supervised, evidence-gated contract intelligence toolkit for England and Wales
 
 It never signs, seals, varies, novates, assigns, terminates, forfeits, serves notices, makes admissions, waives rights, agrees settlements, approves payments, releases security, files documents, instructs counsel or sends correspondence. A qualified lawyer remains responsible for every decision. Outputs are drafts for professional review, never legal approval.
 
+## Open the app
+
+[Download ZIP](https://github.com/tarunag10/contract-intelligence/archive/refs/heads/main.zip), extract it and open **OPEN.html** in your desktop browser. The portable edition includes all ten agreement packs with 26 incorporated schedules, party-specific negotiation guidance, commercial choices, the original 16 studio forms, plain-text changes and jurisdiction research prompts. Save working text, printable HTML and compatible JSON requests locally; reopen a request to compare changes before loading it. No installation is required.
+
+See [opening instructions and troubleshooting](docs/PORTABLE.md) for the full Python workspace with Word edits, multi-document review and optional live encryption. Use fictional inputs only. The full workspace also supports [matter-specific grants](docs/WORKSPACE_ADMIN.md), [source review](docs/SOURCE_REVIEW.md) and [three-file Word checks](docs/WORD_CHECK.md).
+
+The full workspace includes [commercial review and transaction drafts](docs/COUNSEL.md), [exposure modelling](docs/EXPOSURE.md), [OCR checks](docs/PAGE_CHECK.md) and [offline evaluations](docs/COUNSEL_EVAL.md).
+
+Use the [lifecycle dashboard](docs/LIFECYCLE.md) to replay amendments, inspect closing evidence, track obligations and reopen earlier assessments.
+
+The [guided drafting workflow](docs/CRITICAL_WORKFLOWS.md) connects the [precedent library](docs/PRECEDENTS.md), [150-family clause bank](docs/CLAUSE_BANK.md), scoped document editing, timing checks and source monitoring. Use the [offline POSIX installer](docs/INSTALL_WORKSPACE.md) for the full local application.
+
+Open [Agreement packs](docs/AGREEMENT_PACKS.md) in either the portable or full workspace for ten working agreements with 26 schedules and side-specific negotiation notes. Clean Word output and verified XML comparisons require the full Python workspace; native Microsoft Word acceptance is separate. The guide also explains how to generate all 30 fictional Word examples locally.
+
 ## Start here
 
 1. Read [the canonical skill](SKILL.md), [operating standard](core/OPERATING_STANDARD.md), [evidence and risk](core/EVIDENCE_AND_RISK.md) and [source policy](core/SOURCE_POLICY.md).
@@ -11,6 +25,17 @@ It never signs, seals, varies, novates, assigns, terminates, forfeits, serves no
 3. Read the relevant specialist skill: [setup](skills/setup/SKILL.md), [contract core](skills/contract-core/SKILL.md), [commercial contracts](skills/commercial-contracts/SKILL.md), [technology and data](skills/technology-data/SKILL.md), [construction and engineering](skills/construction-engineering/SKILL.md), [distribution and agency](skills/distribution-agency/SKILL.md), [dispute route](skills/dispute-route/SKILL.md) and [compliance](skills/compliance/SKILL.md).
 4. Use the [supervised team protocol](knowledge/agents/PROTOCOL.md) only for an explicit team run. Role labels do not prove independent review.
 5. Install and verify with the [setup guide](docs/SETUP.md) and [quick start](docs/QUICKSTART.md). Run `contract-intel validate`.
+6. Try the [standalone local workspace](docs/LOCAL_WORKSPACE.md) on POSIX for [template drafting](docs/DRAFTING_STUDIO.md), [custom forms](docs/CUSTOM_FORM.md), [document verification and redlines](docs/DOCUMENT_STUDIO.md), [jurisdiction research](docs/JURISDICTION.md) and fictional M01 matters with [backup and access controls](docs/WORKSPACE_ADMIN.md).
+7. Check inputs and outputs offline:
+
+   ```sh
+   contract-intel --version
+   contract-intel schema-check eval-case knowledge/agents/evals/cases.json --each
+   contract-intel schema-check matter-request examples/worked-example/matter-request.json
+   python3 -m contract_intelligence deterministic-eval
+   ```
+
+   `schema-check` validates a record against a bundled JSON schema and reports structural errors only. `deterministic-eval` runs the offline [golden cases](evaluations/deterministic_cases.json) for the bounded calculators, dates and review scaffold. Both are offline, need no model and are not legal review.
 
 ## Inventory
 
@@ -49,6 +74,15 @@ These counts are checked against the live validator by `python tools/check_relea
 - `docs/` — setup, quick start, limitations, source verification, feature inventory, maintenance, release, private sync, practitioner handover and worked example.
 
 ## Documentation
+
+- [Run the ten-document services exercise](examples/matters/M01/README.md) · [Working drafts](docs/SERVICES_PACK.md) · [Negotiation and cap calculations](docs/NEGOTIATION_PILOT.md)
+- [Review supplier counterproposals and draft choices](examples/matters/M01/README.md#reconcile-a-supplier-counterproposal) · [Decision history](docs/ROUND_DECISIONS.md)
+
+- [Trace the impact of clause changes](docs/CLAUSE_IMPACT.md)
+
+- [Offline NDA desk](docs/NDA_WORKFLOW.md#offline-review-desk) · [Verify scoped edits](docs/DRAFT_VALIDATION.md) · [Score a benchmark](docs/COUNSEL_SCORING.md) · [Local build evidence](docs/build/progress/B00.md)
+
+- [Implementation plan](docs/IMPLEMENTATION_PLAN.md) · [Build queue and acceptance tests](docs/build/01-queue.md) · [Planned form catalogue](docs/build/03-forms.md)
 
 - [Setup](docs/SETUP.md) · [Quick start](docs/QUICKSTART.md) · [Limitations](docs/LIMITATIONS.md)
 - [Feature inventory](docs/FEATURE_INVENTORY.md) · [Quality tools](docs/QUALITY_TOOLS.md) · [Source verification](docs/SOURCE_VERIFICATION.md) · [Maintenance](docs/MAINTENANCE.md)

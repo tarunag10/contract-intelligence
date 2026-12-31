@@ -17,16 +17,44 @@ def w(name): return '{%s}%s' % (W, name)
 def read_doc(path):
     with ZipFile(path) as z:
         info = z.infolist()
-        if len({i.filename for i in info}) != len(info): raise ValueError('duplicate ZIP entries are unsupported')
+        if len(info) > 256 or any(i.flag_bits & 1 or i.compress_type not in (0, 8) for i in info):
+            raise ValueError('unsupported DOCX package size, compression or encryption')
+        if len({i.filename.casefold() for i in info}) != len(info): raise ValueError('duplicate ZIP entries are unsupported')
         if sum(i.file_size for i in info) > 20_000_000: raise ValueError('document exceeds uncompressed size limit')
         files = {i.filename: z.read(i) for i in info if not i.is_dir()}
     if D not in files: raise ValueError('not a supported DOCX package')
     banned = ('word/comments', 'word/footnotes', 'word/endnotes', 'word/embeddings/', 'word/media/', '_xmlsignatures/')
     if any(name.startswith(banned) for name in files): raise ValueError('comments, notes, media, embedded objects and signed files are unsupported')
+    # The direct file API must not copy active content or remote links even
+    # when identical in both controls. These checks also apply outside the UI.
+    for name, content in files.items():
+        if name == 'docProps/thumbnail.jpeg':
+            continue
+        if (not name.endswith(('.xml', '.rels')) or name.startswith('/') or '\\' in name
+                or '..' in name.split('/') or ':' in name):
+            raise ValueError('unsupported package part')
+        part = etree.fromstring(content, etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False))
+        if part.getroottree().docinfo.doctype:
+            raise ValueError('unsupported package document type')
+        if name.endswith('.rels') and any(
+            node.get('TargetMode', 'Internal') != 'Internal' or ':' in node.get('Target', '')
+            or '\\' in node.get('Target', '') or node.get('Target', '').startswith('/')
+            for node in part
+        ):
+            raise ValueError('External relationships are unsupported')
+    if b'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml' not in files.get('[Content_Types].xml', b''):
+        raise ValueError('unsupported package content type')
     root = etree.fromstring(files[D], etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False))
     body = root.find(w('body'))
     if body is None: raise ValueError('missing document body')
-    forbidden = ('ins','del','moveFrom','moveTo','rPrChange','pPrChange','sectPrChange','tblPrChange','trPrChange','tcPrChange','delText','instrText','fldChar','hyperlink','sdt','drawing','object','altChunk')
+    # Matching XML on both sides can still carry earlier table revisions.
+    # Reject them before assigning new revision IDs or rebuilding body runs.
+    forbidden = (
+        'ins', 'del', 'moveFrom', 'moveTo', 'rPrChange', 'pPrChange', 'sectPrChange',
+        'tblPrChange', 'trPrChange', 'tcPrChange', 'cellIns', 'cellDel', 'cellMerge',
+        'tblGridChange', 'tblPrExChange', 'delText', 'instrText', 'fldChar', 'hyperlink',
+        'sdt', 'drawing', 'object', 'altChunk',
+    )
     # Header and footer parts are preserved byte-for-byte and are not compared for edits.
     for name, content in files.items():
         if name.startswith(('word/header', 'word/footer')) and name.endswith('.xml'):
@@ -55,7 +83,35 @@ def read_doc(path):
     return files, root, paragraphs, parsed
 
 
-def redline_word(baseline, revised, output=None, author='Contract Intelligence'):
+def _opcodes(left, right, replacements):
+    if replacements is None:
+        if left == right:
+            # Still compare character styles and re-emit unchanged text.
+            yield 'equal', 0, len(left), 0, len(right)
+            return
+        yield from difflib.SequenceMatcher(None, left, right, autojunk=False).get_opcodes()
+        return
+    # Pin the diff to the caller's original text intervals. A whole-paragraph
+    # alignment could otherwise attribute an edit to a repeated neighbouring word.
+    i = k = 0
+    for start, stop, replacement in replacements:
+        if not i <= start < stop <= len(left) or not replacement:
+            raise ValueError('Invalid scoped Word edit')
+        new_start = k + start - i
+        new_stop = new_start + len(replacement)
+        if left[i:start] != right[k:new_start] or right[new_start:new_stop] != replacement:
+            raise ValueError('Unexpected change outside scoped Word edit')
+        yield 'equal', i, start, k, new_start
+        for op, a, b, c, d in difflib.SequenceMatcher(
+                None, left[start:stop], replacement, autojunk=False).get_opcodes():
+            yield op, start + a, start + b, new_start + c, new_start + d
+        i, k = stop, new_stop
+    if left[i:] != right[k:]:
+        raise ValueError('Unexpected change outside scoped Word edit')
+    yield 'equal', i, len(left), k, len(right)
+
+
+def redline_word(baseline, revised, output=None, author='Contract Intelligence', *, _scope=None):
     baseline, revised = map(Path, (baseline, revised))
     if output is not None:
         output = Path(output)
@@ -82,8 +138,10 @@ def redline_word(baseline, revised, output=None, author='Contract Intelligence')
     new_positions = {text:i for i,text in enumerate(new_text) if text and new_counts[text] == 1}
     if any(old_positions[text] != new_positions[text] for text in old_positions.keys() & new_positions.keys()):
         raise ValueError('moved paragraph alignment is unsupported')
-    # ponytail: fixed quadratic work budget; replace with a verified scalable diff for larger documents.
-    if sum(len(a) * len(b) for a,b in zip(old_text,new_text)) > 8_000_000:
+    # Exact matches take the linear path above. Keep the existing quadratic
+    # budget for changed text and explicitly scoped replacements.
+    if sum(len(a) * len(b) for i, (a, b) in enumerate(zip(old_text, new_text, strict=False))
+           if a != b or (_scope is not None and _scope.get(i))) > 8_000_000:
         raise ValueError('document exceeds comparison work limit')
     revision_id = 0
     timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -92,11 +150,11 @@ def redline_word(baseline, revised, output=None, author='Contract Intelligence')
         for text, signature, attrs, props in runs:
             chars.extend(text); styles.extend([(signature, attrs, props)] * len(text))
         return ''.join(chars), styles
-    for para, left_runs, right_runs in zip(paras, old_runs, new_runs):
+    for index, (para, left_runs, right_runs) in enumerate(zip(paras, old_runs, new_runs, strict=False)):
         left, left_styles = flatten(left_runs); right, right_styles = flatten(right_runs)
         # ponytail: bounded quadratic comparison; replace with a verified scalable diff for longer clauses.
         if max(len(left), len(right)) > 4000: raise ValueError('paragraph exceeds 4000 character comparison limit')
-        def emit(text, styles, tag=None):
+        def emit(text, styles, tag=None, para=para):
             nonlocal revision_id
             start = 0
             while start < len(text):
@@ -111,7 +169,8 @@ def redline_word(baseline, revised, output=None, author='Contract Intelligence')
                 node = etree.SubElement(run, w('delText') if tag == 'del' else w('t'))
                 node.set('{%s}space' % XML, 'preserve'); node.text = text[start:end]
                 start = end
-        for op, i, j, k, l in difflib.SequenceMatcher(None, left, right, autojunk=False).get_opcodes():
+        edits = None if _scope is None else _scope.get(index, [])
+        for op, i, j, k, l in _opcodes(left, right, edits):
             if op == 'equal':
                 if [x[0] for x in left_styles[i:j]] != [x[0] for x in right_styles[k:l]]:
                     raise ValueError('formatting changes in unchanged text are unsupported')

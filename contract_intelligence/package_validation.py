@@ -140,7 +140,18 @@ def _version(root: Path) -> str:
             return data["version"]
     except (OSError, ValueError):
         pass
-    return "0.0.0"
+    try:
+        from importlib.metadata import PackageNotFoundError, version as installed_version
+
+        return installed_version("contract-intelligence-skill")
+    except (ImportError, PackageNotFoundError, ValueError):
+        return "0.0.0"
+
+
+def package_version(root: str | Path | None = None) -> str:
+    """Return the package version reported by pyproject, plugin metadata or the wheel."""
+    root_path = Path(root).resolve() if root is not None else Path(__file__).resolve().parent.parent
+    return _version(root_path)
 
 
 def _load(root: Path, rel: str, errors: list[str]) -> Any:

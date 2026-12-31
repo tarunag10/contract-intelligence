@@ -1,0 +1,14 @@
+{
+  "action": "render",
+  "form_id": "PRE-02",
+  "answers": {
+    "start": "2027-01-01",
+    "customer": "Northstar Sample Customer",
+    "supplier": "Lantern Sample Supplier",
+    "end": "2027-12-31",
+    "purpose": "evaluation of the sample hosting proposal",
+    "years": 3,
+    "law": "England and Wales",
+    "forum": "the courts of England and Wales"
+  }
+}

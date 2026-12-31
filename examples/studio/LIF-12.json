@@ -1,0 +1,14 @@
+{
+  "action": "render",
+  "form_id": "LIF-12",
+  "answers": {
+    "start": "2027-01-01",
+    "customer": "Northstar Sample Customer",
+    "supplier": "Lantern Sample Supplier",
+    "parent": "Sample services agreement v1 dated 1 January 2027",
+    "handover": 30,
+    "data": "sample event identifiers and timestamps",
+    "format": "UTF-8 CSV under sample schema 3",
+    "target": "Customer-controlled sample storage location"
+  }
+}
