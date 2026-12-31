@@ -245,6 +245,214 @@ class NdaWorkflowTests(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertFalse(not_created.exists())
 
+    def test_rereview_carries_unchanged_decisions_and_reopens_changed_clause(self):
+        before = hashes(NDA)
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            first = base / "run1"
+            code, _, stderr = run_cli(["nda-workflow", str(INPUT), str(first)])
+            self.assertEqual(code, 0, stderr)
+            payload = json.loads((first / "review-payload.json").read_text(encoding="utf-8"))
+            rec1 = review_ui.apply_review_decision(
+                payload, "I1", "approve_draft", note="Draft wording noted for review.", reviewer="fictional reviewer"
+            )
+            rec2 = review_ui.apply_review_decision(
+                payload, "I2", "needs_more_facts", note="Check backup rotation.", reviewer="fictional reviewer"
+            )
+            rec1_path = base / "record-1.json"
+            rec2_path = base / "record-2.json"
+            review_ui.write_review_record(rec1_path, rec1)
+            review_ui.write_review_record(rec2_path, rec2)
+            rereview_input = NDA / "workflow-input-rereview.json"
+            second = base / "run2"
+            argv_second = [
+                "nda-workflow", str(rereview_input), str(second),
+                "--previous-run", str(first),
+                "--review-record", str(rec1_path),
+                "--review-record", str(rec2_path),
+            ]
+            code, stdout, stderr = run_cli(argv_second)
+            self.assertEqual(code, 0, stderr)
+            summary = json.loads(stdout)
+            self.assertEqual(summary["status"], "DRAFT_FOR_SOLICITOR_REVIEW")
+            self.assertEqual(summary["counts"]["prior_issues"], 2)
+            self.assertEqual(summary["counts"]["carried_forward_issues"], 1)
+            self.assertEqual(summary["counts"]["reopened_issues"], 1)
+            self.assertEqual(summary["counts"]["carried_forward_decisions"], 1)
+            self.assertEqual(summary["counts"]["reopened_decisions"], 1)
+            self.assertEqual(summary["counts"]["supplied_issues"], 1)
+            self.assertEqual(summary["counts"]["verified_draft_edits"], 1)
+            self.assertEqual(summary["counts"]["comparison_changes"], 1)
+            self.assertEqual(summary["unresolved_decisions"], 2)
+            self.assertEqual(summary["computed_blocker_count"], 0)
+            self.assertTrue(summary["rereview"]["enabled"])
+            self.assertEqual(summary["rereview"]["output_file"], "rereview.json")
+            self.assertIn("rereview.json", {p.name for p in second.iterdir()})
+            self.assertEqual(second.stat().st_mode & 0o777, 0o700)
+            for path in second.iterdir():
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600, path.name)
+
+            rereview = json.loads((second / "rereview.json").read_text(encoding="utf-8"))
+            self.assertEqual(rereview["record_type"], "contract-intelligence-nda-workflow-rereview")
+            self.assertTrue(rereview["lineage"]["baseline_matches_previous_proposed"])
+            self.assertEqual(rereview["previous_run"]["proposed_document_id"], "D2")
+            self.assertEqual(rereview["counts"], {
+                "prior_issues": 2,
+                "carried_forward_issues": 1,
+                "reopened_issues": 1,
+                "review_decisions": 2,
+                "carried_forward_decisions": 1,
+                "reopened_decisions": 1,
+            })
+            audit = {item["issue_id"]: item for item in rereview["issues"]}
+            self.assertEqual(audit["I1"]["status"], "carried_forward")
+            self.assertFalse(audit["I1"]["reopened"])
+            self.assertIn("clause_unchanged_and_evidence_matches", audit["I1"]["reasons"])
+            self.assertEqual(audit["I1"]["clause_check"]["status"], "unchanged")
+            self.assertEqual(audit["I1"]["decision"]["decision"], "approve_draft")
+            self.assertEqual(audit["I1"]["decision"]["status"], "carried_forward")
+            self.assertEqual(audit["I2"]["status"], "reopened")
+            self.assertTrue(audit["I2"]["reopened"])
+            self.assertIn("clause_changed", audit["I2"]["reasons"])
+            self.assertEqual(audit["I2"]["clause_check"]["status"], "changed")
+            self.assertEqual(audit["I2"]["decision"]["decision"], "needs_more_facts")
+            self.assertEqual(audit["I2"]["decision"]["status"], "reopened_requires_review")
+
+            register = json.loads((second / "issue-register.json").read_text(encoding="utf-8"))
+            self.assertEqual([issue["id"] for issue in register["issues"]], ["I1", "I2", "I3"])
+            by_id = {issue["id"]: issue for issue in register["issues"]}
+            self.assertTrue(by_id["I1"]["carried_from_previous_run"])
+            self.assertTrue(by_id["I1"]["computed_quote_check"]["reused_from_previous_run"])
+            self.assertEqual(by_id["I1"]["rereview"]["status"], "carried_forward")
+            self.assertEqual(by_id["I2"]["rereview"]["status"], "reopened")
+            self.assertEqual(by_id["I3"]["rereview"]["status"], "new_in_this_run")
+            self.assertFalse(by_id["I3"].get("carried_from_previous_run", False))
+
+            decisions = json.loads((second / "unresolved-decisions.json").read_text(encoding="utf-8"))
+            self.assertEqual(decisions["counts"], {"total": 2, "unresolved": 2})
+            kinds = [item["kind"] for item in decisions["decisions"]]
+            self.assertEqual(kinds, ["recipient_decision", "reopened_review_decision"])
+            reopened_decision = next(item for item in decisions["decisions"] if item["kind"] == "reopened_review_decision")
+            self.assertEqual(reopened_decision["issue_id"], "I2")
+            self.assertEqual(reopened_decision["status"], "reopened_requires_review")
+
+            handover = json.loads((second / "handover.json").read_text(encoding="utf-8"))
+            self.assertTrue(handover["rereview"]["enabled"])
+            self.assertEqual(handover["rereview"]["output_file"], "rereview.json")
+            self.assertEqual(handover["rereview"]["counts"], rereview["counts"])
+            self.assertIn("rereview.json", handover["outputs"])
+            self.assertTrue(any("Re-review earlier draft decision" in action["action"] for action in handover["next_actions"]))
+            handover_md = (second / "handover.md").read_text(encoding="utf-8")
+            self.assertIn("## Re-review", handover_md)
+            self.assertIn("Re-review: `reopened`", handover_md)
+            self.assertIn("Re-review: `carried_forward`", handover_md)
+
+            report_payload = json.loads((second / "review-payload.json").read_text(encoding="utf-8"))
+            self.assertEqual([item["id"] for item in report_payload["findings"]], ["I1", "I2", "I3"])
+            self.assertTrue(handover["source_hash_check"]["unchanged_after_run"])
+
+            third = base / "run3"
+            argv_third = [
+                "nda-workflow", str(rereview_input), str(third),
+                "--previous-run", str(first),
+                "--review-record", str(rec1_path),
+                "--review-record", str(rec2_path),
+            ]
+            code, _, stderr = run_cli(argv_third)
+            self.assertEqual(code, 0, stderr)
+            self.assertEqual({p.name for p in second.iterdir()}, {p.name for p in third.iterdir()})
+            for path in sorted(second.iterdir()):
+                self.assertEqual(path.read_bytes(), (third / path.name).read_bytes(), path.name)
+        self.assertEqual(hashes(NDA), before, "re-review must not modify source fixture files")
+
+    def test_rereview_blocks_on_lineage_mismatch_conflicts_and_invalid_records(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            first = base / "run1"
+            code, _, stderr = run_cli(["nda-workflow", str(INPUT), str(first)])
+            self.assertEqual(code, 0, stderr)
+
+            copy = base / "nda-copy"
+            shutil.copytree(NDA, copy)
+            manifest = json.loads((copy / "workflow-input-rereview.json").read_text(encoding="utf-8"))
+            old_source = copy / "old-baseline.txt"
+            old_source.write_text((copy / "nda-v1.txt").read_text(encoding="utf-8"), encoding="utf-8")
+            old_hash = hashlib.sha256(old_source.read_bytes()).hexdigest()
+            for doc in manifest["documents"]:
+                if doc["id"] == "D2":
+                    doc["path"] = "old-baseline.txt"
+                    doc["expected_sha256"] = old_hash
+            (copy / "workflow-input-rereview.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+            mismatch_out = base / "mismatch-out"
+            code, stdout, stderr = run_cli([
+                "nda-workflow", str(copy / "workflow-input-rereview.json"), str(mismatch_out),
+                "--previous-run", str(first),
+            ])
+            self.assertEqual(code, 1, stderr)
+            self.assertEqual(json.loads(stdout)["status"], "BLOCKED_OR_PROVISIONAL")
+            handover = json.loads((mismatch_out / "handover.json").read_text(encoding="utf-8"))
+            codes = [item["code"] for item in handover["blockers"]]
+            self.assertIn("rereview_lineage_mismatch", codes)
+            rereview = json.loads((mismatch_out / "rereview.json").read_text(encoding="utf-8"))
+            self.assertFalse(rereview["lineage"]["baseline_matches_previous_proposed"])
+
+            payload = json.loads((first / "review-payload.json").read_text(encoding="utf-8"))
+            approve = review_ui.apply_review_decision(payload, "I1", "approve_draft", reviewer="fictional reviewer")
+            reject = review_ui.apply_review_decision(payload, "I1", "reject", note="Reject this wording.", reviewer="fictional reviewer")
+            approve_path = base / "approve.json"
+            reject_path = base / "reject.json"
+            review_ui.write_review_record(approve_path, approve)
+            review_ui.write_review_record(reject_path, reject)
+            conflict_out = base / "conflict-out"
+            code, stdout, stderr = run_cli([
+                "nda-workflow", str(NDA / "workflow-input-rereview.json"), str(conflict_out),
+                "--previous-run", str(first),
+                "--review-record", str(approve_path),
+                "--review-record", str(reject_path),
+            ])
+            self.assertEqual(code, 1, stderr)
+            self.assertEqual(json.loads(stdout)["status"], "BLOCKED_OR_PROVISIONAL")
+            handover = json.loads((conflict_out / "handover.json").read_text(encoding="utf-8"))
+            self.assertIn("conflicting_review_decisions", [item["code"] for item in handover["blockers"]])
+            rereview = json.loads((conflict_out / "rereview.json").read_text(encoding="utf-8"))
+            audit = {item["issue_id"]: item for item in rereview["issues"]}
+            self.assertEqual(audit["I1"]["decision"]["status"], "conflict_requires_review")
+            self.assertEqual(audit["I1"]["decision"]["conflicting_decisions"], ["approve_draft", "reject"])
+
+            no_previous_out = base / "no-previous"
+            code, _, stderr = run_cli([
+                "nda-workflow", str(NDA / "workflow-input-rereview.json"), str(no_previous_out),
+                "--review-record", str(approve_path),
+            ])
+            self.assertEqual(code, 2)
+            self.assertIn("review records require a previous run", stderr)
+            self.assertFalse(no_previous_out.exists())
+
+            duplicate_copy = base / "duplicate-id"
+            shutil.copytree(NDA, duplicate_copy)
+            brief = json.loads((duplicate_copy / "recipient-brief-v3.json").read_text(encoding="utf-8"))
+            brief["issues"][0]["id"] = "I1"
+            brief["changes"][0]["issue_id"] = "I1"
+            brief["decisions"][0]["issue_id"] = "I1"
+            (duplicate_copy / "recipient-brief-v3.json").write_text(json.dumps(brief, indent=2), encoding="utf-8")
+            duplicate_out = base / "duplicate-out"
+            code, _, stderr = run_cli([
+                "nda-workflow", str(duplicate_copy / "workflow-input-rereview.json"), str(duplicate_out),
+                "--previous-run", str(first),
+            ])
+            self.assertEqual(code, 2)
+            self.assertIn("reuses previous issue id", stderr)
+            self.assertFalse(duplicate_out.exists())
+
+            missing_previous_out = base / "missing-previous"
+            code, _, stderr = run_cli([
+                "nda-workflow", str(NDA / "workflow-input-rereview.json"), str(missing_previous_out),
+                "--previous-run", str(base / "does-not-exist"),
+            ])
+            self.assertEqual(code, 2)
+            self.assertIn("previous run directory does not exist", stderr)
+            self.assertFalse(missing_previous_out.exists())
+
     def test_cli_help_lists_nda_workflow(self):
         stdout = io.StringIO()
         with contextlib.redirect_stdout(stdout):

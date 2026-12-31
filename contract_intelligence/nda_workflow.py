@@ -26,7 +26,7 @@ from .extract import extract_document
 from .issue_precedence import resolve_issues
 from .quote_verifier import verify_quotes
 from .report_export import export_report
-from .review_ui import build_review_html
+from .review_ui import DECISIONS, build_review_html
 from .validation import load_json_file_strict
 
 DRAFT_FLAGS = {
@@ -63,6 +63,11 @@ LIMITATIONS = (
     "The completeness and reference checks are keyword and text checks only.",
     "Supplied recipient and discloser analysis remains unverified negotiation material.",
     "Current law must be checked at point of use and a qualified solicitor remains responsible.",
+)
+REREVIEW_LIMITATIONS = (
+    "Reopening depends only on exact clause text and exact quote or linked wording presence; it is not a legal assessment.",
+    "Carried-forward review decisions remain draft-only and are never treated as approval to sign, send or rely on wording.",
+    "Only supplied previous-run issues and local review records are carried forward; no decision is approved or taken.",
 )
 
 
@@ -486,6 +491,302 @@ def _verify_draft_edits(
     return results, blockers, bool(unintended_match)
 
 
+def _extract_clause_block(text: str | None, locator: str) -> dict[str, Any]:
+    match = re.search(r"\bclause\s+(\d+(?:\.\d+)*)", locator, re.IGNORECASE)
+    if match is None:
+        return {"status": "no_clause_locator", "clause": None, "text": None}
+    number = match.group(1)
+    if not isinstance(text, str):
+        return {"status": "unavailable", "clause": number, "text": None}
+    block: list[str] = []
+    collecting = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        clause_line = re.match(r"^(\d+(?:\.\d+)*)\s+\S", stripped)
+        if collecting:
+            if clause_line or not stripped:
+                break
+            block.append(stripped)
+        elif clause_line and clause_line.group(1) == number:
+            collecting = True
+            block.append(stripped)
+    if not block:
+        return {"status": "not_found", "clause": number, "text": None}
+    return {"status": "found", "clause": number, "text": "\n".join(block)}
+
+
+def _load_previous_run(previous_run: str | Path) -> dict[str, Any]:
+    directory = Path(previous_run)
+    if not directory.is_dir():
+        raise ValueError(f"previous run directory does not exist: {directory}")
+    handover_path = directory / "handover.json"
+    handover_bytes = handover_path.read_bytes() if handover_path.is_file() else None
+    handover = _load_json_bounded(handover_path, "previous run handover")
+    if not isinstance(handover, dict):
+        raise ValueError("previous run handover must be a JSON object")
+    if handover.get("record_type") != "contract-intelligence-nda-workflow-handover":
+        raise ValueError("previous run handover has an unexpected record_type")
+    if handover.get("schema_version") != 1:
+        raise ValueError("previous run handover has an unsupported schema_version")
+    if handover.get("external_action_authorised") is not False or handover.get("human_approval_required") is not True:
+        raise ValueError("previous run handover flags are invalid")
+    draft_edits_doc = _load_json_bounded(directory / "draft-edits.json", "previous run draft edits")
+    if not isinstance(draft_edits_doc, dict):
+        raise ValueError("previous run draft-edits.json must be a JSON object")
+    for key in ("issues", "draft_edits", "unresolved_decisions"):
+        if not isinstance(handover.get(key), list):
+            raise ValueError(f"previous run handover {key} must be a list")
+    previous_ids: set[str] = set()
+    for issue in handover["issues"]:
+        if not isinstance(issue, dict) or not _is_nonempty_str(issue.get("id")):
+            raise ValueError("previous run handover contains an invalid issue")
+        if issue["id"] in previous_ids:
+            raise ValueError(f"previous run handover contains duplicate issue id: {issue['id']}")
+        previous_ids.add(issue["id"])
+    previous_proposed_id = draft_edits_doc.get("proposed_document_id")
+    previous_baseline_id = draft_edits_doc.get("baseline_document_id")
+    if not _is_nonempty_str(previous_proposed_id) or not _is_nonempty_str(previous_baseline_id):
+        raise ValueError("previous run draft-edits.json is missing document identifiers")
+    source_check = handover.get("source_hash_check")
+    if not isinstance(source_check, dict) or not isinstance(source_check.get("documents"), list):
+        raise ValueError("previous run handover is missing source hash records")
+    docs_by_id = {
+        item.get("document_id"): item
+        for item in source_check["documents"]
+        if isinstance(item, dict) and isinstance(item.get("document_id"), str)
+    }
+    previous_proposed = docs_by_id.get(previous_proposed_id)
+    if not isinstance(previous_proposed, dict):
+        raise ValueError("previous run handover is missing the proposed document hash")
+    proposed_sha = previous_proposed.get("before_sha256") or previous_proposed.get("after_sha256")
+    if not _is_sha256(proposed_sha):
+        raise ValueError("previous run handover has an invalid proposed document hash")
+    return {
+        "handover": handover,
+        "handover_sha256": _sha256_bytes(handover_bytes) if handover_bytes is not None else None,
+        "matter_id": handover.get("matter_id"),
+        "status": handover.get("status"),
+        "baseline_document_id": previous_baseline_id,
+        "proposed_document_id": previous_proposed_id,
+        "proposed_sha256": proposed_sha,
+        "issues": handover["issues"],
+        "draft_edits": handover["draft_edits"],
+        "unresolved_decisions": handover["unresolved_decisions"],
+    }
+
+
+def _load_review_records(
+    paths: list[Path],
+    matter_id: str,
+    previous_issue_ids: set[str],
+    blockers: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for path in paths:
+        record = _load_json_bounded(path, "review record")
+        if not isinstance(record, dict):
+            raise ValueError(f"review record must be a JSON object: {path.name}")
+        if record.get("record_type") != "contract-intelligence-draft-review-record":
+            raise ValueError(f"review record has an unexpected record_type: {path.name}")
+        if record.get("external_action_authorised") is not False or record.get("human_approval_required") is not True:
+            raise ValueError(f"review record flags are invalid: {path.name}")
+        decision = record.get("decision")
+        if not isinstance(decision, str) or decision not in DECISIONS:
+            raise ValueError(f"review record decision is invalid: {path.name}")
+        finding_id = record.get("finding_id")
+        if not isinstance(finding_id, str) or not finding_id.strip():
+            raise ValueError(f"review record finding_id is invalid: {path.name}")
+        finding_id = finding_id.strip()
+        note = record.get("note", "")
+        if not isinstance(note, str):
+            raise ValueError(f"review record note must be a string: {path.name}")
+        reviewer = record.get("reviewer")
+        if reviewer is not None and not _is_nonempty_str(reviewer):
+            raise ValueError(f"review record reviewer must be null or a non-empty string: {path.name}")
+        entry = {
+            "finding_id": finding_id,
+            "decision": decision,
+            "note": note,
+            "reviewer": reviewer,
+            "source_file": path.name,
+            "record_matter_id": record.get("matter_id"),
+            "origin": SUPPLIED_ORIGIN,
+        }
+        if record.get("matter_id") != matter_id:
+            blockers.append(
+                {
+                    "code": "review_record_matter_mismatch",
+                    "issue_id": finding_id,
+                    "message": f"Review record {path.name} belongs to a different matter and was not carried forward.",
+                }
+            )
+            continue
+        if finding_id not in previous_issue_ids:
+            blockers.append(
+                {
+                    "code": "review_record_unknown_finding",
+                    "issue_id": finding_id,
+                    "message": f"Review record {path.name} refers to a finding that is not in the previous run issues.",
+                }
+            )
+            continue
+        grouped.setdefault(finding_id, []).append(entry)
+    decisions_by_issue: dict[str, dict[str, Any]] = {}
+    for finding_id, entries in grouped.items():
+        distinct = sorted({entry["decision"] for entry in entries})
+        if len(distinct) > 1:
+            blockers.append(
+                {
+                    "code": "conflicting_review_decisions",
+                    "issue_id": finding_id,
+                    "message": (
+                        f"Review records for issue {finding_id} conflict: {', '.join(distinct)}. "
+                        "They require fresh human review."
+                    ),
+                }
+            )
+            decisions_by_issue[finding_id] = {
+                "finding_id": finding_id,
+                "decision": None,
+                "conflict": True,
+                "conflicting_decisions": distinct,
+                "records": entries,
+                "reviewer": None,
+                "note": "",
+                "source_file": ", ".join(entry["source_file"] for entry in entries),
+                "origin": SUPPLIED_ORIGIN,
+            }
+        else:
+            chosen = entries[-1]
+            decisions_by_issue[finding_id] = {
+                "finding_id": finding_id,
+                "decision": chosen["decision"],
+                "conflict": False,
+                "conflicting_decisions": [],
+                "records": entries,
+                "record_count": len(entries),
+                "reviewer": chosen["reviewer"],
+                "note": chosen["note"],
+                "source_file": chosen["source_file"],
+                "origin": SUPPLIED_ORIGIN,
+            }
+    return [entry for entries in grouped.values() for entry in entries], decisions_by_issue
+
+
+def _evaluate_previous_issue(
+    issue: dict[str, Any],
+    previous_changes: list[dict[str, Any]],
+    baseline_text: str | None,
+    proposed_text: str | None,
+    decisions_by_issue: dict[str, dict[str, Any]],
+) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    locator = str(issue.get("locator") or "")
+    baseline_clause = _extract_clause_block(baseline_text, locator)
+    proposed_clause = _extract_clause_block(proposed_text, locator)
+    reasons: list[str] = []
+    reopened = False
+    clause_check = {
+        "locator": locator,
+        "clause": baseline_clause.get("clause") or proposed_clause.get("clause"),
+        "baseline_status": baseline_clause["status"],
+        "proposed_status": proposed_clause["status"],
+        "status": "unavailable",
+    }
+    if baseline_text is None or proposed_text is None:
+        reopened = True
+        reasons.append("current_version_unavailable")
+    elif baseline_clause["status"] == "no_clause_locator":
+        clause_check["status"] = "no_clause_locator"
+    elif baseline_clause["status"] != "found" or proposed_clause["status"] != "found":
+        clause_check["status"] = "not_found"
+        reopened = True
+        reasons.append("clause_not_located")
+    elif baseline_clause["text"] != proposed_clause["text"]:
+        clause_check["status"] = "changed"
+        reopened = True
+        reasons.append("clause_changed")
+    else:
+        clause_check["status"] = "unchanged"
+    linked = next((change for change in previous_changes if change.get("issue_id") == issue.get("id")), None)
+    checked_field: str | None = None
+    occurrences: int | None = None
+    if baseline_text is not None:
+        if linked is not None:
+            checked_field = "linked_change_proposed_wording"
+            needle = linked.get("proposed")
+        else:
+            checked_field = "quote"
+            needle = issue.get("quote")
+        if isinstance(needle, str) and needle:
+            occurrences = baseline_text.count(needle)
+            if occurrences != 1:
+                reopened = True
+                reasons.append(
+                    "linked_change_wording_missing_or_ambiguous"
+                    if linked is not None
+                    else "quote_missing_or_ambiguous_in_new_baseline"
+                )
+        else:
+            reopened = True
+            reasons.append("evidence_text_unavailable")
+    if not reopened:
+        if clause_check["status"] == "unchanged":
+            reasons.append("clause_unchanged_and_evidence_matches")
+        elif linked is not None:
+            reasons.append("linked_change_present_in_new_baseline")
+        else:
+            reasons.append("quote_present_in_new_baseline")
+    decision = decisions_by_issue.get(str(issue.get("id")))
+    decision_entry: dict[str, Any] | None = None
+    if decision is not None:
+        decision_entry = {
+            "finding_id": decision["finding_id"],
+            "decision": decision.get("decision"),
+            "reviewer": decision.get("reviewer"),
+            "note": decision.get("note", ""),
+            "source_file": decision.get("source_file"),
+            "record_count": decision.get("record_count", len(decision.get("records", []))),
+            "origin": SUPPLIED_ORIGIN,
+        }
+        if decision.get("conflict"):
+            decision_entry.update(
+                {
+                    "status": "conflict_requires_review",
+                    "conflicting_decisions": decision.get("conflicting_decisions", []),
+                    "reason": "conflicting_review_records",
+                }
+            )
+        elif reopened:
+            decision_entry.update(
+                {
+                    "status": "reopened_requires_review",
+                    "reason": "issue_reopened",
+                    "issue_reasons": list(reasons),
+                }
+            )
+        else:
+            decision_entry.update(
+                {"status": "carried_forward", "reason": "clause_unchanged_and_evidence_matches"}
+            )
+    audit = {
+        "issue_id": issue.get("id"),
+        "key": issue.get("key"),
+        "locator": locator,
+        "previous_document_id": issue.get("document_id"),
+        "origin": SUPPLIED_ORIGIN,
+        "status": "reopened" if reopened else "carried_forward",
+        "reopened": reopened,
+        "reasons": reasons,
+        "clause_check": clause_check,
+        "evidence_check": {
+            "checked": checked_field,
+            "occurrences_in_new_baseline": occurrences,
+        },
+        "decision": decision_entry,
+    }
+    return audit, decision_entry
+
+
 def _blocker_findings(blockers: list[dict[str, Any]]) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     missing_codes = {
@@ -531,6 +832,26 @@ def _handover_markdown(handover: dict[str, Any]) -> str:
         f"- Supplied analysis: `{handover['supplied_analysis_origin']}`",
         f"- Computed checks: `{handover['computed_checks_origin']}`",
         "",
+    ]
+    raw_rereview = handover.get("rereview")
+    rereview: dict[str, Any] = raw_rereview if isinstance(raw_rereview, dict) else {}
+    if rereview.get("enabled"):
+        raw_counts = rereview.get("counts")
+        raw_lineage = rereview.get("lineage")
+        rc: dict[str, Any] = raw_counts if isinstance(raw_counts, dict) else {}
+        lineage: dict[str, Any] = raw_lineage if isinstance(raw_lineage, dict) else {}
+        lines += [
+            "## Re-review",
+            "",
+            f"- Prior issues carried forward: {rc.get('carried_forward_issues', 0)}",
+            f"- Prior issues reopened: {rc.get('reopened_issues', 0)}",
+            f"- Review decisions carried forward: {rc.get('carried_forward_decisions', 0)}",
+            f"- Review decisions reopened: {rc.get('reopened_decisions', 0)}",
+            f"- Baseline matches previous proposed version: {str(lineage.get('baseline_matches_previous_proposed')).lower()}",
+            "- Carried-forward decisions remain draft-only. Reopened items need fresh human review.",
+            "",
+        ]
+    lines += [
         "## Blockers",
         "",
     ]
@@ -542,9 +863,12 @@ def _handover_markdown(handover: dict[str, Any]) -> str:
     lines += ["", "## Supplied issues", ""]
     if handover["issues"]:
         for issue in handover["issues"]:
+            rereview_note = ""
+            if isinstance(issue.get("rereview"), dict):
+                rereview_note = f" Re-review: `{issue['rereview'].get('status')}`."
             lines.append(
                 f"- **{issue['id']}** ({issue['key']}, {', '.join(issue['risk_levels'])}) at {issue['document_id']} {issue['locator']}: "
-                f"{issue['summary']} Quote check: `{issue['computed_quote_check']['status']}`."
+                f"{issue['summary']} Quote check: `{issue['computed_quote_check']['status']}`.{rereview_note}"
             )
     else:
         lines.append("- None supplied.")
@@ -591,6 +915,8 @@ def run_nda_workflow(
     *,
     fmt: str = "md",
     source_root: str | Path | None = None,
+    previous_run: str | Path | None = None,
+    review_records: list[str | Path] | None = None,
 ) -> dict[str, Any]:
     """Run the complete fictional NDA proof-of-work workflow."""
     fmt_key = fmt.strip().lower() if isinstance(fmt, str) else ""
@@ -615,6 +941,11 @@ def run_nda_workflow(
         _load_json_bounded(counter_path, "discloser counterproposal"),
         {issue["id"] for issue in recipient_brief["issues"]},
     )
+    review_record_paths = [Path(item) for item in (review_records or [])]
+    if review_record_paths and previous_run is None:
+        raise ValueError("review records require a previous run")
+    previous = _load_previous_run(previous_run) if previous_run is not None else None
+    rereview_enabled = previous is not None
 
     inventory, documents, blockers = _extract_documents(payload, root)
     available_roles = {doc["role"] for doc in inventory if doc["state"] == "available"}
@@ -645,6 +976,106 @@ def run_nda_workflow(
                 "message": f"Proposed agreement {proposed_id} is unavailable for comparison and edit checks.",
             }
         )
+
+    previous_usable = False
+    lineage_match: bool | None = None
+    rereview_issues: list[dict[str, Any]] = []
+    rereview_decisions: list[dict[str, Any]] = []
+    prior_issue_entries: list[dict[str, Any]] = []
+    decisions_by_issue: dict[str, dict[str, Any]] = {}
+    baseline_text = documents.get(baseline_id, {}).get("text") if isinstance(documents.get(baseline_id), dict) else None
+    proposed_text = documents.get(proposed_id, {}).get("text") if isinstance(documents.get(proposed_id), dict) else None
+    baseline_actual_sha = (
+        next((item.get("actual_sha256") for item in inventory if item.get("document_id") == baseline_id), None)
+    )
+    if previous is not None:
+        if previous["matter_id"] != payload["matter_id"]:
+            blockers.append(
+                {
+                    "code": "previous_run_matter_mismatch",
+                    "message": "The previous run handover belongs to a different matter and was not merged.",
+                }
+            )
+        else:
+            previous_usable = True
+            previous_ids = {str(item["id"]) for item in previous["issues"]}
+            current_ids = {str(item["id"]) for item in recipient_brief["issues"]}
+            clash = sorted(previous_ids & current_ids)
+            if clash:
+                raise ValueError(
+                    "current analysis reuses previous issue id(s): " + ", ".join(clash)
+                    + ". Use new issue ids for revised or new issues."
+                )
+            lineage_match = baseline_actual_sha == previous["proposed_sha256"]
+            if not lineage_match:
+                blockers.append(
+                    {
+                        "code": "rereview_lineage_mismatch",
+                        "message": (
+                            "The current baseline document hash does not match the previous run proposed document hash. "
+                            "Re-review lineage is not established."
+                        ),
+                    }
+                )
+            _records, decisions_by_issue = _load_review_records(
+                review_record_paths,
+                payload["matter_id"],
+                previous_ids,
+                blockers,
+            )
+            previous_changes = [item for item in previous["draft_edits"] if isinstance(item, dict)]
+            for previous_issue in previous["issues"]:
+                audit, decision_entry = _evaluate_previous_issue(
+                    previous_issue,
+                    previous_changes,
+                    baseline_text if isinstance(baseline_text, str) else None,
+                    proposed_text if isinstance(proposed_text, str) else None,
+                    decisions_by_issue,
+                )
+                rereview_issues.append(audit)
+                if decision_entry is not None:
+                    rereview_decisions.append(
+                        {
+                            "issue_id": previous_issue["id"],
+                            "locator": audit["locator"],
+                            "issue_reasons": list(audit["reasons"]),
+                            **decision_entry,
+                        }
+                    )
+                previous_quote_check = previous_issue.get("computed_quote_check")
+                if not isinstance(previous_quote_check, dict):
+                    previous_quote_check = {
+                        "status": "not_computed",
+                        "reason": "Previous run did not include a quote check result.",
+                        "origin": COMPUTED_ORIGIN,
+                    }
+                prior_issue_entries.append(
+                    {
+                        "id": previous_issue.get("id"),
+                        "origin": SUPPLIED_ORIGIN,
+                        "source_file": "previous run",
+                        "carried_from_previous_run": True,
+                        "key": previous_issue.get("key"),
+                        "document_id": previous_issue.get("document_id"),
+                        "locator": previous_issue.get("locator"),
+                        "quote": previous_issue.get("quote"),
+                        "risk_levels": previous_issue.get("risk_levels", []),
+                        "status": previous_issue.get("status"),
+                        "summary": previous_issue.get("summary"),
+                        "rationale": previous_issue.get("rationale"),
+                        "exposed_party": previous_issue.get("exposed_party"),
+                        "owner": previous_issue.get("owner"),
+                        "change_id": previous_issue.get("change_id"),
+                        "supplied_analysis_unverified": True,
+                        "computed_quote_check": {
+                            **previous_quote_check,
+                            "origin": COMPUTED_ORIGIN,
+                            "reused_from_previous_run": True,
+                        },
+                        "rereview": audit,
+                        "human_review_required": True,
+                    }
+                )
 
     issues = recipient_brief["issues"]
     changes = recipient_brief["changes"]
@@ -831,6 +1262,28 @@ def run_nda_workflow(
                 "unresolved": unresolved,
             }
         )
+    for issue_audit in rereview_issues:
+        decision_entry = issue_audit.get("decision")
+        if not isinstance(decision_entry, dict):
+            continue
+        if decision_entry.get("status") not in ("reopened_requires_review", "conflict_requires_review"):
+            continue
+        unresolved_decisions.append(
+            {
+                "id": f"RR-{decision_entry['finding_id']}",
+                "kind": "reopened_review_decision",
+                "origin": SUPPLIED_ORIGIN,
+                "source_file": decision_entry.get("source_file"),
+                "issue_id": decision_entry["finding_id"],
+                "owner": decision_entry.get("reviewer"),
+                "status": decision_entry["status"],
+                "decision": decision_entry.get("decision"),
+                "note": decision_entry.get("note", ""),
+                "reviewer": decision_entry.get("reviewer"),
+                "reasons": list(issue_audit["reasons"]),
+                "unresolved": True,
+            }
+        )
     unresolved_count = sum(1 for item in unresolved_decisions if item["unresolved"])
     next_actions: list[dict[str, Any]] = []
     seen_actions: set[tuple[Any, ...]] = set()
@@ -853,6 +1306,12 @@ def run_nda_workflow(
         if item["kind"] == "recipient_decision":
             text = f"Review supplied decision {item['id']} for issue {item['issue_id']} before relying on draft wording."
             decision_key = ("decision", item["id"])
+        elif item["kind"] == "reopened_review_decision":
+            text = (
+                f"Re-review earlier draft decision {item.get('decision') or 'conflict'} on issue {item['issue_id']} "
+                "because its clause or evidence changed."
+            )
+            decision_key = ("reopened-review-decision", item["id"])
         else:
             text = f"Review discloser counterproposal {item['id']} on issue {item['issue_id']}."
             decision_key = ("counterproposal", item["id"])
@@ -896,8 +1355,10 @@ def run_nda_workflow(
                 "supplied_analysis_unverified": True,
                 "computed_quote_check": quote_check,
                 "human_review_required": True,
+                **({"rereview": {"status": "new_in_this_run", "reopened": False, "reasons": ["new_in_this_run"], "decision": None}} if rereview_enabled else {}),
             }
         )
+    all_issue_register_entries = prior_issue_entries + issue_register_entries
     blocker_findings = _blocker_findings(blockers)
     readiness = "BLOCKED_OR_PROVISIONAL" if blockers else "DRAFT_FOR_SOLICITOR_REVIEW"
     report_findings = [
@@ -919,7 +1380,7 @@ def run_nda_workflow(
             "origin": item["origin"],
             "source_file": item["source_file"],
         }
-        for item in issue_register_entries
+        for item in all_issue_register_entries
     ] + blocker_findings
     report_changes = [
         {
@@ -954,10 +1415,21 @@ def run_nda_workflow(
         **DRAFT_FLAGS,
     }
 
+    carried_forward_issues = sum(1 for item in rereview_issues if not item["reopened"])
+    reopened_issues = sum(1 for item in rereview_issues if item["reopened"])
+    carried_forward_decisions = sum(1 for item in rereview_decisions if item.get("status") == "carried_forward")
+    reopened_decisions = sum(
+        1 for item in rereview_decisions if item.get("status") in ("reopened_requires_review", "conflict_requires_review")
+    )
     counts = {
         "documents": len(inventory),
         "available_documents": sum(1 for item in inventory if item["state"] == "available"),
         "supplied_issues": len(issues),
+        "prior_issues": len(rereview_issues),
+        "carried_forward_issues": carried_forward_issues,
+        "reopened_issues": reopened_issues,
+        "carried_forward_decisions": carried_forward_decisions,
+        "reopened_decisions": reopened_decisions,
         "draft_edits": len(draft_edits),
         "verified_draft_edits": sum(
             1 for item in draft_edits if item["verification"]["verified_against_both_versions"]
@@ -977,6 +1449,46 @@ def run_nda_workflow(
 
     report_name = f"review-memo.{fmt_key}"
     report_label = REPORT_FORMATS[fmt_key]
+    rereview_counts = {
+        "prior_issues": len(rereview_issues),
+        "carried_forward_issues": carried_forward_issues,
+        "reopened_issues": reopened_issues,
+        "review_decisions": len(rereview_decisions),
+        "carried_forward_decisions": carried_forward_decisions,
+        "reopened_decisions": reopened_decisions,
+    }
+    rereview_data: dict[str, Any] | None = None
+    if rereview_enabled and previous is not None:
+        rereview_data = {
+            "schema_version": 1,
+            "record_type": "contract-intelligence-nda-workflow-rereview",
+            "matter_id": payload["matter_id"],
+            "origin": COMPUTED_ORIGIN,
+            "previous_run": {
+                "handover_sha256": previous["handover_sha256"],
+                "matter_id": previous["matter_id"],
+                "status": previous["status"],
+                "baseline_document_id": previous["baseline_document_id"],
+                "proposed_document_id": previous["proposed_document_id"],
+                "proposed_sha256": previous["proposed_sha256"],
+            },
+            "lineage": {
+                "current_baseline_document_id": baseline_id,
+                "current_baseline_sha256": baseline_actual_sha,
+                "previous_proposed_sha256": previous["proposed_sha256"],
+                "baseline_matches_previous_proposed": lineage_match,
+                "matter_matches_previous_run": previous_usable,
+            },
+            "issues": rereview_issues,
+            "decisions": rereview_decisions,
+            "counts": rereview_counts,
+            "limitations": list(REREVIEW_LIMITATIONS),
+            "note": (
+                "Carried-forward decisions remain draft-only. Reopened items need fresh human review. "
+                "No decision was approved, waived or taken by this workflow."
+            ),
+            **DRAFT_FLAGS,
+        }
     outputs: dict[str, dict[str, str]] = {
         "inventory.json": {"label": "Computed document inventory and source hashes", "format": "JSON"},
         "computed-checks.json": {"label": "Computed checks and blockers", "format": "JSON"},
@@ -990,6 +1502,11 @@ def run_nda_workflow(
         "handover.json": {"label": "Structured handover record", "format": "JSON"},
         "handover.md": {"label": "Readable handover summary", "format": "Markdown"},
     }
+    if rereview_data is not None:
+        outputs["rereview.json"] = {
+            "label": "Re-review lineage, carried-forward issues and decisions, and reopened items",
+            "format": "JSON",
+        }
 
     target_dir.parent.mkdir(parents=True, exist_ok=True)
     target_dir.mkdir(mode=0o700)
@@ -1037,10 +1554,10 @@ def run_nda_workflow(
                     SUPPLIED_ORIGIN: "Supplied by the caller and not verified by software.",
                     COMPUTED_ORIGIN: "Computed by deterministic software checks from supplied files.",
                 },
-                "issues": issue_register_entries,
+                "issues": all_issue_register_entries,
                 "blocker_findings": blocker_findings,
                 "counts": {
-                    "issues": len(issue_register_entries),
+                    "issues": len(all_issue_register_entries),
                     "blocker_findings": len(blocker_findings),
                 },
                 "note": "Supplied findings are negotiation input, not legal advice. Quote checks confirm text presence only.",
@@ -1083,6 +1600,8 @@ def run_nda_workflow(
                 **DRAFT_FLAGS,
             },
         )
+        if rereview_data is not None:
+            write_json("rereview.json", rereview_data)
         review_payload = {
             "matter_id": payload["matter_id"],
             "status": readiness,
@@ -1127,6 +1646,20 @@ def run_nda_workflow(
             )
             readiness = "BLOCKED_OR_PROVISIONAL"
             counts["computed_blockers"] = len(blockers)
+        rereview_handover: dict[str, Any] = {"enabled": rereview_enabled}
+        if rereview_data is not None:
+            rereview_handover.update(
+                {
+                    "output_file": "rereview.json",
+                    "previous_run": rereview_data["previous_run"],
+                    "lineage": rereview_data["lineage"],
+                    "counts": rereview_counts,
+                    "note": (
+                        "Carried-forward review decisions remain draft-only. "
+                        "Reopened items need fresh human review."
+                    ),
+                }
+            )
         handover: dict[str, Any] = {
             "schema_version": 1,
             "record_type": "contract-intelligence-nda-workflow-handover",
@@ -1145,10 +1678,11 @@ def run_nda_workflow(
                 "unchanged_after_run": unchanged,
                 "documents": source_hash_check_docs,
             },
-            "issues": issue_register_entries,
+            "issues": all_issue_register_entries,
             "draft_edits": draft_edits,
             "unresolved_decisions": unresolved_decisions,
             "next_actions": next_actions,
+            "rereview": rereview_handover,
             "outputs": outputs,
             "report": {
                 "file": report_name,
@@ -1171,7 +1705,7 @@ def run_nda_workflow(
     except Exception:
         shutil.rmtree(target_dir, ignore_errors=True)
         raise
-    return {
+    result: dict[str, Any] = {
         "status": readiness,
         "matter_id": payload["matter_id"],
         "output_directory": str(target_dir),
@@ -1185,3 +1719,10 @@ def run_nda_workflow(
         "no_external_action_taken": True,
         **DRAFT_FLAGS,
     }
+    if rereview_data is not None:
+        result["rereview"] = {
+            "enabled": True,
+            "counts": rereview_counts,
+            "output_file": "rereview.json",
+        }
+    return result

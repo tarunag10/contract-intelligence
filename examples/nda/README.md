@@ -12,6 +12,10 @@ The complete synthetic NDA bundle contains two agreement versions, Schedule 1 (n
 - `recipient-brief.json` — supplied recipient issues, proposed edits and pending decisions.
 - `discloser-counterproposal.json` — supplied open counterproposals.
 - `workflow-input.json` — manifest with relative paths and expected SHA-256 hashes.
+- `nda-v3.txt` — returned fictional version 3, with clause 5.2 changed from 30 to 60 days.
+- `recipient-brief-v3.json` — supplied version 3 analysis with one new issue (`I3`) and edit (`C3`).
+- `discloser-counterproposal-v3.json` — empty version 3 discloser response list.
+- `workflow-input-rereview.json` — re-review manifest with version 2 as baseline and version 3 as proposed.
 
 Run the connected workflow into a new private folder:
 
@@ -22,6 +26,20 @@ python3 -m contract_intelligence.cli nda-workflow examples/nda/workflow-input.js
 The command generates the inventory, computed checks, cited issue register, verified draft edits, comparison, unresolved decisions, local review payload and preview, draft memo and handover. It keeps supplied analysis separate from computed checks, refuses to overwrite output, and does not modify the source files. See [the NDA workflow walkthrough](../../docs/NDA_WORKFLOW.md) for actual results, output files and missing-schedule and changed-source variants.
 
 The workflow is draft-only. It never signs, sends, serves, files, terminates, waives, admits, settles, pays or approves anything. A qualified solicitor remains responsible, and current law must be checked at point of use.
+
+## Re-review a returned version
+
+After recording local draft review decisions for the first run, re-review the returned version 3 against version 2 in a new private folder:
+
+```sh
+python3 -m contract_intelligence.cli nda-workflow \
+  examples/nda/workflow-input-rereview.json /tmp/nda-rereview-output \
+  --previous-run /tmp/nda-workflow-output \
+  --review-record /tmp/nda-workflow-output/review-record-I1.json \
+  --review-record /tmp/nda-workflow-output/review-record-I2.json
+```
+
+The version 2 baseline must match the earlier proposed version hash. Unchanged issues and local review decisions carry forward. Changed clauses reopen for fresh human review. The extra `rereview.json` records the lineage, reasons and carried or reopened decisions. See [the NDA workflow walkthrough](../../docs/NDA_WORKFLOW.md) for the exact results and limits.
 
 ## Partial negative control
 

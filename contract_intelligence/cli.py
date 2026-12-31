@@ -450,6 +450,8 @@ def _cmd_nda_workflow(args: Any) -> int:
         args.output_dir,
         fmt=args.format,
         source_root=args.source_root,
+        previous_run=args.previous_run,
+        review_records=args.review_record,
     )
     print(json.dumps(result, indent=2))
     return 0 if result["status"] == "DRAFT_FOR_SOLICITOR_REVIEW" else 1
@@ -694,6 +696,14 @@ def build_parser() -> argparse.ArgumentParser:
     nw.add_argument("output_dir", type=Path)
     nw.add_argument("--format", default="md", choices=tuple(NDA_REPORT_FORMATS), help="draft report format")
     nw.add_argument("--source-root", type=Path, help="root for relative document and analysis paths (default: input file folder)")
+    nw.add_argument("--previous-run", type=Path, help="previous nda-workflow output folder for re-review of a new version")
+    nw.add_argument(
+        "--review-record",
+        type=Path,
+        action="append",
+        default=[],
+        help="local draft review record JSON to carry forward (repeatable; requires --previous-run)",
+    )
 
     ru = sub.add_parser("review-ui", help="show or serve a local-only draft review page")
     ru.add_argument("input", type=Path)
