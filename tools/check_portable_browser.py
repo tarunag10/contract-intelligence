@@ -7,6 +7,7 @@ import json
 from tempfile import TemporaryDirectory
 from io import BytesIO
 import sys
+from unicodedata import normalize
 
 from playwright.sync_api import sync_playwright
 
@@ -123,9 +124,9 @@ def check_agreements(tab, app):
                 pass  # Optional: PDF extraction is not needed to run the browser rehearsal.
             else:
                 reader = PdfReader(BytesIO(pdf))
-                visible = " ".join(" ".join(page.extract_text().split()) for page in reader.pages)
+                visible = normalize("NFKC", " ".join(" ".join(page.extract_text().split()) for page in reader.pages))
                 for section in target["sections"]:
-                    assert section["heading"] in visible, section["id"]
+                    assert normalize("NFKC", section["heading"]) in visible, section["id"]
                 assert len(reader.pages) >= sum(s["kind"] == "schedule" for s in target["sections"])
 
             assert all(url.startswith("file:") for url in requests)
